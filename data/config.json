@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1796120796441,
+  "updatedAt": 1796121711092,
   "groomName": "Nguyễn Văn Nam",
   "brideName": "Nguyễn Thị Kim Tiến",
   "sheetViewUrl": "https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit?gid=0#gid=0",
@@ -44,10 +44,10 @@
     "families": true,
     "story": true,
     "calendar": true,
-    "timeline": true,
-    "dresscode": true,
+    "timeline": false,
+    "dresscode": false,
     "vinyl": true,
-    "album": false,
+    "album": true,
     "rsvp": true,
     "gift": true,
     "footer": true
