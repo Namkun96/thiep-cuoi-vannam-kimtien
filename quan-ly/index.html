@@ -3,67 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Quản Lý Thiệp Cưới &amp; Tạo Link Khách Mời — Văn Nam &amp; Kim Tiến</title>
-  <meta name="description" content="Tạo link thiệp cưới cá nhân hóa theo tên khách mời, tra cứu danh sách khách và cấu hình thông tin Nhà Trai, Nhà Gái, thời gian, địa chỉ, mừng cưới và album ảnh." />
+  <title>Cổng Quản Lý Thiệp Cưới — Văn Nam &amp; Kim Tiến</title>
+  <meta name="description" content="Cổng quản lý thiệp cưới Nguyễn Văn Nam &amp; Nguyễn Thị Kim Tiến: ẩn hiện các phần kể cả Timeline, cấu hình Album ảnh tự động chia bố cục, tạo link khách mời và đồng bộ Google Sheet." />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#6E0C17" />
+  <meta name="theme-color" content="#1B1715" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236E0C17'/%3E%3Ctext x='32' y='44' text-anchor='middle' fill='%23E9DEC9' font-family='serif' font-size='34'%3E%E5%9B%8D%3C/text%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="../assets/admin.css?v=20261122" />
+  <link rel="stylesheet" href="../assets/admin.css?v=20261201" />
 </head>
 <body>
 
-  <!-- ===== HEADER ===== -->
-  <header class="studio-header">
-    <div class="studio-header-inner">
-      <p class="studio-kicker">Wedding Invitation Studio</p>
-      <h1 class="studio-title">Quản Lý Thiệp Cưới &amp; Tạo Link Mời</h1>
-      <p class="studio-sub">Nguyễn Văn Nam &amp; Nguyễn Thị Kim Tiến</p>
+  <!-- ===== MÀN HÌNH ĐĂNG NHẬP SUPABASE (HIỂN THỊ KHI ĐÃ BẬT PHÂN QUYỀN) ===== -->
+  <div id="authGateSection" class="auth-gate-wrap hidden">
+    <section class="auth-gate-card" aria-labelledby="authGateTitle">
+      <div class="auth-brand-badge">囍 CỔNG QUẢN LÝ THIỆP CƯỚI</div>
+      <h1 id="authGateTitle">Đăng Nhập Hệ Thống</h1>
+      <p id="authGateDesc" class="auth-desc">Vui lòng đăng nhập bằng tài khoản được cấp (Admin, Chú rể hoặc Cô dâu) để tiếp tục thao tác.</p>
 
-      <!-- Thanh trạng thái tài khoản & vai trò -->
-      <div id="sessionBar" class="session-bar hidden">
-        <div class="session-user-info">
-          <span id="sessionRolePill" class="role-pill admin">Admin</span>
-          <span id="sessionUserName" class="session-user-name">Quản trị viên</span>
-        </div>
-        <div class="session-actions">
-          <button id="btnOpenSupabaseQuick" type="button" class="session-btn hidden">Bật phân quyền Supabase</button>
-          <button id="btnSignOut" type="button" class="session-btn hidden">Đăng xuất</button>
-        </div>
-      </div>
-
-      <div id="quickPreviewRow" class="quick-preview-row">
-        <a href="../nha-trai/" target="_blank" rel="noopener" class="quick-preview-link" data-preview-side="groom">
-          <span>Xem thiệp Nhà Trai</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-        </a>
-        <a href="../nha-gai/" target="_blank" rel="noopener" class="quick-preview-link" data-preview-side="bride">
-          <span>Xem thiệp Nhà Gái</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-        </a>
-        <a href="../" target="_blank" rel="noopener" class="quick-preview-link" data-preview-side="both">
-          <span>Xem bản chung (2 họ)</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-        </a>
-      </div>
-    </div>
-  </header>
-
-  <main class="studio-main">
-
-    <!-- ===== MÀN HÌNH ĐĂNG NHẬP SUPABASE (HIỂN THỊ KHI ĐÃ BẬT PHÂN QUYỀN) ===== -->
-    <section id="authGateSection" class="panel auth-gate-panel hidden" aria-labelledby="authGateTitle">
-      <div class="panel-head">
-        <p class="panel-step">Đăng nhập hệ thống</p>
-        <h2 id="authGateTitle" class="panel-title">Đăng Nhập Trang Quản Lý Thiệp Cưới</h2>
-        <p id="authGateDesc" class="panel-desc">Vui lòng đăng nhập bằng tài khoản được cấp (Admin, Chú rể hoặc Cô dâu) để tiếp tục thao tác.</p>
-      </div>
-
-      <form id="authLoginForm" class="auth-form">
+      <form id="authLoginForm">
         <div id="authFirstAdminNameGroup" class="field-group hidden">
           <label for="authFullNameInput" class="field-label"><span>Họ tên hiển thị (Admin đầu tiên)</span></label>
           <input id="authFullNameInput" type="text" class="input" placeholder="VD: Nguyễn Văn Nam (Admin)" autocomplete="name" />
@@ -83,200 +44,234 @@
           <span id="authSubmitLabel">Đăng nhập</span>
         </button>
 
-        <button id="btnToggleFirstAdmin" type="button" class="btn-ghost-link hidden">
+        <button id="btnToggleFirstAdmin" type="button" class="btn-ghost-link hidden" style="margin-top:10px;">
           Chưa có tài khoản Admin đầu tiên? Đăng ký tài khoản Admin
         </button>
 
-        <div id="authGateMsg" class="status-banner hidden" role="alert"></div>
+        <div id="authGateMsg" class="status-banner hidden" style="margin-top:12px;" role="alert"></div>
       </form>
     </section>
+  </div>
 
-    <!-- ===== KHU VỰC LÀM VIỆC CHÍNH (TẤT CẢ PHẦN LỚN MẶC ĐỊNH THU ẨN, BẤM MỚI XỔ RA) ===== -->
-    <div id="studioWorkspace">
+  <!-- ===== CỔNG QUẢN LÝ CHÍNH (GIAO DIỆN PORTAL CONSOLE) ===== -->
+  <div id="studioWorkspace" class="console-shell">
 
-      <div id="autoConnectBanner" class="status-banner ok hidden" style="margin-top:0; margin-bottom:16px;" role="status"></div>
+    <!-- SIDEBAR TRÁI -->
+    <aside class="console-sidebar">
+      <div>
+        <div class="console-brand">
+          <strong>Văn Nam &amp; Kim Tiến</strong>
+          <span>Cổng Quản Lý Thiệp Cưới</span>
+        </div>
 
-      <p class="workspace-collapse-hint">Bấm vào từng mục bên dưới để mở rộng và thao tác.</p>
-
-      <!-- ===== PHẦN 1. TẠO LINK THIỆP CÁ NHÂN HÓA THEO TÊN KHÁCH MỜI ===== -->
-      <details id="secLinkPanel" class="panel panel-acc">
-        <summary class="panel-acc-head">
-          <div class="panel-acc-text">
-            <p class="panel-step">Phần 1 · Gửi thiệp mời</p>
-            <h2 id="secLinkTitle" class="panel-title">Tạo Link Thiệp Theo Tên Khách Mời</h2>
-            <p class="panel-acc-sub">Nhập tên khách mời để tạo link cá nhân hóa có theo dõi lượt mở</p>
-          </div>
-          <span class="panel-acc-chevron" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </span>
-        </summary>
-
-        <div class="panel-acc-body">
-          <p id="linkGenDesc" class="panel-desc" style="margin-bottom:14px;">Nhập tên khách muốn mời rồi chọn loại thiệp. Tên khách sẽ tự động hiển thị trang trọng trên bìa thiệp, lời mời, phần xác nhận và lời cảm ơn.</p>
-
-          <div class="field-group">
-            <label for="guestNameInput" class="field-label">
-              <span>Tên khách mời</span>
-              <span class="field-hint">VD: Anh Minh &amp; Gia Đình</span>
-            </label>
-            <input id="guestNameInput" type="text" class="input" placeholder="Nhập tên khách muốn mời (VD: Anh Minh &amp; Chị Lan, Bạn Hùng...)" autocomplete="off" />
-          </div>
-
-          <div id="linkBtnRow" class="btn-row-2">
-            <button id="btnCreateGroomLink" type="button" class="btn btn-burgundy">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-              <span>Tạo link Nhà Trai</span>
-            </button>
-            <button id="btnCreateBrideLink" type="button" class="btn btn-gold">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-              <span>Tạo link Nhà Gái</span>
-            </button>
-          </div>
-
-          <button id="btnCreateBothLink" type="button" class="btn-ghost-link">
-            Hoặc tạo link bản đầy đủ (cả Nhà Trai &amp; Nhà Gái)
+        <nav class="console-nav" aria-label="Menu điều hướng cổng quản lý">
+          <button type="button" class="console-nav-btn active" data-portal-tab="OVERVIEW">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span>Tổng quan &amp; 3 Link</span>
           </button>
 
-          <!-- Kết quả đường link vừa tạo -->
-          <div id="linkResultBox" class="link-result hidden" aria-live="polite">
-            <div class="link-result-top">
-              <span id="linkSideTag" class="link-side-tag">Thiệp Nhà Trai</span>
-              <span id="linkGuestPreview" class="link-guest-preview">Kính mời: Quý Khách</span>
-            </div>
-            <div class="link-url-bar">
-              <input id="generatedUrlInput" type="text" readonly class="link-url-input" aria-label="Đường link thiệp cưới vừa tạo" />
-              <button id="btnCopyGeneratedLink" type="button" class="icon-action-btn" title="Sao chép đường link" aria-label="Sao chép đường link">
-                <svg id="copyIconSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                <span id="copyBtnLabel">Copy</span>
-              </button>
-              <a id="btnOpenGeneratedLink" href="#" target="_blank" rel="noopener" class="icon-action-btn secondary" title="Mở xem thử thiệp mời" aria-label="Mở xem thử thiệp mời">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-              </a>
-            </div>
-          </div>
+          <button type="button" class="console-nav-btn" data-portal-tab="CONFIG">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Nội dung 2 họ</span>
+          </button>
 
-          <!-- Lịch sử link đã tạo gần đây -->
-          <div id="linkHistoryWrap" class="history-block hidden">
-            <div class="history-head">
-              <p class="history-title">Link khách mời gần đây</p>
-              <button id="btnClearHistory" type="button" class="history-clear">Xóa lịch sử</button>
-            </div>
-            <div id="linkHistoryList" class="history-list"></div>
+          <button type="button" class="console-nav-btn" data-portal-tab="MEDIA">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Ảnh cưới &amp; Album</span>
+            <span id="navAlbumBadge" class="nav-pill-count">7</span>
+          </button>
+
+          <button type="button" class="console-nav-btn" data-portal-tab="LAYOUT">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Ẩn/Hiện mục &amp; Xem trước</span>
+          </button>
+
+          <button type="button" class="console-nav-btn" data-portal-tab="GUESTS">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Khách mời &amp; Sheet</span>
+            <span id="accGuestCountPill" class="nav-pill-count">0</span>
+          </button>
+
+          <button type="button" class="console-nav-btn" data-portal-tab="SYSTEM" data-admin-only="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Hệ thống &amp; Đồng bộ</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="console-sidebar-footer">
+        <div id="quickPreviewRow" class="sidebar-quick-links">
+          <a href="../" target="_blank" rel="noopener" class="sidebar-quick-link" data-preview-side="both">
+            <span>Xem Bản chung (2 họ)</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+          <a href="../nha-trai/" target="_blank" rel="noopener" class="sidebar-quick-link" data-preview-side="groom">
+            <span>Xem thiệp Nhà Trai</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+          <a href="../nha-gai/" target="_blank" rel="noopener" class="sidebar-quick-link" data-preview-side="bride">
+            <span>Xem thiệp Nhà Gái</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+        </div>
+
+        <div id="sessionBar" class="session-user-card">
+          <div class="session-user-row">
+            <span id="sessionRolePill" class="role-pill admin">Admin</span>
+            <span id="sessionUserName" class="session-user-name">Quản trị viên</span>
+          </div>
+          <div class="session-actions">
+            <button id="btnOpenSupabaseQuick" type="button" class="session-btn hidden">Bật phân quyền Supabase</button>
+            <button id="btnSignOut" type="button" class="session-btn hidden">Đăng xuất</button>
           </div>
         </div>
-      </details>
+      </div>
+    </aside>
 
-      <!-- ===== PHẦN 2. TRA CỨU & THỐNG KÊ KHÁCH MỜI (10 BẢN GHI/TRANG) ===== -->
-      <details id="secGuestDb" class="panel panel-acc">
-        <summary class="panel-acc-head">
-          <div class="panel-acc-text">
-            <p class="panel-step">Phần 2 · Danh sách khách mời</p>
-            <h2 id="secGuestDbTitle" class="panel-title">Tra Cứu Danh Sách Khách Mời &amp; Phản Hồi</h2>
-            <p class="panel-acc-sub">Xem lượt mở thiệp, xác nhận tham dự, lời chúc · Phân trang 10 bản ghi/trang</p>
+    <!-- NỘI DUNG WORKSPACE CHÍNH -->
+    <main class="console-main">
+
+      <div id="autoConnectBanner" class="status-banner ok hidden" role="status"></div>
+      <div id="saveStatusBanner" class="status-banner hidden" role="status"></div>
+
+      <!-- ================================================================
+           TAB 1: TỔNG QUAN, 3 ĐƯỜNG DẪN CHÍNH & TẠO LINK KHÁCH MỜI NHANH
+           ================================================================ -->
+      <section id="tabPanelOVERVIEW" class="portal-tab-panel" data-tab-panel="OVERVIEW">
+        <div class="console-topbar">
+          <div>
+            <div class="section-kicker">Thiệp Cưới Chính Thức · thiepcuoi-vannam-kimtien.com</div>
+            <h1>Tổng Quan &amp; 3 Đường Dẫn Mời</h1>
           </div>
-          <span class="panel-acc-right">
-            <span id="accGuestCountPill" class="acc-count-pill">0</span>
-            <span class="panel-acc-chevron" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            </span>
-          </span>
-        </summary>
-
-        <div class="panel-acc-body">
-          <!-- 4 thẻ thống kê nhanh -->
-          <div class="db-stats-grid" aria-label="Thống kê nhanh khách mời">
-            <div class="db-stat-card">
-              <span class="db-stat-lbl">Tổng ghi nhận</span>
-              <strong id="statTotal" class="db-stat-val">0</strong>
-              <span id="statTypeSplit" class="db-stat-sub">0 riêng · 0 vãng lai</span>
-            </div>
-            <div class="db-stat-card">
-              <span class="db-stat-lbl">Đã mở thiệp</span>
-              <strong id="statViewed" class="db-stat-val">0</strong>
-              <span id="statUnviewed" class="db-stat-sub">0 chưa mở</span>
-            </div>
-            <div class="db-stat-card">
-              <span class="db-stat-lbl">Sẽ tham dự</span>
-              <strong id="statAttending" class="db-stat-val" style="color:var(--ok);">0</strong>
-              <span id="statEstPeople" class="db-stat-sub">~0 khách dự kiến</span>
-            </div>
-            <div class="db-stat-card">
-              <span id="statSideSplitLbl" class="db-stat-lbl">Nhà Trai / Gái</span>
-              <strong id="statSideSplit" class="db-stat-val">0 / 0</strong>
-              <span id="statDeclined" class="db-stat-sub">0 báo bận</span>
-            </div>
-          </div>
-
-          <!-- Bộ lọc theo Nhà -->
-          <div id="dbSideTabs" class="db-side-tabs" role="tablist" aria-label="Lọc khách mời theo nhà">
-            <button type="button" class="db-side-tab active" data-db-side="all">Tất cả</button>
-            <button type="button" class="db-side-tab" data-db-side="groom">Nhà Trai</button>
-            <button type="button" class="db-side-tab" data-db-side="bride">Nhà Gái</button>
-            <button type="button" class="db-side-tab" data-db-side="both">Bản chung</button>
-          </div>
-
-          <!-- Bộ lọc chi tiết + Tìm kiếm -->
-          <div class="db-filters-row">
-            <select id="dbFilterType" class="select db-filter-sel" aria-label="Lọc theo phân loại khách">
-              <option value="all">Tất cả loại khách</option>
-              <option value="named">Link thiệp riêng (đặt tên)</option>
-              <option value="walkin">Khách vãng lai</option>
-            </select>
-            <select id="dbFilterViewed" class="select db-filter-sel" aria-label="Lọc theo trạng thái xem">
-              <option value="all">Tất cả lượt xem</option>
-              <option value="yes">Đã bấm mở thiệp</option>
-              <option value="no">Chưa mở thiệp</option>
-            </select>
-            <select id="dbFilterRsvp" class="select db-filter-sel" aria-label="Lọc theo xác nhận tham dự">
-              <option value="all">Tất cả RSVP</option>
-              <option value="attending">Sẽ tham dự</option>
-              <option value="declined">Rất tiếc bận</option>
-              <option value="pending">Chưa phản hồi</option>
-            </select>
-          </div>
-
-          <div class="db-search-bar">
-            <input id="dbSearchInput" type="search" class="input" placeholder="Tìm theo tên khách mời, lời chúc..." autocomplete="off" />
-            <button id="btnRefreshGuestDb" type="button" class="icon-action-btn secondary" title="Tải lại danh sách khách mời" aria-label="Tải lại dữ liệu">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <div class="topbar-actions">
+            <a id="btnTopOpenSheet" data-admin-only="true" href="https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit?gid=0#gid=0" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+              <span>Mở Google Sheet RSVP ↗</span>
+            </a>
+            <button type="button" class="btn btn-soft btn-sm" data-jump-tab="LAYOUT">
+              <span>Xem trước &amp; Ẩn/Hiện mục</span>
             </button>
-            <a id="btnOpenSheetQuick" data-admin-only="true" href="https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit" target="_blank" rel="noopener" class="icon-action-btn secondary" title="Mở bảng Google Sheet (Chỉ Admin)" aria-label="Mở bảng Google Sheet">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+            <a href="../" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+              <span>Mở thiệp chính ↗</span>
             </a>
           </div>
-
-          <p id="dbSourceNote" class="db-source-note"></p>
-
-          <!-- Danh sách khách mời (10 bản ghi / trang) -->
-          <div id="guestDbList" class="guest-db-list"></div>
-
-          <!-- Thanh phân trang 10 bản ghi / trang -->
-          <div id="guestDbPager" class="db-pager hidden">
-            <button id="btnDbPrev" type="button" class="pager-btn">‹ Trước</button>
-            <div id="dbPageNumbers" class="pager-nums"></div>
-            <button id="btnDbNext" type="button" class="pager-btn">Sau ›</button>
-          </div>
-          <p id="dbRangeSummary" class="db-range-summary"></p>
         </div>
-      </details>
 
-      <!-- ===== PHẦN 3. CẤU HÌNH THÔNG TIN THIỆP ===== -->
-      <details id="secConfigPanel" class="panel panel-acc">
-        <summary class="panel-acc-head">
-          <div class="panel-acc-text">
-            <p class="panel-step">Phần 3 · Cấu hình nội dung</p>
-            <h2 id="secConfigTitle" class="panel-title">Cấu Hình Thông Tin Thiệp Cưới</h2>
-            <p id="secConfigSub" class="panel-acc-sub">Họ tên mẹ, địa chỉ tư gia, ngày giờ tiệc/lễ &amp; mã QR mừng cưới</p>
+        <!-- 4 KPI nhanh đồng bộ từ Google Sheet -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Khách mời ghi nhận</div>
+            <div id="ovStatTotal" class="kpi-value">0</div>
+            <div id="ovStatTypeSplit" class="kpi-sub">Đồng bộ Google Sheet</div>
           </div>
-          <span class="panel-acc-chevron" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </span>
-        </summary>
+          <div class="kpi-card">
+            <div class="kpi-label">Đã mở thiệp</div>
+            <div id="ovStatViewed" class="kpi-value">0</div>
+            <div id="ovStatUnviewed" class="kpi-sub">0 chưa mở</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Xác nhận tham dự</div>
+            <div id="ovStatAttending" class="kpi-value" style="color:var(--ok);">0</div>
+            <div id="ovStatEstPeople" class="kpi-sub">~0 khách dự kiến</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Album &amp; Mục hiển thị</div>
+            <div id="ovAlbumSummary" class="kpi-value">7 ảnh</div>
+            <div id="ovSectionSummary" class="kpi-sub">13/13 mục đang bật</div>
+          </div>
+        </div>
 
-        <div class="panel-acc-body">
-          <p id="configScopeDesc" class="panel-desc" style="margin-bottom:14px;">Chọn tab <strong>Nhà Trai</strong> hoặc <strong>Nhà Gái</strong> để chỉnh sửa thông tin tương ứng. Khi bấm <strong>Lưu</strong>, các link thiệp sẽ tự động cập nhật đồng bộ.</p>
+        <!-- Lối tắt 4 bước hoàn thiện (như Portal demo) -->
+        <div class="panel-card">
+          <div class="panel-card-head">
+            <div>
+              <h3>Lối tắt thao tác nhanh</h3>
+              <p class="card-desc">Chọn nhanh mục bạn cần điều chỉnh trước khi gửi link thiệp tới bạn bè và người thân.</p>
+            </div>
+            <span id="ovSyncPill" class="badge badge-amber">Lưu trên máy này</span>
+          </div>
+          <div class="checklist-grid">
+            <div class="check-step-card">
+              <div>
+                <div class="check-step-title">1. Nội dung Nhà Trai &amp; Nhà Gái</div>
+                <div class="check-step-desc">Sửa tên phụ huynh, địa chỉ Maps, giờ tiệc/lễ &amp; mã QR mừng cưới.</div>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" style="width:100%;" data-jump-tab="CONFIG">Chỉnh sửa nội dung →</button>
+            </div>
+            <div class="check-step-card">
+              <div>
+                <div class="check-step-title">2. Ảnh cưới &amp; Bố cục Album</div>
+                <div class="check-step-desc">Tải ảnh cưới, bật/tắt từng ảnh &amp; chọn số lượng ảnh tự chia bố cục.</div>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" style="width:100%;" data-jump-tab="MEDIA">Mở trình quản lý Album →</button>
+            </div>
+            <div class="check-step-card">
+              <div>
+                <div class="check-step-title">3. Ẩn/Hiện mục &amp; Timeline</div>
+                <div class="check-step-desc">Bật tắt từng phần (kể cả Timeline) và xem trực tiếp trên khung điện thoại.</div>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" style="width:100%;" data-jump-tab="LAYOUT">Tùy chỉnh hiển thị →</button>
+            </div>
+            <div class="check-step-card">
+              <div>
+                <div class="check-step-title">4. Danh sách khách &amp; Google Sheet</div>
+                <div class="check-step-desc">Tạo link mời theo tên, xem ai đã mở thiệp &amp; kết quả RSVP từ Sheet.</div>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" style="width:100%;" data-jump-tab="GUESTS">Quản lý khách mời →</button>
+            </div>
+          </div>
+        </div>
 
-          <!-- 2 Tab Nhà Trai / Nhà Gái (Ẩn với Chú rể / Cô dâu vì khóa cứng theo vai trò) -->
+        <!-- 3 Đường dẫn độc lập -->
+        <div class="panel-card">
+          <div class="panel-card-head">
+            <div>
+              <h3>3 Đường dẫn Thiệp Cưới chính thức</h3>
+              <p class="card-desc">Gửi link phù hợp cho từng nhóm khách mời — cả 3 đều tự trả phản hồi RSVP về Google Sheet của bạn.</p>
+            </div>
+            <span class="badge badge-green">Đang hoạt động</span>
+          </div>
+          <div id="threeLinksContainer"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 2: CẤU HÌNH NỘI DUNG 2 HỌ
+           ================================================================ -->
+      <section id="tabPanelCONFIG" class="portal-tab-panel hidden" data-tab-panel="CONFIG">
+        <div class="console-topbar">
+          <div>
+            <div class="section-kicker">Cấu hình thông tin gia đình · Lịch tiệc/lễ · QR mừng cưới</div>
+            <h1 id="secConfigTitle">Cấu Hình Nội Dung Thiệp Cưới</h1>
+          </div>
+          <div class="topbar-actions">
+            <button type="button" class="btn btn-outline btn-sm" data-jump-tab="LAYOUT">Xem trước trên điện thoại</button>
+          </div>
+        </div>
+
+        <!-- Tên Cô Dâu / Chú Rể -->
+        <div class="panel-card" data-admin-only="true">
+          <div class="panel-card-head">
+            <div>
+              <h3>Tên Chú Rể &amp; Cô Dâu hiển thị trên thiệp</h3>
+              <p class="card-desc">Tự động cập nhật trên cửa mở, bìa Hero, phong bì, lời mời và chân trang.</p>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field-group" style="margin-bottom:0;">
+              <label for="cfgGroomName" class="field-label"><span>Họ tên Chú Rể</span></label>
+              <input id="cfgGroomName" type="text" class="input" placeholder="Nguyễn Văn Nam" />
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label for="cfgBrideName" class="field-label"><span>Họ tên Cô Dâu</span></label>
+              <input id="cfgBrideName" type="text" class="input" placeholder="Nguyễn Thị Kim Tiến" />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <p id="configScopeDesc" class="card-desc" style="margin-bottom:14px;">Chọn tab <strong>Nhà Trai</strong> hoặc <strong>Nhà Gái</strong> để chỉnh sửa thông tin tương ứng. Khi bấm <strong>Lưu</strong>, cả 3 link thiệp sẽ tự động cập nhật đồng bộ.</p>
+
+          <!-- 2 Tab Nhà Trai / Nhà Gái -->
           <div id="configSideTabs" class="side-tabs" role="tablist" aria-label="Chọn gia đình cấu hình">
             <button id="tabBtnGroom" type="button" role="tab" aria-selected="true" class="side-tab active" data-side-tab="groom">
               Nhà Trai · Chú Rể
@@ -286,73 +281,64 @@
             </button>
           </div>
 
-          <!-- 3.1 Họ tên mẹ -->
+          <!-- 2.1 Họ tên phụ huynh -->
           <div class="sub-section">
             <h3 id="secFamilyHeading" class="sub-title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
               <span>Thông tin gia đình Nhà Trai</span>
             </h3>
-
             <div class="field-group">
               <label for="cfgParentName" class="field-label">
-                <span>Họ tên mẹ</span>
+                <span>Họ tên phụ huynh (Bố / Mẹ)</span>
                 <span class="field-hint">Hiển thị tại mục Gia đình</span>
               </label>
-              <input id="cfgParentName" type="text" class="input" placeholder="VD: Bà: Nguyễn Thị ..." />
+              <input id="cfgParentName" type="text" class="input" placeholder="VD: Bà: Nguyễn Thị Xuyến" />
             </div>
           </div>
 
-          <!-- 3.2 Địa chỉ tư gia -->
+          <!-- 2.2 Địa chỉ tư gia -->
           <div class="sub-section">
             <h3 class="sub-title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
               <span>Địa chỉ tư gia (2 cấp Tỉnh/TP — Xã/Phường)</span>
             </h3>
-
             <div class="grid-2">
               <div class="field-group">
                 <label for="cfgProvince" class="field-label"><span>Tỉnh / Thành phố</span></label>
                 <select id="cfgProvince" class="select"></select>
               </div>
-
               <div class="field-group">
                 <label for="cfgWard" class="field-label"><span>Xã / Phường / Đặc khu</span></label>
                 <div class="ward-picker-stack">
-                  <input id="cfgWardSearch" type="search" class="input ward-filter-input" placeholder="Gõ lọc nhanh xã/phường..." autocomplete="off" />
+                  <input id="cfgWardSearch" type="search" class="input" placeholder="Gõ lọc nhanh xã/phường..." autocomplete="off" />
                   <select id="cfgWard" class="select"></select>
                 </div>
               </div>
             </div>
-
             <div class="field-group">
-              <label for="cfgDetailAddress" class="field-label">
-                <span>Địa chỉ chi tiết (Số nhà, thôn/xóm, đường...)</span>
-              </label>
-              <input id="cfgDetailAddress" type="text" class="input" placeholder="VD: Thôn Cầu Cả, Cổ Loa / Số 12 đường..." />
+              <label for="cfgDetailAddress" class="field-label"><span>Địa chỉ chi tiết (Số nhà, thôn/xóm, đường...)</span></label>
+              <input id="cfgDetailAddress" type="text" class="input" placeholder="VD: Đội 2, Cát Động, Kim Bài" />
             </div>
-
             <div class="field-group">
               <label for="cfgVenueNote" class="field-label">
                 <span>Ghi chú bãi đỗ xe / đường đi</span>
                 <span class="field-hint">Tùy chọn</span>
               </label>
-              <input id="cfgVenueNote" type="text" class="input" placeholder="VD: Có chỗ đỗ xe thuận tiện ngay gần rạp tiệc" />
+              <input id="cfgVenueNote" type="text" class="input" placeholder="VD: Bãi đỗ ô tô đầu đường cách tư gia khoảng 10 phút đi bộ nhẹ" />
             </div>
-
             <div id="addrPreviewPill" class="live-preview-pill"></div>
           </div>
 
-          <!-- 3.3 Thời gian tổ chức (Ngày chọn hộp lịch + Giờ / Phút) -->
+          <!-- 2.3 Thời gian tổ chức -->
           <div class="sub-section">
             <h3 class="sub-title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              <span>Thời gian tổ chức (Tự động đổi Âm lịch)</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Thời gian tổ chức (Tự động đổi Âm lịch &amp; Timeline)</span>
             </h3>
-
             <div class="event-time-box">
               <p id="lblPartyTime" class="event-time-label">Tiệc Cưới Nhà Trai</p>
               <div class="time-row">
-                <div class="field-group time-date-wrap" style="margin-bottom:0;">
+                <div class="field-group" style="margin-bottom:0;">
                   <label for="cfgPartyDate" class="field-label"><span>Chọn ngày</span></label>
                   <input id="cfgPartyDate" type="date" class="input" />
                 </div>
@@ -368,10 +354,10 @@
               <p id="partyLunarPreview" class="lunar-readout"></p>
             </div>
 
-            <div class="event-time-box">
+            <div class="event-time-box" style="margin-bottom:0;">
               <p id="lblCeremonyTime" class="event-time-label">Lễ Thành Hôn</p>
               <div class="time-row">
-                <div class="field-group time-date-wrap" style="margin-bottom:0;">
+                <div class="field-group" style="margin-bottom:0;">
                   <label for="cfgCeremonyDate" class="field-label"><span>Chọn ngày</span></label>
                   <input id="cfgCeremonyDate" type="date" class="input" />
                 </div>
@@ -388,30 +374,27 @@
             </div>
           </div>
 
-          <!-- 3.4 Thông tin mừng cưới & Tải ảnh QR -->
+          <!-- 2.4 Hộp mừng cưới & QR -->
           <div class="sub-section">
             <h3 id="secBankHeading" class="sub-title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
               <span>Thông tin Hộp Mừng Cưới Nhà Trai</span>
             </h3>
-
             <div class="grid-2">
               <div class="field-group">
                 <label for="cfgBankName" class="field-label"><span>Tên ngân hàng</span></label>
-                <input id="cfgBankName" type="text" class="input" placeholder="VD: Vietcombank — CN Hà Nội" />
+                <input id="cfgBankName" type="text" class="input" placeholder="VD: Tiên Phong - TPBank" />
               </div>
               <div class="field-group">
                 <label for="cfgBankAcc" class="field-label"><span>Số tài khoản (STK)</span></label>
-                <input id="cfgBankAcc" type="text" class="input" placeholder="VD: 0011 0045 67890" />
+                <input id="cfgBankAcc" type="text" class="input" placeholder="VD: 01867965501" />
               </div>
             </div>
-
             <div class="field-group">
               <label for="cfgBankOwner" class="field-label"><span>Chủ tài khoản</span></label>
               <input id="cfgBankOwner" type="text" class="input" placeholder="VD: NGUYEN VAN NAM" />
             </div>
-
-            <div class="field-group">
+            <div class="field-group" style="margin-bottom:0;">
               <span class="field-label">
                 <span>Hình ảnh mã QR chuyển khoản</span>
                 <span class="field-hint">Tải ảnh từ thư viện điện thoại</span>
@@ -423,7 +406,7 @@
                 </div>
                 <div class="qr-upload-actions">
                   <label for="cfgQrFileInput" class="file-btn">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                     <span>Chọn ảnh QR từ máy</span>
                   </label>
                   <input id="cfgQrFileInput" type="file" accept="image/*" class="hidden" />
@@ -433,258 +416,476 @@
             </div>
           </div>
         </div>
-      </details>
+      </section>
 
-      <!-- ===== PHẦN 4. TẢI ẢNH THIỆP & ALBUM ẢNH THEO ĐÚNG VỊ TRÍ THIẾT KẾ ===== -->
-      <details id="secPhotosPanel" class="panel panel-acc">
-        <summary class="panel-acc-head">
-          <div class="panel-acc-text">
-            <p class="panel-step">Phần 4 · Hình ảnh &amp; Album cưới</p>
-            <h2 id="secPhotosTitle" class="panel-title">Tải Ảnh Thiệp &amp; Album Theo Từng Vị Trí</h2>
-            <p class="panel-acc-sub">Chạm trực tiếp vào khung ảnh để thay ảnh bìa, chân dung &amp; 7 vị trí Album</p>
+      <!-- ================================================================
+           TAB 3: ẢNH CƯỚI & CẤU HÌNH ALBUM THÔNG MINH (TỰ ĐỘNG CHIA BỐ CỤC)
+           ================================================================ -->
+      <section id="tabPanelMEDIA" class="portal-tab-panel hidden" data-tab-panel="MEDIA">
+        <div class="console-topbar">
+          <div>
+            <div class="section-kicker">Tự động nén WebP tối ưu di động · Tự chia bố cục Album theo số lượng ảnh</div>
+            <h1 id="secPhotosTitle">Ảnh Cưới &amp; Cấu Hình Album</h1>
           </div>
-          <span class="panel-acc-chevron" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </span>
-        </summary>
-
-        <div class="panel-acc-body">
-          <p class="panel-desc" style="margin-bottom:14px;">Chạm trực tiếp vào từng khung ảnh bên dưới để chọn ảnh từ điện thoại thay thế đúng vị trí trên thiệp.</p>
-
-          <h3 class="sub-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            <span>Ảnh bìa &amp; Ảnh chân dung nổi bật</span>
-          </h3>
-
-          <div id="featuredPhotosGrid" class="featured-photos-grid"></div>
-
-          <h3 class="sub-title" style="margin-top: 8px;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5L5 20"/></svg>
-            <span>Bố cục Album “Our Album” (7 vị trí như trên thiệp)</span>
-          </h3>
-
-          <div class="album-editor-stage">
-            <p class="album-editor-heading">Our Album — Chạm vào từng khung để đổi ảnh</p>
-
-            <div class="photo-slot wide" data-photo-slot="album:0"></div>
-
-            <div class="ae-row-asym">
-              <div class="ae-stack-col">
-                <div class="photo-slot square" data-photo-slot="album:1"></div>
-                <div class="photo-slot square" data-photo-slot="album:3"></div>
-              </div>
-              <div class="photo-slot fill" data-photo-slot="album:2"></div>
-            </div>
-
-            <div class="photo-slot wide" data-photo-slot="album:4"></div>
-
-            <div class="ae-row-two">
-              <div class="photo-slot tall" data-photo-slot="album:5"></div>
-              <div class="photo-slot tall" data-photo-slot="album:6"></div>
-            </div>
+          <div class="topbar-actions">
+            <button type="button" class="btn btn-outline btn-sm" data-jump-tab="LAYOUT">Xem trước toàn thiệp</button>
           </div>
-
-          <input id="sharedPhotoInput" type="file" accept="image/*" class="hidden" />
         </div>
-      </details>
 
-      <!-- ===== PHẦN 5. QUẢN TRỊ HỆ THỐNG, PHÂN QUYỀN USER & KẾT NỐI (CHỈ ADMIN) ===== -->
-      <details id="secAdminSystem" class="panel panel-acc admin-only-panel" data-admin-only="true">
-        <summary class="panel-acc-head">
-          <div class="panel-acc-text">
-            <p class="panel-step">Phần 5 · Chỉ dành cho Admin</p>
-            <h2 id="secAdminSystemTitle" class="panel-title">Quản Trị Hệ Thống, User &amp; Kết Nối</h2>
-            <p class="panel-acc-sub">Phân quyền Supabase (Admin/Chú rể/Cô dâu), Google Sheet Apps Script &amp; GitHub Token</p>
+        <!-- 3.1 Ảnh bìa & vị trí nổi bật -->
+        <div class="panel-card">
+          <div class="panel-card-head">
+            <div>
+              <h3>1. Các ảnh vị trí nổi bật trên thiệp</h3>
+              <p class="card-desc">Bấm vào từng ảnh để thay đổi từ điện thoại hoặc máy tính.</p>
+            </div>
           </div>
-          <span class="panel-acc-chevron" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </span>
-        </summary>
+          <div id="featuredPhotosGrid" class="featured-photos-grid"></div>
+        </div>
 
-        <div class="panel-acc-body">
-          <!-- 5.1 SUPABASE USER MANAGEMENT & RBAC -->
-          <details id="supabaseSetupDetails" class="sync-details" style="margin-bottom:14px;">
-            <summary>
-              <span>1. Phân quyền User &amp; Đăng nhập (Supabase)</span>
-              <span id="supabaseStatusBadge" class="sync-badge">Chưa kết nối</span>
-            </summary>
-            <div class="sync-body">
-              <ol class="sync-steps">
-                <li>Tạo dự án miễn phí tại <a href="https://supabase.com/dashboard" target="_blank" rel="noopener" class="inline-link">supabase.com ↗</a> → vào <strong>Authentication → Providers → Email</strong> → tắt mục <strong>Confirm email</strong> rồi bấm Save (để tài khoản Chú rể/Cô dâu đăng nhập được ngay không cần xác minh mail).</li>
-                <li>Bấm nút bên dưới để copy mã SQL khởi tạo bảng phân quyền → trong Supabase chọn <strong>SQL Editor → New query</strong> → dán toàn bộ và bấm <strong>Run</strong>.</li>
-                <li>Vào <strong>Project Settings → API</strong> (hoặc <strong>Connect</strong>) copy <strong>Project URL</strong> và <strong>Publishable / anon public key</strong> dán vào 2 ô bên dưới rồi bấm <strong>Kết nối Supabase</strong>:</li>
-              </ol>
+        <!-- 3.2 Album "Our Album" thông minh -->
+        <div class="panel-card">
+          <div class="panel-card-head">
+            <div>
+              <h3>2. Cấu hình Album “Our Album” (<span id="albumVisibleCountBadge">7</span> ảnh đang hiện)</h3>
+              <p class="card-desc">Chọn số lượng ảnh hiển thị, bật/tắt từng ảnh, thêm nhiều ảnh mới và sắp xếp thứ tự — bố cục trên thiệp sẽ tự động điều chỉnh cân đối.</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; cursor:pointer;">
+                <span>Hiện mục Album:</span>
+                <button id="btnToggleAlbumMaster" type="button" class="switch-btn on" aria-label="Bật tắt mục Album"></button>
+              </label>
+              <button id="btnRestoreDefaultAlbum" type="button" class="btn btn-soft btn-xs">Khôi phục 7 ảnh mẫu</button>
+            </div>
+          </div>
 
-              <div style="margin-bottom:10px;">
-                <button id="btnCopySupabaseSql" type="button" class="btn btn-outline" style="width:100%; min-height:42px;">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                  <span>Copy mã SQL khởi tạo Supabase (1 chạm)</span>
-                </button>
+          <!-- Chọn số lượng ảnh hiển thị & tự động điều chỉnh bố cục -->
+          <div class="album-count-bar">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div>
+                <strong style="font-size:13.5px;">Chọn số lượng ảnh hiển thị trong Album:</strong>
+                <span style="font-size:12px; color:var(--muted); display:block;">Giao diện trên thiệp tự động điều chỉnh lưới cân đối (không bị khuyết ô) tương ứng với số ảnh bạn chọn.</span>
               </div>
+              <select id="cfgAlbumCountSelect" class="select" style="width:auto; min-width:170px;" aria-label="Chọn số lượng ảnh Album">
+                <option value="1">1 ảnh</option>
+                <option value="2">2 ảnh</option>
+                <option value="3">3 ảnh</option>
+                <option value="4">4 ảnh</option>
+                <option value="5">5 ảnh</option>
+                <option value="6">6 ảnh</option>
+                <option value="7">7 ảnh (Chuẩn gốc)</option>
+                <option value="8">8 ảnh</option>
+                <option value="9">9 ảnh</option>
+                <option value="10">10 ảnh</option>
+                <option value="12">12 ảnh</option>
+                <option value="0">Tất cả ảnh đang bật</option>
+              </select>
+            </div>
 
+            <div id="albumCountPills" class="count-pills"></div>
+
+            <div class="album-layout-banner">
+              <span><strong>Bố cục tự động áp dụng:</strong> <span id="albumLayoutLabel" style="color:var(--burgundy); font-weight:700;">7 ảnh · Bố cục Indochine chuẩn gốc</span></span>
+              <span id="albumCountStatusNote" class="badge badge-green">Đang hiện 7/7 ảnh</span>
+            </div>
+          </div>
+
+          <!-- Kéo thả / Thêm nhiều ảnh Album -->
+          <div id="albumDropzone" class="dropzone">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7B1E2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div class="dropzone-title">Bấm chọn hoặc kéo thả nhiều ảnh cưới vào đây để thêm vào Album</div>
+            <div class="dropzone-sub">Hỗ trợ JPG, PNG, WebP · Tự động nén nhẹ siêu nét cho di động</div>
+          </div>
+          <input id="albumMultiFileInput" type="file" accept="image/*" multiple class="hidden" />
+          <input id="sharedPhotoInput" type="file" accept="image/*" class="hidden" />
+
+          <!-- Split: Danh sách ảnh quản lý bên trái + Xem trước bố cục tự động bên phải -->
+          <div class="album-mini-split">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+                <strong style="font-size:13.5px;">Danh sách ảnh trong kho Album (<span id="albumTotalBankCount">7</span> ảnh)</strong>
+                <div style="display:flex; gap:6px;">
+                  <button id="btnShowAllAlbumItems" type="button" class="btn btn-soft btn-xs">Hiện tất cả</button>
+                  <button id="btnAddMoreAlbumPhotos" type="button" class="btn btn-primary btn-xs">+ Thêm ảnh</button>
+                </div>
+              </div>
+              <div id="albumItemsGrid" class="album-items-grid"></div>
+            </div>
+
+            <div class="album-mini-preview-card">
+              <div class="album-mini-title">Our Album</div>
+              <div id="albumMiniSub" class="album-mini-sub">Xem trước bố cục thực tế trên thiệp</div>
+              <div id="albumMiniPreviewGrid" class="album-mini-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 4: ẨN/HIỆN CÁC PHẦN (KÈM TIMELINE) & XEM TRƯỚC TRỰC TIẾP
+           ================================================================ -->
+      <section id="tabPanelLAYOUT" class="portal-tab-panel hidden" data-tab-panel="LAYOUT">
+        <div class="console-topbar">
+          <div>
+            <div class="section-kicker">Tùy chỉnh hiển thị linh hoạt · Xem trước thiệp thật tức thì</div>
+            <h1>Ẩn / Hiện Các Phần &amp; Xem Trước</h1>
+          </div>
+          <div class="topbar-actions">
+            <button id="btnEnableAllSections" type="button" class="btn btn-soft btn-sm">Bật tất cả mục</button>
+            <button id="btnPresetNoTimeline" type="button" class="btn btn-outline btn-sm">Ẩn Timeline &amp; Dress code</button>
+          </div>
+        </div>
+
+        <div class="customizer-split">
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <div>
+                <h3>Bật / Tắt từng phần hiển thị trên thiệp</h3>
+                <p class="card-desc">Gạt công tắc để ẩn hoặc hiện bất kỳ mục nào (bao gồm cả <strong>Timeline</strong>, Lịch tháng, Dress code, Đĩa nhạc Vinyl, Album, RSVP, Hộp mừng cưới...). Thanh menu phía dưới thiệp sẽ tự động điều chỉnh theo.</p>
+              </div>
+              <span id="layoutActiveCountBadge" class="badge badge-green">13/13 mục đang hiện</span>
+            </div>
+
+            <div id="sectionToggleList" class="section-toggle-list"></div>
+          </div>
+
+          <!-- Khung điện thoại xem trước trực tiếp (giống Live Customizer bản demo) -->
+          <div class="phone-stage">
+            <div class="phone-stage-bar">
+              <select id="previewSideSelect" class="select" style="width:auto; height:34px; font-size:12.5px;">
+                <option value="both">Bản chung (2 họ)</option>
+                <option value="nha-trai">Thiệp Nhà Trai</option>
+                <option value="nha-gai">Thiệp Nhà Gái</option>
+              </select>
+              <div style="display:flex; gap:6px;">
+                <button id="btnReloadPreview" type="button" class="btn btn-outline btn-xs">Tải lại</button>
+                <a id="btnOpenPreviewNewTab" href="../" target="_blank" rel="noopener" class="btn btn-soft btn-xs">Mở tab mới ↗</a>
+              </div>
+            </div>
+            <div class="phone-frame">
+              <iframe id="livePreviewFrame" title="Xem trước thiệp cưới trực tiếp"></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 5: TẠO LINK KHÁCH MỜI & TRA CỨU GOOGLE SHEET (10/TRANG)
+           ================================================================ -->
+      <section id="tabPanelGUESTS" class="portal-tab-panel hidden" data-tab-panel="GUESTS">
+        <div class="console-topbar">
+          <div>
+            <div class="section-kicker">Đồng bộ 2 chiều Google Sheet · Phân trang 10 bản ghi / trang</div>
+            <h1 id="secGuestDbTitle">Khách Mời, Link Riêng &amp; Phản Hồi RSVP</h1>
+          </div>
+          <div class="topbar-actions">
+            <a id="btnOpenSheetQuick" data-admin-only="true" href="https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit?gid=0#gid=0" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+              <span>Mở Google Sheet ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Tạo link cá nhân hóa -->
+        <div class="panel-card">
+          <div class="panel-card-head">
+            <div>
+              <h3 id="secLinkTitle">1. Tạo Link Thiệp Cá Nhân Hóa Theo Tên Khách Mời</h3>
+              <p id="linkGenDesc" class="card-desc">Nhập tên khách muốn mời rồi chọn loại thiệp. Tên khách sẽ tự hiển thị trang trọng trên bìa thiệp, lời mời, phần xác nhận và tự ghi vào Google Sheet.</p>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="guestNameInput" class="field-label">
+              <span>Tên khách mời</span>
+              <span class="field-hint">VD: Anh Minh &amp; Gia Đình</span>
+            </label>
+            <input id="guestNameInput" type="text" class="input" placeholder="Nhập tên khách muốn mời (VD: Anh Minh &amp; Chị Lan, Bạn Hùng...)" autocomplete="off" />
+          </div>
+
+          <div id="linkBtnRow" class="btn-row-2">
+            <button id="btnCreateGroomLink" type="button" class="btn btn-burgundy">
+              <span>Tạo link Nhà Trai</span>
+            </button>
+            <button id="btnCreateBrideLink" type="button" class="btn btn-gold">
+              <span>Tạo link Nhà Gái</span>
+            </button>
+          </div>
+
+          <button id="btnCreateBothLink" type="button" class="btn-ghost-link">
+            Hoặc tạo link bản đầy đủ (cả Nhà Trai &amp; Nhà Gái)
+          </button>
+
+          <!-- Kết quả đường link vừa tạo -->
+          <div id="linkResultBox" class="link-result hidden" aria-live="polite">
+            <div class="link-result-top">
+              <span id="linkSideTag" class="link-side-tag">Thiệp Nhà Trai</span>
+              <span id="linkGuestPreview" class="link-guest-preview">Kính mời: Quý Khách</span>
+            </div>
+            <div class="link-url-bar">
+              <input id="generatedUrlInput" type="text" readonly class="link-url-input" aria-label="Đường link thiệp cưới vừa tạo" />
+              <button id="btnCopyGeneratedLink" type="button" class="icon-action-btn" title="Sao chép đường link">
+                <svg id="copyIconSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span id="copyBtnLabel">Copy</span>
+              </button>
+              <a id="btnOpenGeneratedLink" href="#" target="_blank" rel="noopener" class="icon-action-btn secondary" title="Mở xem thử thiệp mời">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Lịch sử link gần đây -->
+          <div id="linkHistoryWrap" class="history-block hidden">
+            <div class="history-head">
+              <p class="history-title">Link khách mời gần đây</p>
+              <button id="btnClearHistory" type="button" class="history-clear">Xóa lịch sử</button>
+            </div>
+            <div id="linkHistoryList" class="history-list"></div>
+          </div>
+        </div>
+
+        <!-- 4 thẻ thống kê khách mời -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Tổng ghi nhận</div>
+            <div id="statTotal" class="kpi-value">0</div>
+            <div id="statTypeSplit" class="kpi-sub">0 riêng · 0 vãng lai</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Đã mở thiệp</div>
+            <div id="statViewed" class="kpi-value">0</div>
+            <div id="statUnviewed" class="kpi-sub">0 chưa mở</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Sẽ tham dự</div>
+            <div id="statAttending" class="kpi-value" style="color:var(--ok);">0</div>
+            <div id="statEstPeople" class="kpi-sub">~0 khách dự kiến</div>
+          </div>
+          <div class="kpi-card">
+            <div id="statSideSplitLbl" class="kpi-label">Nhà Trai / Gái</div>
+            <div id="statSideSplit" class="kpi-value">0 / 0</div>
+            <div id="statDeclined" class="kpi-sub">0 báo bận</div>
+          </div>
+        </div>
+
+        <!-- Bảng tra cứu danh sách khách mời từ Google Sheet -->
+        <div class="panel-card">
+          <div class="panel-card-head">
+            <div>
+              <h3>2. Danh Sách Khách Mời &amp; Phản Hồi (Từ Google Sheet)</h3>
+              <p id="dbSourceNote" class="card-desc"></p>
+            </div>
+            <button id="btnRefreshGuestDb" type="button" class="btn btn-soft btn-sm">Tải lại dữ liệu</button>
+          </div>
+
+          <div id="dbSideTabs" class="db-side-tabs" role="tablist">
+            <button type="button" class="db-side-tab active" data-db-side="all">Tất cả</button>
+            <button type="button" class="db-side-tab" data-db-side="groom">Nhà Trai</button>
+            <button type="button" class="db-side-tab" data-db-side="bride">Nhà Gái</button>
+            <button type="button" class="db-side-tab" data-db-side="both">Bản chung</button>
+          </div>
+
+          <div class="db-filters-row">
+            <select id="dbFilterType" class="select">
+              <option value="all">Tất cả loại khách</option>
+              <option value="named">Link thiệp riêng (đặt tên)</option>
+              <option value="walkin">Khách vãng lai</option>
+            </select>
+            <select id="dbFilterViewed" class="select">
+              <option value="all">Tất cả lượt xem</option>
+              <option value="yes">Đã bấm mở thiệp</option>
+              <option value="no">Chưa mở thiệp</option>
+            </select>
+            <select id="dbFilterRsvp" class="select">
+              <option value="all">Tất cả RSVP</option>
+              <option value="attending">Sẽ tham dự</option>
+              <option value="declined">Rất tiếc bận</option>
+              <option value="pending">Chưa phản hồi</option>
+            </select>
+          </div>
+
+          <div class="db-search-bar">
+            <input id="dbSearchInput" type="search" class="input" placeholder="Tìm theo tên khách mời, lời chúc, mã khách..." autocomplete="off" />
+          </div>
+
+          <div id="guestDbList" class="guest-db-list"></div>
+
+          <div id="guestDbPager" class="db-pager hidden">
+            <button id="btnDbPrev" type="button" class="pager-btn">‹ Trước</button>
+            <div id="dbPageNumbers" class="pager-nums"></div>
+            <button id="btnDbNext" type="button" class="pager-btn">Sau ›</button>
+          </div>
+          <p id="dbRangeSummary" class="db-range-summary"></p>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 6: HỆ THỐNG, PHÂN QUYỀN SUPABASE, GOOGLE SHEET & GITHUB SYNC
+           ================================================================ -->
+      <section id="tabPanelSYSTEM" class="portal-tab-panel hidden" data-tab-panel="SYSTEM" data-admin-only="true">
+        <div class="console-topbar">
+          <div>
+            <div class="section-kicker">Chỉ dành cho Admin · Kết nối Google Sheet, GitHub Pages &amp; Supabase</div>
+            <h1 id="secAdminSystemTitle">Hệ Thống &amp; Đồng Bộ Dữ Liệu</h1>
+          </div>
+        </div>
+
+        <!-- 6.1 GOOGLE SHEET APPS SCRIPT -->
+        <details id="sheetConnectDetails" class="sync-details" open>
+          <summary>
+            <span>1. Kết nối Google Sheet trả KQ RSVP &amp; Khách mời (Apps Script)</span>
+            <span id="sheetStatusBadge" class="sync-badge">Đang kiểm tra...</span>
+          </summary>
+          <div class="sync-body">
+            <p style="margin-top:8px;">
+              Bảng Google Sheet của bạn:
+              <a id="sheetOpenLink" href="https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit?gid=0#gid=0" target="_blank" rel="noopener" class="inline-link">Mở Google Sheet Quản Lý Khách Mời ↗</a>
+            </p>
+            <ol class="sync-steps">
+              <li>Link Apps Script của bạn đã được gắn sẵn trong <code>data/config.json</code>. Nếu muốn cập nhật lại script, bấm nút bên dưới để copy mã.</li>
+              <li>Triển khai dạng <strong>Ứng dụng web</strong>, quyền truy cập <strong>Bất kỳ ai (Anyone)</strong> rồi dán link <code>.../exec</code> vào ô dưới và bấm <strong>Kết nối Sheet</strong>:</li>
+            </ol>
+            <div style="margin-bottom:10px;">
+              <button id="btnCopyGasCode" type="button" class="btn btn-outline btn-sm">Copy mã Apps Script (1 chạm)</button>
+            </div>
+            <div class="sync-token-row">
+              <input id="cfgSheetApiUrl" type="url" class="input" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+              <button id="btnConnectSheet" type="button" class="btn btn-burgundy">Kết nối Sheet</button>
+            </div>
+            <div id="sheetConnectMsg" class="status-banner hidden" style="margin-top:10px;"></div>
+          </div>
+        </details>
+
+        <!-- 6.2 ĐỒNG BỘ GITHUB PAGES -->
+        <details id="githubSyncDetails" class="sync-details" open>
+          <summary id="secSyncTitle">
+            <span>2. Đồng bộ trực tiếp lên Web (GitHub Pages Token)</span>
+            <span id="syncStatusBadge" class="sync-badge">Lưu trên máy này</span>
+          </summary>
+          <div class="sync-body">
+            <p style="margin-top:8px;">
+              Gắn GitHub Token 1 lần duy nhất để mỗi khi bấm <strong>Lưu &amp; Cập nhật lên Web</strong>, toàn bộ ảnh Album, ẩn/hiện mục (kể cả Timeline) và nội dung sẽ tự động đẩy lên <code>https://thiepcuoi-vannam-kimtien.com/</code> cho tất cả khách mời xem sau ~30 giây.
+            </p>
+            <ol class="sync-steps">
+              <li>Bấm <a href="https://github.com/settings/tokens/new?scopes=repo&amp;description=thiep-cuoi-vannam-kimtien-admin" target="_blank" rel="noopener" class="inline-link">Tạo nhanh Token (đã tích sẵn quyền repo) ↗</a> → bấm <strong>Generate token</strong> → copy mã <code>ghp_...</code> dán vào ô dưới.</li>
+            </ol>
+            <div class="sync-token-row">
+              <input id="ghTokenInput" type="password" class="input" placeholder="Dán GitHub Token (ghp_... hoặc github_pat_...)" autocomplete="off" />
+              <button id="btnSaveToken" type="button" class="btn btn-burgundy">Kết nối</button>
+            </div>
+
+            <div id="shareBrideSetupBox" class="share-bride-box hidden">
+              <p class="share-bride-title">Link cấu hình nhanh gửi Cô Dâu (khi chưa dùng Supabase)</p>
+              <p class="share-bride-desc">Gửi link này qua Zalo để Cô Dâu mở thẳng tab Nhà Gái và bấm Lưu tự đồng bộ lên Web.</p>
+              <button id="btnCopyBrideSetupLink" type="button" class="btn btn-gold btn-sm">Copy link cấu hình nhanh Nhà Gái</button>
+              <p class="share-bride-warn">⚠️ Không gửi link này cho khách mời.</p>
+            </div>
+
+            <div class="sync-actions-row">
+              <button id="btnClearToken" type="button" class="btn-remove-img hidden">Ngắt kết nối Token trên máy này</button>
+              <button id="btnDownloadConfigJson" type="button" class="btn-ghost-link">Tải file config.json dự phòng</button>
+            </div>
+          </div>
+        </details>
+
+        <!-- 6.3 SUPABASE AUTH & USER MANAGEMENT -->
+        <details id="supabaseSetupDetails" class="sync-details">
+          <summary>
+            <span>3. Phân quyền User &amp; Đăng nhập (Supabase · Tùy chọn)</span>
+            <span id="supabaseStatusBadge" class="sync-badge">Chưa kết nối</span>
+          </summary>
+          <div class="sync-body">
+            <ol class="sync-steps">
+              <li>Tạo dự án miễn phí tại <a href="https://supabase.com/dashboard" target="_blank" rel="noopener" class="inline-link">supabase.com ↗</a> → tắt <strong>Confirm email</strong> trong Authentication → Email.</li>
+              <li>Copy mã SQL bên dưới → dán vào <strong>SQL Editor</strong> → bấm <strong>Run</strong>.</li>
+              <li>Dán <strong>Project URL</strong> và <strong>Anon Key</strong> bên dưới rồi bấm <strong>Kết nối Supabase</strong>:</li>
+            </ol>
+            <div style="margin-bottom:10px;">
+              <button id="btnCopySupabaseSql" type="button" class="btn btn-outline btn-sm">Copy mã SQL khởi tạo Supabase (1 chạm)</button>
+            </div>
+            <div class="grid-2">
               <div class="field-group" style="margin-bottom:8px;">
                 <label for="cfgSupabaseUrl" class="field-label"><span>Supabase Project URL</span></label>
                 <input id="cfgSupabaseUrl" type="url" class="input" placeholder="https://xxxxxxxxxxxx.supabase.co" autocomplete="off" />
               </div>
-
-              <div class="field-group" style="margin-bottom:10px;">
+              <div class="field-group" style="margin-bottom:8px;">
                 <label for="cfgSupabaseAnonKey" class="field-label"><span>Supabase Publishable / Anon Key</span></label>
                 <input id="cfgSupabaseAnonKey" type="text" class="input" placeholder="sb_publishable_... hoặc eyJhbGci..." autocomplete="off" />
               </div>
-
-              <div class="sync-actions-row">
-                <button id="btnConnectSupabase" type="button" class="btn btn-burgundy">Kết nối Supabase</button>
-                <button id="btnDisconnectSupabase" type="button" class="btn-remove-img hidden">Tắt đăng nhập Supabase</button>
-              </div>
-              <div id="supabaseConnectMsg" class="status-banner hidden" style="margin-top:8px;"></div>
             </div>
-          </details>
-
-          <!-- Quản lý danh sách User (chỉ hiện khi đã kết nối Supabase & đăng nhập Admin) -->
-          <div id="userMgmtPanel" class="user-mgmt-box hidden">
-            <div class="user-mgmt-head">
-              <div>
-                <h3 class="sub-title" style="margin:0;">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                  <span>Tạo &amp; Phân Quyền Tài Khoản</span>
-                </h3>
-                <p class="user-mgmt-sub">Tạo tài khoản riêng cho Chú rể (Nhà Trai + Chung) và Cô dâu (Nhà Gái + Chung)</p>
-              </div>
-              <button id="btnRefreshUsers" type="button" class="mini-icon-btn" title="Tải lại danh sách tài khoản" aria-label="Tải lại danh sách tài khoản">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-              </button>
+            <div class="sync-actions-row">
+              <button id="btnConnectSupabase" type="button" class="btn btn-burgundy btn-sm">Kết nối Supabase</button>
+              <button id="btnDisconnectSupabase" type="button" class="btn-remove-img hidden">Tắt đăng nhập Supabase</button>
             </div>
-
-            <form id="createUserForm" class="create-user-form">
-              <div class="grid-2">
-                <div class="field-group" style="margin-bottom:0;">
-                  <label for="newUserName" class="field-label"><span>Tên hiển thị</span></label>
-                  <input id="newUserName" type="text" required class="input" placeholder="VD: Cô dâu Kim Tiến" />
-                </div>
-                <div class="field-group" style="margin-bottom:0;">
-                  <label for="newUserRole" class="field-label"><span>Vai trò (Role)</span></label>
-                  <select id="newUserRole" class="select">
-                    <option value="groom">Chú rể (Nhà Trai + Bản chung)</option>
-                    <option value="bride">Cô dâu (Nhà Gái + Bản chung)</option>
-                    <option value="admin">Admin (Toàn quyền quản trị)</option>
-                  </select>
-                </div>
-              </div>
-              <div class="grid-2">
-                <div class="field-group" style="margin-bottom:0;">
-                  <label for="newUserEmail" class="field-label"><span>Email đăng nhập</span></label>
-                  <input id="newUserEmail" type="email" required class="input" placeholder="codau@email.com" autocomplete="off" />
-                </div>
-                <div class="field-group" style="margin-bottom:0;">
-                  <label for="newUserPassword" class="field-label"><span>Mật khẩu cấp</span></label>
-                  <input id="newUserPassword" type="text" required minlength="6" class="input" placeholder="Tối thiểu 6 ký tự" autocomplete="off" />
-                </div>
-              </div>
-              <button id="btnCreateUser" type="submit" class="btn btn-gold" style="width:100%;">
-                <span>+ Tạo tài khoản &amp; Kích hoạt ngay</span>
-              </button>
-              <div id="userMgmtMsg" class="status-banner hidden" style="margin-top:4px;"></div>
-            </form>
-
-            <div id="usersListContainer" class="users-list"></div>
+            <div id="supabaseConnectMsg" class="status-banner hidden" style="margin-top:10px;"></div>
           </div>
+        </details>
 
-          <!-- 5.2 KẾT NỐI GOOGLE SHEET (APPS SCRIPT) -->
-          <details id="sheetConnectDetails" class="sync-details" style="margin-bottom:14px;">
-            <summary>
-              <span>2. Kết nối Google Sheet (Apps Script)</span>
-              <span id="sheetStatusBadge" class="sync-badge">Chưa gắn Apps Script</span>
-            </summary>
-            <div class="sync-body">
-              <p>
-                Bảng Google Sheet quản lý khách mời:
-                <a id="sheetOpenLink" href="https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit" target="_blank" rel="noopener" class="inline-link">Mở Google Sheet Quản Lý Khách Mời ↗</a>
-              </p>
-              <ol class="sync-steps">
-                <li>Bấm nút bên dưới để copy mã kết nối → mở Google Sheet → <strong>Tiện ích mở rộng → Apps Script</strong> → dán đè toàn bộ và bấm Lưu.</li>
-                <li>Bấm <strong>Triển khai (Deploy) → Tùy chọn triển khai mới</strong> → loại <strong>Ứng dụng web</strong>, quyền truy cập: <strong>Bất kỳ ai (Anyone)</strong> → Triển khai.</li>
-                <li>Dán link <code>https://script.google.com/macros/s/.../exec</code> vào ô dưới rồi bấm <strong>Kết nối Sheet</strong>:</li>
-              </ol>
-
-              <div style="margin-bottom:10px;">
-                <button id="btnCopyGasCode" type="button" class="btn btn-outline" style="width:100%; min-height:42px;">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                  <span>Copy mã Apps Script (1 chạm)</span>
-                </button>
-              </div>
-
-              <div class="sync-token-row">
-                <input id="cfgSheetApiUrl" type="url" class="input" placeholder="Dán link Apps Script (https://script.google.com/macros/s/.../exec)" autocomplete="off" />
-                <button id="btnConnectSheet" type="button" class="btn btn-burgundy">Kết nối Sheet</button>
-              </div>
-              <div id="sheetConnectMsg" class="status-banner hidden" style="margin-top:8px;"></div>
+        <!-- Quản lý User Supabase -->
+        <div id="userMgmtPanel" class="user-mgmt-box hidden">
+          <div class="user-mgmt-head">
+            <div>
+              <h3 style="font-size:19px;">Tạo &amp; Phân Quyền Tài Khoản</h3>
+              <p class="user-mgmt-sub">Tạo tài khoản riêng cho Chú rể (Nhà Trai + Chung) và Cô dâu (Nhà Gái + Chung)</p>
             </div>
-          </details>
-
-          <!-- 5.3 ĐỒNG BỘ GITHUB PAGES (TOKEN LƯU BẢO MẬT TRONG SUPABASE ĐỂ CHÚ RỂ/CÔ DÂU DÙNG ÂM THẦM) -->
-          <details id="githubSyncDetails" class="sync-details">
-            <summary id="secSyncTitle">
-              <span>3. Đồng bộ lên Web (GitHub Pages Token)</span>
-              <span id="syncStatusBadge" class="sync-badge">Lưu trên máy này</span>
-            </summary>
-            <div class="sync-body">
-              <p>
-                Khi Admin kết nối GitHub Token tại đây (và đã bật Supabase), Token sẽ được lưu bảo mật trong bảng <code>app_settings</code> để <strong>Chú rể &amp; Cô dâu bấm Lưu là tự đồng bộ lên Web</strong> mà không bao giờ thấy Token hay hướng dẫn kỹ thuật.
-              </p>
-
-              <ol class="sync-steps">
-                <li>Bấm <a href="https://github.com/settings/tokens/new?scopes=repo&amp;description=thiep-cuoi-vannam-kimtien-admin" target="_blank" rel="noopener" class="inline-link">Tạo nhanh Token (đã tích sẵn quyền repo) ↗</a> → kéo xuống cuối bấm <strong>Generate token</strong> → copy mã <code>ghp_...</code> dán vào ô dưới.</li>
-              </ol>
-
-              <div class="sync-token-row">
-                <input id="ghTokenInput" type="password" class="input" placeholder="Dán GitHub Token (ghp_... hoặc github_pat_...)" autocomplete="off" />
-                <button id="btnSaveToken" type="button" class="btn btn-outline">Kết nối</button>
+            <button id="btnRefreshUsers" type="button" class="btn btn-soft btn-xs">Tải lại</button>
+          </div>
+          <form id="createUserForm" class="create-user-form">
+            <div class="grid-2">
+              <div class="field-group" style="margin-bottom:0;">
+                <label for="newUserName" class="field-label"><span>Tên hiển thị</span></label>
+                <input id="newUserName" type="text" required class="input" placeholder="VD: Cô dâu Kim Tiến" />
               </div>
-
-              <div id="shareBrideSetupBox" class="share-bride-box hidden">
-                <p class="share-bride-title">Link dự phòng gửi Cô Dâu (khi chưa dùng Supabase)</p>
-                <p class="share-bride-desc">
-                  Nếu chưa bật đăng nhập Supabase, bạn có thể gửi nhanh link tự đồng bộ tab Nhà Gái qua Zalo. Khi đã bật Supabase, chỉ cần gửi tài khoản Email/Mật khẩu cho Cô dâu &amp; Chú rể!
-                </p>
-                <button id="btnCopyBrideSetupLink" type="button" class="btn btn-gold" style="width:100%;">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                  <span>Copy link cấu hình nhanh Nhà Gái</span>
-                </button>
-                <p class="share-bride-warn">⚠️ Không gửi link này cho khách mời.</p>
-              </div>
-
-              <div class="sync-actions-row">
-                <button id="btnClearToken" type="button" class="btn-remove-img hidden">Ngắt kết nối Token trên máy này</button>
-                <button id="btnDownloadConfigJson" type="button" class="btn-ghost-link" style="margin-top:0;">Tải file config.json dự phòng</button>
+              <div class="field-group" style="margin-bottom:0;">
+                <label for="newUserRole" class="field-label"><span>Vai trò (Role)</span></label>
+                <select id="newUserRole" class="select">
+                  <option value="groom">Chú rể (Nhà Trai + Bản chung)</option>
+                  <option value="bride">Cô dâu (Nhà Gái + Bản chung)</option>
+                  <option value="admin">Admin (Toàn quyền quản trị)</option>
+                </select>
               </div>
             </div>
-          </details>
+            <div class="grid-2">
+              <div class="field-group" style="margin-bottom:0;">
+                <label for="newUserEmail" class="field-label"><span>Email đăng nhập</span></label>
+                <input id="newUserEmail" type="email" required class="input" placeholder="codau@email.com" autocomplete="off" />
+              </div>
+              <div class="field-group" style="margin-bottom:0;">
+                <label for="newUserPassword" class="field-label"><span>Mật khẩu cấp</span></label>
+                <input id="newUserPassword" type="text" required minlength="6" class="input" placeholder="Tối thiểu 6 ký tự" autocomplete="off" />
+              </div>
+            </div>
+            <button id="btnCreateUser" type="submit" class="btn btn-gold btn-sm">+ Tạo tài khoản &amp; Kích hoạt ngay</button>
+            <div id="userMgmtMsg" class="status-banner hidden" style="margin-top:4px;"></div>
+          </form>
+          <div id="usersListContainer" class="users-list"></div>
         </div>
-      </details>
+      </section>
 
-      <!-- Thông báo trạng thái Lưu toàn cục (hiển thị cho mọi vai trò) -->
-      <div id="saveStatusBanner" class="status-banner hidden" role="status"></div>
-
-    </div>
-
-  </main>
+    </main>
+  </div>
 
   <!-- ===== STICKY SAVE ACTION BAR ===== -->
   <div id="stickySaveBar" class="sticky-save-bar">
     <div class="sticky-save-inner">
-      <button id="btnResetDefaults" data-admin-only="true" type="button" class="btn btn-outline" title="Khôi phục giá trị mặc định ban đầu">Mặc định</button>
-      <button id="btnSaveAllConfig" type="button" class="btn btn-burgundy">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        <span id="btnSaveLabel">Lưu cấu hình thiệp</span>
-      </button>
+      <div class="save-bar-hint">
+        <span id="saveDirtyDot" class="save-dot"></span>
+        <span id="saveDirtyText">Mọi thay đổi đều xem trước tức thì — bấm Lưu để xuất bản lên thiệp chính</span>
+      </div>
+      <div class="save-bar-buttons">
+        <button id="btnResetDefaults" data-admin-only="true" type="button" class="btn btn-outline btn-sm" title="Khôi phục giá trị mặc định ban đầu">Mặc định</button>
+        <button id="btnSaveAllConfig" type="button" class="btn btn-burgundy btn-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span id="btnSaveLabel">Lưu cấu hình thiệp</span>
+        </button>
+      </div>
     </div>
   </div>
 
   <!-- TOAST -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="../assets/wedding-store.js?v=20261122"></script>
+  <script src="../assets/wedding-store.js?v=20261201"></script>
   <script src="../assets/supabase-auth.js?v=20261122b"></script>
-  <script src="../assets/admin.js?v=20261122"></script>
+  <script src="../assets/admin.js?v=20261201"></script>
 </body>
 </html>

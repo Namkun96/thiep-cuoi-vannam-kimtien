@@ -12,29 +12,55 @@
   const CONFIG_KEY = 'activeConfig';
   const LS_FALLBACK_KEY = 'thiep_cuoi_active_config_v1';
 
+  const DEFAULT_SECTIONS = {
+    door: true,
+    envelope: true,
+    interlude: true,
+    families: true,
+    story: true,
+    calendar: true,
+    timeline: true,
+    dresscode: true,
+    vinyl: true,
+    album: true,
+    rsvp: true,
+    gift: true,
+    footer: true
+  };
+
+  const DEFAULT_ALBUM_ITEMS = [
+    { src: 'images/banner-rings.webp', visible: true, caption: 'Khoảnh khắc nhẫn cưới' },
+    { src: 'images/aodai-full.webp', visible: true, caption: 'Áo dài truyền thống' },
+    { src: 'images/arch-closeup.webp', visible: true, caption: 'Nụ cười hạnh phúc' },
+    { src: 'images/hands-rings.webp', visible: true, caption: 'Nắm tay trọn đời' },
+    { src: 'images/hero-arch.webp', visible: true, caption: 'Cổng vòm Đông Dương' },
+    { src: 'images/aodai-closeup.webp', visible: true, caption: 'Duyên dáng áo dài' },
+    { src: 'images/bouquet.webp', visible: true, caption: 'Hoa cưới tinh khôi' }
+  ];
+
   const DEFAULT_CONFIG = {
-    version: 1,
+    version: 2,
     updatedAt: 0,
     groomName: 'Nguyễn Văn Nam',
     brideName: 'Nguyễn Thị Kim Tiến',
-    sheetViewUrl: 'https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit',
-    sheetApiUrl: '',
+    sheetViewUrl: 'https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit?gid=0#gid=0',
+    sheetApiUrl: 'https://script.google.com/macros/s/AKfycbzu9k75BGDFtuCeWKLkPi_NXxsQCsXEz8ZNDLH2lryPV4pCBRm726BJ7quw5pRxdQDxGQ/exec',
     supabaseUrl: '',
     supabaseAnonKey: '',
     groom: {
-      parent: 'Bà: Nguyễn Thị ...',
+      parent: 'Bà: Nguyễn Thị Xuyến',
       province: 'Thành phố Hà Nội',
       ward: 'Xã Thanh Oai',
-      detailAddress: 'Thị trấn Kim Bài',
-      venueNote: 'Có chỗ đỗ xe thuận tiện ngay gần rạp tiệc',
+      detailAddress: 'Đội 2, Cát Động, Kim Bài',
+      venueNote: '',
       partyDate: '2027-01-02',
       partyTime: '16:30',
       ceremonyDate: '2027-01-03',
-      ceremonyTime: '08:00',
-      bankName: 'Vietcombank — CN Hà Nội',
-      bankAcc: '0011 0045 67890',
+      ceremonyTime: '14:00',
+      bankName: 'Tiên Phong - TPBank',
+      bankAcc: '01867965501',
       bankOwner: 'NGUYEN VAN NAM',
-      qrImage: ''
+      qrImage: 'images/custom/qr-groom.jpg?v=1795270992800'
     },
     bride: {
       parent: 'Bà: Trần Thị ...',
@@ -51,6 +77,11 @@
       bankOwner: 'NGUYEN THI KIM TIEN',
       qrImage: ''
     },
+    sections: { ...DEFAULT_SECTIONS },
+    albumConfig: {
+      maxCount: 7,
+      items: DEFAULT_ALBUM_ITEMS.map((item) => ({ ...item }))
+    },
     photos: {
       hero: 'images/hero-arch.webp',
       interlude: 'images/banner-rings.webp',
@@ -60,20 +91,30 @@
       vinylLabel: 'images/arch-closeup.webp',
       rsvpThanks: 'images/aodai-closeup.webp',
       footerBg: 'images/banner-rings.webp',
-      album: [
-        'images/banner-rings.webp',
-        'images/aodai-full.webp',
-        'images/arch-closeup.webp',
-        'images/hands-rings.webp',
-        'images/hero-arch.webp',
-        'images/aodai-closeup.webp',
-        'images/bouquet.webp'
-      ]
+      album: DEFAULT_ALBUM_ITEMS.map((item) => item.src)
     }
   };
 
   function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
+  }
+
+  function normalizeAlbumItem(raw, fallbackIdx) {
+    if (typeof raw === 'string' && raw.trim()) {
+      return {
+        src: raw.trim(),
+        visible: true,
+        caption: DEFAULT_ALBUM_ITEMS[fallbackIdx]?.caption || ''
+      };
+    }
+    if (raw && typeof raw === 'object' && typeof raw.src === 'string' && raw.src.trim()) {
+      return {
+        src: raw.src.trim(),
+        visible: raw.visible !== false,
+        caption: typeof raw.caption === 'string' ? raw.caption : ''
+      };
+    }
+    return null;
   }
 
   function mergeConfig(incoming) {
@@ -100,17 +141,107 @@
     if (incoming.bride && typeof incoming.bride === 'object') {
       Object.assign(base.bride, incoming.bride);
     }
-    if (incoming.photos && typeof incoming.photos === 'object') {
-      const incomingAlbum = Array.isArray(incoming.photos.album) ? incoming.photos.album : null;
-      Object.assign(base.photos, incoming.photos);
-      base.photos.album = clone(DEFAULT_CONFIG.photos.album);
-      if (incomingAlbum) {
-        for (let i = 0; i < base.photos.album.length; i++) {
-          if (incomingAlbum[i]) base.photos.album[i] = incomingAlbum[i];
+    if (incoming.sections && typeof incoming.sections === 'object') {
+      Object.keys(DEFAULT_SECTIONS).forEach((k) => {
+        if (typeof incoming.sections[k] === 'boolean') {
+          base.sections[k] = incoming.sections[k];
         }
+      });
+    }
+    if (incoming.photos && typeof incoming.photos === 'object') {
+      const incomingPhotos = { ...incoming.photos };
+      delete incomingPhotos.album;
+      Object.assign(base.photos, incomingPhotos);
+    }
+
+    // Resolve albumConfig (supports both new albumConfig.items and legacy photos.album)
+    if (incoming.albumConfig && typeof incoming.albumConfig === 'object') {
+      const rawMax = Number(incoming.albumConfig.maxCount);
+      base.albumConfig.maxCount = Number.isFinite(rawMax) && rawMax >= 0 ? Math.min(20, Math.floor(rawMax)) : 7;
+      if (Array.isArray(incoming.albumConfig.items)) {
+        const cleaned = incoming.albumConfig.items
+          .map((item, idx) => normalizeAlbumItem(item, idx))
+          .filter(Boolean);
+        base.albumConfig.items = cleaned;
+      }
+    } else if (incoming.photos && Array.isArray(incoming.photos.album) && incoming.photos.album.length > 0) {
+      const cleaned = incoming.photos.album
+        .map((src, idx) => normalizeAlbumItem(src, idx))
+        .filter(Boolean);
+      if (cleaned.length > 0) {
+        base.albumConfig.items = cleaned;
+        base.albumConfig.maxCount = cleaned.length;
       }
     }
+
+    // Keep legacy photos.album array synchronized with albumConfig.items
+    base.photos.album = base.albumConfig.items.map((item) => item.src);
     return base;
+  }
+
+  /**
+   * Returns the ordered list of album items currently enabled to display on the invitation,
+   * respecting per-photo `visible` flags and the chosen `maxCount` (0 = show all visible).
+   */
+  function getVisibleAlbumItems(cfg) {
+    const items = Array.isArray(cfg?.albumConfig?.items)
+      ? cfg.albumConfig.items
+      : (Array.isArray(cfg?.photos?.album) ? cfg.photos.album.map((src) => ({ src, visible: true, caption: '' })) : []);
+    const visibleOnly = items.filter((item) => item && item.src && item.visible !== false);
+    const maxCount = Number(cfg?.albumConfig?.maxCount);
+    if (Number.isFinite(maxCount) && maxCount > 0) {
+      return visibleOnly.slice(0, maxCount);
+    }
+    return visibleOnly;
+  }
+
+  /**
+   * Automatically composes a gap-free luxury editorial Album grid for ANY photo count (1..20).
+   * Each block consumes 1, 2, or 3 photos cleanly so there are NEVER orphan half-empty rows!
+   */
+  function buildAlbumLayoutPlan(count) {
+    const n = Math.max(0, Math.floor(Number(count) || 0));
+    if (n === 0) return { label: 'Chưa chọn ảnh hiển thị', blocks: [] };
+
+    const PRESETS = {
+      1: { label: '1 ảnh · Khung toàn cảnh nổi bật', blocks: [{ type: 'hero1', count: 1 }] },
+      2: { label: '2 ảnh · Bộ đôi cân đối 2 cột', blocks: [{ type: 'pair', count: 2 }] },
+      3: { label: '3 ảnh · Tạp chí bất đối xứng (2 trái + 1 dọc phải)', blocks: [{ type: 'asym', count: 3 }] },
+      4: { label: '4 ảnh · Lưới 2×2 cân đối tinh tế', blocks: [{ type: 'pair-sq', count: 2 }, { type: 'pair-sq', count: 2 }] },
+      5: { label: '5 ảnh · 1 Ảnh bìa ngang + Lưới 2×2', blocks: [{ type: 'wide', count: 1 }, { type: 'pair-sq', count: 2 }, { type: 'pair-sq', count: 2 }] },
+      6: { label: '6 ảnh · 1 Ngang lớn + Khối 3 ảnh + Bộ đôi dọc', blocks: [{ type: 'wide', count: 1 }, { type: 'asym', count: 3 }, { type: 'pair', count: 2 }] },
+      7: { label: '7 ảnh · Bố cục Indochine chuẩn gốc', blocks: [{ type: 'wide', count: 1 }, { type: 'asym', count: 3 }, { type: 'wide', count: 1 }, { type: 'pair', count: 2 }] },
+      8: { label: '8 ảnh · 2 Ngang lớn + 2 Khối bất đối xứng đảo chiều', blocks: [{ type: 'wide', count: 1 }, { type: 'asym', count: 3 }, { type: 'wide', count: 1 }, { type: 'asym-rev', count: 3 }] },
+      9: { label: '9 ảnh · Bộ sưu tập tạp chí 4 tầng cân đối', blocks: [{ type: 'wide', count: 1 }, { type: 'asym', count: 3 }, { type: 'pair', count: 2 }, { type: 'asym-rev', count: 3 }] },
+      10: { label: '10 ảnh · 2 Ngang lớn + 2 Khối 3 ảnh + Bộ đôi kết', blocks: [{ type: 'wide', count: 1 }, { type: 'asym', count: 3 }, { type: 'wide', count: 1 }, { type: 'asym-rev', count: 3 }, { type: 'pair', count: 2 }] },
+      11: { label: '11 ảnh · 1 Ngang lớn + 2 Khối 3 ảnh + 2 Hàng đôi', blocks: [{ type: 'wide', count: 1 }, { type: 'asym', count: 3 }, { type: 'pair-sq', count: 2 }, { type: 'asym-rev', count: 3 }, { type: 'pair', count: 2 }] },
+      12: { label: '12 ảnh · Đại tiệc Album Editorial 6 tầng', blocks: [{ type: 'wide', count: 1 }, { type: 'asym', count: 3 }, { type: 'wide', count: 1 }, { type: 'pair', count: 2 }, { type: 'asym-rev', count: 3 }, { type: 'pair', count: 2 }] }
+    };
+
+    if (PRESETS[n]) return PRESETS[n];
+
+    // Dynamic gap-free composer for 13+ photos
+    const blocks = [
+      { type: 'wide', count: 1 },
+      { type: 'asym', count: 3 },
+      { type: 'wide', count: 1 },
+      { type: 'asym-rev', count: 3 }
+    ];
+    let rem = n - 8;
+    let flip = false;
+    while (rem > 5) {
+      blocks.push({ type: 'pair', count: 2 });
+      blocks.push({ type: flip ? 'asym' : 'asym-rev', count: 3 });
+      flip = !flip;
+      rem -= 5;
+    }
+    if (rem === 1) blocks.push({ type: 'wide', count: 1 });
+    else if (rem === 2) blocks.push({ type: 'pair', count: 2 });
+    else if (rem === 3) blocks.push({ type: flip ? 'asym' : 'asym-rev', count: 3 });
+    else if (rem === 4) { blocks.push({ type: 'pair-sq', count: 2 }); blocks.push({ type: 'pair-sq', count: 2 }); }
+    else if (rem === 5) { blocks.push({ type: 'wide', count: 1 }); blocks.push({ type: 'pair-sq', count: 2 }); blocks.push({ type: 'pair-sq', count: 2 }); }
+
+    return { label: `${n} ảnh · Bố cục Editorial tự động cân đối`, blocks };
   }
 
   /* ===== INDEXEDDB PERSISTENCE (SUPPORTS LARGE COMPRESSED IMAGES) ===== */
@@ -558,6 +689,13 @@
         published = mergeConfig(latestRemote);
         if (dirty.groom) published.groom = clone(localCandidate.groom);
         if (dirty.bride) published.bride = clone(localCandidate.bride);
+        if (dirty.coupleNames) {
+          published.groomName = localCandidate.groomName;
+          published.brideName = localCandidate.brideName;
+        }
+        if (dirty.sections) {
+          published.sections = clone(localCandidate.sections);
+        }
         if (dirty.sheet) {
           published.sheetApiUrl = localCandidate.sheetApiUrl;
           published.sheetViewUrl = localCandidate.sheetViewUrl;
@@ -571,12 +709,16 @@
             if (k in published.photos) published.photos[k] = localCandidate.photos[k];
           });
         }
-        if (dirty.albumIndices && dirty.albumIndices.length) {
+        if (dirty.albumConfig) {
+          published.albumConfig = clone(localCandidate.albumConfig);
+          published.photos.album = published.albumConfig.items.map((it) => it.src);
+        } else if (dirty.albumIndices && dirty.albumIndices.length) {
           dirty.albumIndices.forEach((idx) => {
-            if (idx >= 0 && idx < published.photos.album.length) {
-              published.photos.album[idx] = localCandidate.photos.album[idx];
+            if (idx >= 0 && idx < published.albumConfig.items.length && localCandidate.albumConfig.items[idx]) {
+              published.albumConfig.items[idx] = clone(localCandidate.albumConfig.items[idx]);
             }
           });
+          published.photos.album = published.albumConfig.items.map((it) => it.src);
         }
       }
     }
@@ -611,11 +753,15 @@
       }
     }
 
-    for (let i = 0; i < published.photos.album.length; i++) {
-      const item = published.photos.album[i];
-      if (item && item.startsWith('data:')) {
-        published.photos.album[i] = await uploadImageSlot(`album-${i + 1}`, item);
+    if (Array.isArray(published.albumConfig?.items)) {
+      for (let i = 0; i < published.albumConfig.items.length; i++) {
+        const item = published.albumConfig.items[i];
+        if (item && item.src && item.src.startsWith('data:')) {
+          const suffix = `${i + 1}-${versionTag.toString(36).slice(-4)}`;
+          item.src = await uploadImageSlot(`album-${suffix}`, item.src);
+        }
       }
+      published.photos.album = published.albumConfig.items.map((it) => it.src);
     }
 
     onProgress('Đang lưu data/config.json lên GitHub...');
@@ -987,8 +1133,12 @@
 
   window.WeddingStore = {
     DEFAULT_CONFIG,
+    DEFAULT_SECTIONS,
+    DEFAULT_ALBUM_ITEMS,
     clone,
     mergeConfig,
+    getVisibleAlbumItems,
+    buildAlbumLayoutPlan,
     loadConfig,
     loadLocalConfig,
     saveLocalConfig,

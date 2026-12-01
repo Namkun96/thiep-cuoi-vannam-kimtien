@@ -22,12 +22,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Great+Vibes&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="../assets/style.css" />
+  <link rel="stylesheet" href="../assets/style.css?v=20261201" />
 </head>
 <body data-mode="nha-trai" data-base="..">
 
   <!-- ===== 0. IMPERIAL BURGUNDY DOUBLE-DOOR OPENING (JMII 00:00 - 00:02) ===== -->
-  <div id="doorOverlay" class="door-overlay">
+  <div id="doorOverlay" class="door-overlay" data-section="door">
     <div id="doorStage" class="door-stage" role="button" tabindex="0" aria-label="Chạm dấu sáp vàng để mở thiệp cưới">
       <div class="door-panel left"></div>
       <div class="door-panel right"></div>
@@ -63,7 +63,7 @@
     </section>
 
     <!-- INDOCHINE GOLD CLOUDS & CRANE TRANSITION -->
-    <div class="ornament-band" aria-hidden="true">
+    <div class="ornament-band" data-ornament-for="envelope" aria-hidden="true">
       <div class="ornament-cloud-left"><svg viewBox="0 0 200 64" fill="none" stroke="#C6AE8A" stroke-width="1.2" stroke-linecap="round">
   <path d="M6 42 C24 42 32 30 50 30 C64 30 70 39 84 39 C98 39 108 24 126 24 C142 24 150 34 166 34 C178 34 186 28 194 28"/>
   <path d="M18 50 C38 50 48 40 66 40 C82 40 90 48 108 48 C126 48 136 37 154 37 C168 37 176 42 188 42" opacity="0.65"/>
@@ -82,7 +82,7 @@
     </div>
 
     <!-- 2. SELF-OPENING BURGUNDY ENVELOPE & RISING COUNTDOWN LETTER (JMII 00:05 - 00:09) -->
-    <section class="envelope-stage-section">
+    <section class="envelope-stage-section" data-section="envelope">
       <div id="envScene" class="env-scene" title="Chạm để đóng / mở phong bì">
         <div class="orchid-accent-left" aria-hidden="true"><svg viewBox="0 0 130 165" fill="none">
   <path d="M58 160 C55 128 50 96 42 66 C36 44 28 28 18 14" stroke="#53141B" stroke-width="2" stroke-linecap="round"/>
@@ -147,13 +147,13 @@
     </section>
 
     <!-- 3. FULL-BLEED "Forever & Always" INTERLUDE PHOTO -->
-    <section id="interludePhoto" class="interlude-photo reveal">
+    <section id="interludePhoto" class="interlude-photo reveal" data-section="interlude">
       <img id="interludeImg" src="../images/banner-rings.webp" alt="Forever and Always" loading="lazy" />
       <p class="interlude-script">Forever &amp; Always</p>
     </section>
 
     <!-- INDOCHINE CLOUDS & CRANE ABOVE FORMAL SUITE -->
-    <div class="ornament-band" aria-hidden="true">
+    <div class="ornament-band" data-ornament-for="families" aria-hidden="true">
       <div class="ornament-cloud-left"><svg viewBox="0 0 200 64" fill="none" stroke="#C6AE8A" stroke-width="1.2" stroke-linecap="round">
   <path d="M6 42 C24 42 32 30 50 30 C64 30 70 39 84 39 C98 39 108 24 126 24 C142 24 150 34 166 34 C178 34 186 28 194 28"/>
   <path d="M18 50 C38 50 48 40 66 40 C82 40 90 48 108 48 C126 48 136 37 154 37 C168 37 176 42 188 42" opacity="0.65"/>
@@ -172,7 +172,7 @@
     </div>
 
     <!-- 4. FORMAL TWO-FAMILY INVITATION SUITE (JMII 00:11 - 00:18) -->
-    <section id="secInvite" class="formal-suite">
+    <section id="secInvite" class="formal-suite" data-section="families">
       <div class="families-formal">
         <div class="reveal from-left">
           <p id="famLeftVi" class="fam-col-title">Nhà Trai</p>
@@ -219,7 +219,7 @@
     </section>
 
     <!-- 5. DARK EDITORIAL POLAROID COUPLE STORY (JMII 00:19 - 00:22) -->
-    <section class="polaroid-story">
+    <section class="polaroid-story" data-section="story">
       <img id="storyBgImg" class="polaroid-story-bg" src="../images/hands-rings.webp" alt="" aria-hidden="true" loading="lazy" />
 
       <div class="story-grid">
@@ -249,34 +249,38 @@
 
     <!-- 6. SAVE THE DATE CALENDAR, VERTICAL TIMELINE & DRESS CODE (JMII 00:22 - 00:26) -->
     <section id="secSchedule" class="schedule-suite">
-      <div class="reveal">
-        <p class="accent-heading">Save the date</p>
-        <p id="calSubMonth" class="cal-sub-month lnum">Tháng 01 · January 2027</p>
-      </div>
-
-      <div class="reveal">
-        <div class="cal-clean-grid">
-          <div class="cal-hd">T2</div>
-          <div class="cal-hd">T3</div>
-          <div class="cal-hd">T4</div>
-          <div class="cal-hd">T5</div>
-          <div class="cal-hd">T6</div>
-          <div class="cal-hd">T7</div>
-          <div class="cal-hd" style="color:var(--burgundy);">CN</div>
+      <div id="secCalendarBlock" data-section="calendar">
+        <div class="reveal">
+          <p class="accent-heading">Save the date</p>
+          <p id="calSubMonth" class="cal-sub-month lnum">Tháng 01 · January 2027</p>
         </div>
-        <div id="calendarDays" class="cal-clean-grid"></div>
-        <div id="calNotes" class="cal-notes">
-          <span><strong style="color:var(--burgundy);">♥ 02/01</strong> · Tiệc cưới (16:30)</span>
-          <span><strong style="color:var(--gold);">♡ 03/01</strong> · Lễ Thành Hôn &amp; Vu Quy</span>
+
+        <div class="reveal">
+          <div class="cal-clean-grid">
+            <div class="cal-hd">T2</div>
+            <div class="cal-hd">T3</div>
+            <div class="cal-hd">T4</div>
+            <div class="cal-hd">T5</div>
+            <div class="cal-hd">T6</div>
+            <div class="cal-hd">T7</div>
+            <div class="cal-hd" style="color:var(--burgundy);">CN</div>
+          </div>
+          <div id="calendarDays" class="cal-clean-grid"></div>
+          <div id="calNotes" class="cal-notes">
+            <span><strong style="color:var(--burgundy);">♥ 02/01</strong> · Tiệc cưới (16:30)</span>
+            <span><strong style="color:var(--gold);">♡ 03/01</strong> · Lễ Thành Hôn &amp; Vu Quy</span>
+          </div>
         </div>
       </div>
 
-      <div class="reveal">
-        <p class="accent-heading">Timeline</p>
+      <div id="secTimelineBlock" data-section="timeline">
+        <div class="reveal">
+          <p class="accent-heading">Timeline</p>
+        </div>
+        <div id="timelineAxis" class="timeline-axis"></div>
       </div>
-      <div id="timelineAxis" class="timeline-axis"></div>
 
-      <div class="dresscode-wrap reveal">
+      <div id="secDresscodeBlock" class="dresscode-wrap reveal" data-section="dresscode">
         <p class="dress-title">Dress code</p>
         <p class="dress-sub">Trang Trọng · Lịch Sự · Formal Attire</p>
         <div class="dress-swatches" aria-label="Gợi ý bảng màu trang phục">
@@ -289,7 +293,7 @@
     </section>
 
     <!-- 7. SPINNING VINYL RECORD PLAYER FEATURE BLOCK (JMII 00:26 - 00:27) -->
-    <section id="vinylSection" class="vinyl-section">
+    <section id="vinylSection" class="vinyl-section" data-section="vinyl">
       <div id="vinylStage" class="vinyl-stage reveal" title="Chạm đĩa nhạc để bật / tạm dừng Beautiful in White">
         <div class="vinyl-record">
           <img id="vinylLabelImg" class="vinyl-label-img" src="../images/arch-closeup.webp" alt="Beautiful in White" loading="lazy" />
@@ -311,7 +315,7 @@
     </section>
 
     <!-- INDOCHINE CRANE & CLOUD TRANSITION INTO ALBUM -->
-    <div class="ornament-band" aria-hidden="true">
+    <div class="ornament-band" data-ornament-for="album" aria-hidden="true">
       <div class="ornament-crane-left"><svg viewBox="0 0 120 76" fill="none">
   <path d="M64 38 C52 24 34 15 16 14 C28 24 38 33 50 40 Z" fill="#FBF8F3" stroke="#A2855E" stroke-width="1.1"/>
   <path d="M58 40 C46 31 32 25 22 25 C31 33 41 39 52 43 Z" fill="#EFE7DA" stroke="#A2855E" stroke-width="0.9"/>
@@ -330,10 +334,10 @@
     </div>
 
     <!-- 8. IMPERIAL BURGUNDY "Our Album" GALLERY (JMII 00:28 - 00:33) -->
-    <section id="secAlbum" class="album-burgundy">
+    <section id="secAlbum" class="album-burgundy" data-section="album">
       <h2 class="album-heading reveal">Our Album</h2>
 
-      <div class="album-grid">
+      <div id="albumGrid" class="album-grid">
         <div class="al-frame wide reveal" data-album-idx="0">
           <img src="../images/banner-rings.webp" alt="Ảnh cưới 1" loading="lazy" />
         </div>
@@ -369,6 +373,7 @@
 
     <!-- 9. RSVP FORM & MINIMALIST HỘP MỪNG CƯỚI (JMII 00:33 - 00:38) -->
     <section id="secRsvp" class="rsvp-suite">
+      <div id="secRsvpBlock" data-section="rsvp">
       <p id="rsvpIntro" class="rsvp-intro reveal">
         Hãy xác nhận sự có mặt của bạn để gia đình chúng mình chuẩn bị đón tiếp một cách chu đáo nhất. Trân trọng!
       </p>
@@ -409,8 +414,10 @@
         </div>
       </div>
 
+      </div>
+
       <!-- Minimalist Hộp Mừng Cưới -->
-      <div id="secGift" class="gift-block reveal">
+      <div id="secGift" class="gift-block reveal" data-section="gift">
         <h2 class="gift-heading">Hộp Mừng Cưới</h2>
         <p class="gift-note">Thay cho lời chúc phúc gửi từ xa nếu Quý vị không tiện tham dự trực tiếp</p>
         <div class="gift-duo">
@@ -438,7 +445,7 @@
     </section>
 
     <!-- 10. CINEMATIC DARK-VIGNETTE "Thank you!" FOOTER (JMII 00:36 - 00:37) -->
-    <footer class="footer-cinema">
+    <footer class="footer-cinema" data-section="footer">
       <img id="footerBgImg" class="footer-cinema-bg" src="../images/banner-rings.webp" alt="" aria-hidden="true" loading="lazy" />
       <div class="footer-cinema-inner reveal">
         <p id="footerQuote" class="footer-quote">
@@ -448,7 +455,7 @@
         <p class="footer-thanks-script">Thank you!</p>
       </div>
     </footer>
-    <div class="footer-bar lnum">
+    <div class="footer-bar lnum" data-section="footer">
       <span id="footerBrand">NGUYỄN VĂN NAM ♥ NGUYỄN THỊ KIM TIẾN</span>
       <span id="footerDate">02 – 03 . 01 . 2027</span>
     </div>
@@ -611,7 +618,7 @@
   <!-- TOAST -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="../assets/wedding-store.js?v=20261121"></script>
-  <script src="../assets/app.js?v=20261121"></script>
+  <script src="../assets/wedding-store.js?v=20261201"></script>
+  <script src="../assets/app.js?v=20261201"></script>
 </body>
 </html>

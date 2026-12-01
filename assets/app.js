@@ -30,8 +30,9 @@
     .replace(/"/g, '&quot;');
 
   const params = new URLSearchParams(window.location.search);
-  const customGuest = (params.get('khach') || params.get('guest') || params.get('to') || '').trim();
+  const customGuest = (params.get('khach') || params.get('ten') || params.get('guest') || params.get('to') || '').trim();
   const gidParam = (params.get('gid') || '').trim();
+  const isPreviewMode = params.get('preview') === '1';
   const isNamedGuest = Boolean(customGuest || gidParam);
   const guestDisplay = customGuest || 'Quý Khách & Gia Đình';
 
@@ -428,12 +429,8 @@
     $('footerBrand').textContent = `${first.toUpperCase()} ♥ ${second.toUpperCase()}`;
     if ($('footerDate')) $('footerDate').textContent = vm.footerDateSub;
 
-    activeAlbumResolved = data.photos.album.map((p) => WS.resolveAsset(p, base));
-    document.querySelectorAll('[data-album-idx]').forEach((el) => {
-      const i = parseInt(el.dataset.albumIdx, 10);
-      const img = el.querySelector('img');
-      if (img && activeAlbumResolved[i]) img.src = activeAlbumResolved[i];
-    });
+    renderAdaptiveAlbum(data);
+    applySectionVisibility(data);
 
     // RSVP side dropdown only needed on dual-family root link
     if (!vm.showSideSelect && $('rsvpSide')) {
@@ -480,6 +477,166 @@
     renderCalendar(vm);
     updateCountdown();
     observeReveals();
+  }
+
+  /* ===== 1B. ADAPTIVE ALBUM RENDERER (1..20+ PHOTOS, ZERO ORPHAN GAPS) ===== */
+  function renderAdaptiveAlbum(data) {
+    const grid = $('albumGrid') || document.querySelector('#secAlbum .album-grid');
+    if (!grid) return;
+
+    const items = WS.getVisibleAlbumItems(data);
+    activeAlbumResolved = items.map((it) => WS.resolveAsset(it.src, base));
+
+    if (!items.length) {
+      grid.innerHTML = '';
+      return;
+    }
+
+    const plan = WS.buildAlbumLayoutPlan(items.length);
+    let cursor = 0;
+
+    const frameHtml = (idx, cls, animCls) => {
+      const it = items[idx];
+      if (!it) return '';
+      const src = activeAlbumResolved[idx];
+      const cap = String(it.caption || '').trim();
+      const alt = cap || `Ảnh cưới ${idx + 1}`;
+      return `
+        <div class="al-frame ${cls} reveal ${animCls || ''}" data-album-idx="${idx}">
+          <img src="${escHtml(src)}" alt="${escHtml(alt)}" loading="lazy" />
+          ${cap ? `<span class="al-caption">${escHtml(cap)}</span>` : ''}
+        </div>
+      `;
+    };
+
+    const htmlParts = [];
+    plan.blocks.forEach((blk) => {
+      if (blk.type === 'hero1') {
+        htmlParts.push(frameHtml(cursor, 'hero-single', ''));
+        cursor += 1;
+      } else if (blk.type === 'wide') {
+        htmlParts.push(frameHtml(cursor, 'wide', ''));
+        cursor += 1;
+      } else if (blk.type === 'pair') {
+        htmlParts.push(`
+          <div class="album-row-two">
+            ${frameHtml(cursor, 'tall', 'from-left')}
+            ${frameHtml(cursor + 1, 'tall', 'from-right')}
+          </div>
+        `);
+        cursor += 2;
+      } else if (blk.type === 'pair-sq') {
+        htmlParts.push(`
+          <div class="album-row-two">
+            ${frameHtml(cursor, 'balanced', 'from-left')}
+            ${frameHtml(cursor + 1, 'balanced', 'from-right')}
+          </div>
+        `);
+        cursor += 2;
+      } else if (blk.type === 'asym') {
+        // Classic Indochine 3-photo asym: 2 stacked left (cursor, cursor+2), 1 tall right (cursor+1)
+        htmlParts.push(`
+          <div class="album-row-asym">
+            <div class="album-stack-col">
+              ${frameHtml(cursor, 'square', 'from-left')}
+              ${frameHtml(cursor + 2, 'square', 'from-left')}
+            </div>
+            ${frameHtml(cursor + 1, 'fill', 'from-right')}
+          </div>
+        `);
+        cursor += 3;
+      } else if (blk.type === 'asym-rev') {
+        // Reversed 3-photo asym: 1 tall left (cursor), 2 stacked right (cursor+1, cursor+2)
+        htmlParts.push(`
+          <div class="album-row-asym rev">
+            ${frameHtml(cursor, 'fill', 'from-left')}
+            <div class="album-stack-col">
+              ${frameHtml(cursor + 1, 'square', 'from-right')}
+              ${frameHtml(cursor + 2, 'square', 'from-right')}
+            </div>
+          </div>
+        `);
+        cursor += 3;
+      }
+    });
+
+    grid.innerHTML = htmlParts.join('');
+    if (isPreviewMode) {
+      grid.querySelectorAll('.reveal').forEach((el) => el.classList.add('in-view'));
+    }
+  }
+
+  /* ===== 1C. SECTION VISIBILITY ENGINE (INCLUDING TIMELINE & SMART NAV) ===== */
+  function applySectionVisibility(data) {
+    const sec = { ...WS.DEFAULT_SECTIONS, ...(data.sections || {}) };
+    const visibleAlbumCount = WS.getVisibleAlbumItems(data).length;
+    const showAlbum = sec.album !== false && visibleAlbumCount > 0;
+
+    const toggleEl = (selector, visible) => {
+      document.querySelectorAll(selector).forEach((el) => {
+        el.classList.toggle('section-hidden', !visible);
+      });
+    };
+
+    // Door overlay (skipped in preview mode or when user disabled door)
+    const doorEl = $('doorOverlay');
+    if (doorEl) {
+      const showDoor = !isPreviewMode && sec.door !== false;
+      doorEl.classList.toggle('section-hidden', !showDoor);
+      if (!showDoor) {
+        doorEl.classList.add('opened');
+        document.body.classList.add('hero-ready');
+      }
+    }
+
+    toggleEl('[data-section="envelope"]', sec.envelope !== false);
+    toggleEl('[data-ornament-for="envelope"]', sec.envelope !== false);
+    toggleEl('[data-section="interlude"]', sec.interlude !== false);
+    toggleEl('[data-section="families"]', sec.families !== false);
+    toggleEl('[data-ornament-for="families"]', sec.families !== false);
+    toggleEl('[data-section="story"]', sec.story !== false);
+
+    // Schedule sub-sections (Calendar, Timeline, Dress code)
+    const showCal = sec.calendar !== false;
+    const showTimeline = sec.timeline !== false;
+    const showDress = sec.dresscode !== false;
+    const showScheduleSection = showCal || showTimeline || showDress;
+    toggleEl('[data-section="calendar"]', showCal);
+    toggleEl('[data-section="timeline"]', showTimeline);
+    toggleEl('[data-section="dresscode"]', showDress);
+    toggleEl('#secSchedule', showScheduleSection);
+
+    toggleEl('[data-section="vinyl"]', sec.vinyl !== false);
+    toggleEl('[data-section="album"]', showAlbum);
+    toggleEl('[data-ornament-for="album"]', showAlbum);
+
+    // RSVP & Gift sub-sections inside #secRsvp
+    const showRsvp = sec.rsvp !== false;
+    const showGift = sec.gift !== false;
+    const showRsvpWrapper = showRsvp || showGift;
+    toggleEl('[data-section="rsvp"]', showRsvp);
+    toggleEl('[data-section="gift"]', showGift);
+    toggleEl('#secRsvp', showRsvpWrapper);
+
+    toggleEl('[data-section="footer"]', sec.footer !== false);
+
+    // Sync bottom quick-navigation bar so hidden sections don't leave dead buttons
+    const navVisibility = {
+      secInvite: sec.families !== false,
+      secSchedule: showScheduleSection,
+      secAlbum: showAlbum,
+      secRsvp: showRsvp,
+      secGift: showGift
+    };
+    let visibleNavCount = 0;
+    document.querySelectorAll('#bottomNav [data-target]').forEach((btn) => {
+      const target = btn.dataset.target;
+      const ok = navVisibility[target] !== false;
+      btn.classList.toggle('section-hidden', !ok);
+      if (ok) visibleNavCount++;
+    });
+    const navEl = $('bottomNav');
+    if (navEl) navEl.classList.toggle('section-hidden', visibleNavCount === 0);
   }
 
   /* ===== 2. DYNAMIC MINIMALIST CALENDAR ===== */
@@ -880,15 +1037,17 @@
     if (visitTracked) return;
     visitTracked = true;
 
-    WS.sheetPost(config.sheetApiUrl, {
-      action: 'track_open',
-      id: guestRecordId,
-      isNamed: isNamedGuest,
-      name: customGuest,
-      side: modeSideLabel,
-      sourceMode: mode,
-      link: window.location.href
-    });
+    if (!isPreviewMode) {
+      WS.sheetPost(config.sheetApiUrl, {
+        action: 'track_open',
+        id: guestRecordId,
+        isNamed: isNamedGuest,
+        name: customGuest,
+        side: modeSideLabel,
+        sourceMode: mode,
+        link: window.location.href
+      });
+    }
 
     if (config.sheetApiUrl) {
       WS.listSheetWishes(config.sheetApiUrl).then((res) => {
@@ -935,6 +1094,39 @@
     }
   }
 
+  /* ===== 11. LIVE PREVIEW BRIDGE FOR /quan-ly/ ===== */
+  if (isPreviewMode) {
+    window.addEventListener('message', (ev) => {
+      if (ev.origin !== window.location.origin) return;
+      const msg = ev.data;
+      if (msg && msg.type === 'WEDDING_PREVIEW_CONFIG' && msg.config) {
+        const merged = WS.mergeConfig(msg.config);
+        hydrate(merged);
+        document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in-view'));
+        if (msg.scrollTo) {
+          const map = {
+            envelope: '[data-section="envelope"]',
+            interlude: '#interludePhoto',
+            families: '#secInvite',
+            story: '[data-section="story"]',
+            calendar: '#secCalendarBlock',
+            timeline: '#secTimelineBlock',
+            dresscode: '#secDresscodeBlock',
+            vinyl: '#vinylSection',
+            album: '#secAlbum',
+            rsvp: '#secRsvpBlock',
+            gift: '#secGift',
+            footer: '[data-section="footer"]'
+          };
+          const target = document.querySelector(map[msg.scrollTo] || '');
+          if (target && !target.classList.contains('section-hidden')) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      }
+    });
+  }
+
   /* ===== INIT (SYNCHRONOUS DEFAULT RENDER + ASYNC DYNAMIC CONFIG SYNC) ===== */
   hydrate(WS.clone(WS.DEFAULT_CONFIG));
   initEnvelopeObserver();
@@ -943,6 +1135,10 @@
 
   WS.loadConfig(base).then(({ config }) => {
     hydrate(config);
+    if (isPreviewMode) {
+      document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in-view'));
+      try { window.parent.postMessage({ type: 'WEDDING_PREVIEW_READY' }, window.location.origin); } catch (_) {}
+    }
     trackVisitAndSyncWishes(config);
   }).catch(() => {
     trackVisitAndSyncWishes(activeData);

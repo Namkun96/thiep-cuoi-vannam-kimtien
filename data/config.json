@@ -1,9 +1,9 @@
 {
-  "version": 1,
-  "updatedAt": 1795326755729,
+  "version": 2,
+  "updatedAt": 1796116000000,
   "groomName": "Nguyễn Văn Nam",
   "brideName": "Nguyễn Thị Kim Tiến",
-  "sheetViewUrl": "https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit",
+  "sheetViewUrl": "https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit?gid=0#gid=0",
   "sheetApiUrl": "https://script.google.com/macros/s/AKfycbzu9k75BGDFtuCeWKLkPi_NXxsQCsXEz8ZNDLH2lryPV4pCBRm726BJ7quw5pRxdQDxGQ/exec",
   "supabaseUrl": "",
   "supabaseAnonKey": "",
@@ -36,6 +36,33 @@
     "bankAcc": "1903 8899 12345",
     "bankOwner": "NGUYEN THI KIM TIEN",
     "qrImage": ""
+  },
+  "sections": {
+    "door": true,
+    "envelope": true,
+    "interlude": true,
+    "families": true,
+    "story": true,
+    "calendar": true,
+    "timeline": true,
+    "dresscode": true,
+    "vinyl": true,
+    "album": true,
+    "rsvp": true,
+    "gift": true,
+    "footer": true
+  },
+  "albumConfig": {
+    "maxCount": 7,
+    "items": [
+      { "src": "images/banner-rings.webp", "visible": true, "caption": "Khoảnh khắc nhẫn cưới" },
+      { "src": "images/aodai-full.webp", "visible": true, "caption": "Áo dài truyền thống" },
+      { "src": "images/arch-closeup.webp", "visible": true, "caption": "Nụ cười hạnh phúc" },
+      { "src": "images/hands-rings.webp", "visible": true, "caption": "Nắm tay trọn đời" },
+      { "src": "images/hero-arch.webp", "visible": true, "caption": "Cổng vòm Đông Dương" },
+      { "src": "images/aodai-closeup.webp", "visible": true, "caption": "Duyên dáng áo dài" },
+      { "src": "images/bouquet.webp", "visible": true, "caption": "Hoa cưới tinh khôi" }
+    ]
   },
   "photos": {
     "hero": "images/hero-arch.webp",
