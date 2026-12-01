@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1796121782510,
+  "updatedAt": 1796123473968,
   "groomName": "Nguyễn Văn Nam",
   "brideName": "Nguyễn Thị Kim Tiến",
   "sheetViewUrl": "https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit?gid=0#gid=0",
@@ -20,7 +20,9 @@
     "bankName": "Tiên Phong - TPBank",
     "bankAcc": "01867965501",
     "bankOwner": "NGUYEN VAN NAM",
-    "qrImage": "images/custom/qr-groom.jpg?v=1795270992800"
+    "qrImage": "images/custom/qr-groom.jpg?v=1795270992800",
+    "showAlbum": true,
+    "showGift": true
   },
   "bride": {
     "parent": "Bà: Nguyễn Thị Tuyên",
@@ -35,7 +37,9 @@
     "bankName": "Techcombank — CN Đông Anh",
     "bankAcc": "1903 8899 12345",
     "bankOwner": "NGUYEN THI KIM TIEN",
-    "qrImage": ""
+    "qrImage": "",
+    "showAlbum": true,
+    "showGift": false
   },
   "sections": {
     "door": true,
