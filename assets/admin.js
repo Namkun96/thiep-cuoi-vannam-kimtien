@@ -139,7 +139,7 @@
 
   function getRoleScope() {
     if (authState.role === 'groom') return 'groom';
-    if (authState.role === 'bride') return 'bride';
+    if (authState.role === 'bride') return 'bride_only';
     return 'all';
   }
 
@@ -217,7 +217,9 @@
      0. PORTAL TAB NAVIGATION & OVERVIEW SUMMARY
      ========================================================================= */
   function setActivePortalTab(tabKey) {
-    if (tabKey === 'SYSTEM' && authState.role !== 'admin') {
+    if (authState.role === 'bride') {
+      tabKey = 'GUESTS';
+    } else if (tabKey === 'SYSTEM' && authState.role !== 'admin') {
       tabKey = 'OVERVIEW';
     }
     activeTab = tabKey;
@@ -336,7 +338,7 @@
 
   function isLinkSideAllowed(side) {
     if (authState.role === 'groom') return side === 'nha-trai' || side === 'both';
-    if (authState.role === 'bride') return side === 'nha-gai' || side === 'both';
+    if (authState.role === 'bride') return side === 'nha-gai';
     return true;
   }
 
@@ -1634,6 +1636,10 @@
     });
 
     $('btnSaveAllConfig')?.addEventListener('click', async () => {
+      if (authState.role === 'bride') {
+        showToast('Tài khoản Cô dâu chỉ có quyền tạo link mời & xem khách Nhà Gái.');
+        return;
+      }
       const saveBtn = $('btnSaveAllConfig');
       const labelEl = $('btnSaveLabel');
       const token = getEffectiveToken();
@@ -1801,8 +1807,8 @@
       if ($('statSideSplitLbl')) $('statSideSplitLbl').textContent = 'Trai / Chung';
       if ($('statSideSplit')) $('statSideSplit').textContent = `${s.groom || 0} / ${s.both || 0}`;
     } else if (authState.role === 'bride') {
-      if ($('statSideSplitLbl')) $('statSideSplitLbl').textContent = 'Gái / Chung';
-      if ($('statSideSplit')) $('statSideSplit').textContent = `${s.bride || 0} / ${s.both || 0}`;
+      if ($('statSideSplitLbl')) $('statSideSplitLbl').textContent = 'Khách Nhà Gái';
+      if ($('statSideSplit')) $('statSideSplit').textContent = `${s.bride || 0}`;
     } else {
       if ($('statSideSplitLbl')) $('statSideSplitLbl').textContent = 'Nhà Trai / Gái';
       if ($('statSideSplit')) $('statSideSplit').textContent = `${s.groom || 0} / ${s.bride || 0}`;
@@ -1834,7 +1840,7 @@
     const noteEl = $('dbSourceNote');
     if (noteEl) {
       if (authState.role !== 'admin') {
-        const scopeLabel = authState.role === 'groom' ? 'Nhà Trai &amp; Bản chung' : 'Nhà Gái &amp; Bản chung';
+        const scopeLabel = authState.role === 'groom' ? 'Nhà Trai &amp; Bản chung' : 'Nhà Gái';
         noteEl.innerHTML = `🟢 Đang hiển thị danh sách khách mời thuộc <strong>${scopeLabel}</strong> (${res.stats?.total || 0} bản ghi · đồng bộ Google Sheet).`;
       } else if (res.source === 'google_sheet') {
         noteEl.innerHTML = `🟢 Đang tra cứu trực tiếp từ <strong>Google Sheet</strong> (${res.stats?.total || 0} bản ghi · tự động ghi nhận từ cả 3 link thiệp).`;
@@ -2194,6 +2200,7 @@
     const container = $('dbSideTabs');
     if (!container) return;
     if (role === 'groom') {
+      container.classList.remove('hidden');
       container.classList.add('cols-3');
       container.innerHTML = `
         <button type="button" class="db-side-tab active" data-db-side="groom_both">Tất cả</button>
@@ -2202,14 +2209,11 @@
       `;
       dbState.side = 'groom_both';
     } else if (role === 'bride') {
-      container.classList.add('cols-3');
-      container.innerHTML = `
-        <button type="button" class="db-side-tab active" data-db-side="bride_both">Tất cả</button>
-        <button type="button" class="db-side-tab" data-db-side="bride">Nhà Gái</button>
-        <button type="button" class="db-side-tab" data-db-side="both">Bản chung</button>
-      `;
-      dbState.side = 'bride_both';
+      container.classList.add('hidden');
+      container.innerHTML = '';
+      dbState.side = 'bride';
     } else {
+      container.classList.remove('hidden');
       container.classList.remove('cols-3');
       container.innerHTML = `
         <button type="button" class="db-side-tab active" data-db-side="all">Tất cả</button>
@@ -2230,7 +2234,7 @@
     const showLogin = authState.mode === 'login_required';
     $('authGateSection')?.classList.toggle('hidden', !showLogin);
     $('studioWorkspace')?.classList.toggle('hidden', showLogin);
-    $('stickySaveBar')?.classList.toggle('hidden', showLogin);
+    $('stickySaveBar')?.classList.toggle('hidden', showLogin || isBride);
 
     renderSessionBar();
     if (showLogin) return;
@@ -2239,18 +2243,43 @@
       el.classList.toggle('hidden', !isAdmin);
     });
 
+    // Tài khoản Cô dâu chỉ thấy và chỉ có quyền vào tab Khách mời & Tạo link Nhà Gái
+    document.querySelectorAll('[data-portal-tab]').forEach((btn) => {
+      const tab = btn.dataset.portalTab;
+      if (isBride) {
+        btn.classList.toggle('hidden', tab !== 'GUESTS');
+      } else if (!isAdmin && tab === 'SYSTEM') {
+        btn.classList.add('hidden');
+      } else {
+        btn.classList.remove('hidden');
+      }
+    });
+
     document.querySelectorAll('[data-preview-side]').forEach((a) => {
       const s = a.dataset.previewSide;
-      const allowed = isAdmin || s === 'both' || (isGroom && s === 'groom') || (isBride && s === 'bride');
+      const allowed = isAdmin || (isGroom && (s === 'groom' || s === 'both')) || (isBride && s === 'bride');
       a.classList.toggle('hidden', !allowed);
     });
 
     $('btnCreateGroomLink')?.classList.toggle('hidden', isBride);
     $('btnCreateBrideLink')?.classList.toggle('hidden', isGroom);
+    $('btnCreateBothLink')?.classList.toggle('hidden', isBride);
     $('linkBtnRow')?.classList.toggle('single-col', isGroom || isBride);
     if (isGroom) lastSideCreated = 'nha-trai';
     else if (isBride) lastSideCreated = 'nha-gai';
     $('linkResultBox')?.classList.add('hidden');
+
+    if ($('secGuestDbTitle')) {
+      $('secGuestDbTitle').textContent = isBride
+        ? 'Khách Mời & Link Thiệp Nhà Gái'
+        : 'Khách Mời, Link Riêng & Phản Hồi RSVP';
+    }
+    if ($('linkGenDesc')) {
+      $('linkGenDesc').textContent = isBride
+        ? 'Nhập tên khách mời phía Nhà Gái rồi bấm "Tạo link Nhà Gái". Tên khách sẽ tự hiển thị trang trọng trên thiệp Nhà Gái và đồng bộ vào danh sách khách Nhà Gái.'
+        : 'Nhập tên khách muốn mời rồi chọn loại thiệp. Tên khách sẽ tự hiển thị trang trọng trên bìa thiệp, lời mời, phần xác nhận và tự ghi vào Google Sheet.';
+    }
+
     renderHistory();
 
     renderScopedDbSideTabs(role);
@@ -2259,26 +2288,25 @@
     if (isGroom) {
       if ($('configScopeDesc')) $('configScopeDesc').innerHTML = 'Chỉnh sửa thông tin <strong>Nhà Trai</strong>. Khi bấm <strong>Lưu</strong>, thiệp Nhà Trai và bản chung sẽ tự cập nhật.';
       loadSideToForm('groom');
-    } else if (isBride) {
-      if ($('configScopeDesc')) $('configScopeDesc').innerHTML = 'Chỉnh sửa thông tin <strong>Nhà Gái</strong>. Khi bấm <strong>Lưu</strong>, thiệp Nhà Gái và bản chung sẽ tự cập nhật.';
-      loadSideToForm('bride');
-    } else {
+    } else if (!isBride) {
       if ($('configScopeDesc')) $('configScopeDesc').innerHTML = 'Chọn tab <strong>Nhà Trai</strong> hoặc <strong>Nhà Gái</strong> để chỉnh sửa thông tin tương ứng. Khi bấm <strong>Lưu</strong>, cả 3 link thiệp sẽ đồng bộ.';
       loadSideToForm(preferredTab || activeSide || 'groom');
     }
 
-    renderAllPhotoSlots();
-    renderSectionToggles();
-    updateOverviewCards();
-    syncSheetConnectionUI();
-    syncSupabaseConnectionUI();
-    updateSyncBadge();
+    if (!isBride) {
+      renderAllPhotoSlots();
+      renderSectionToggles();
+      updateOverviewCards();
+      syncSheetConnectionUI();
+      syncSupabaseConnectionUI();
+      updateSyncBadge();
+    }
     loadGuestDb(1);
 
     if (isAdmin && authState.mode === 'authenticated') {
       loadUsersList();
     }
-    setActivePortalTab(activeTab || 'OVERVIEW');
+    setActivePortalTab(isBride ? 'GUESTS' : (activeTab || 'OVERVIEW'));
   }
 
   async function renderUsersList(users) {
@@ -2310,7 +2338,7 @@
           <div class="user-row-controls">
             <select class="select user-role-select" data-user-role-sel="${escHtml(u.id)}" ${isSelf ? 'disabled' : ''}>
               <option value="groom" ${u.role === 'groom' ? 'selected' : ''}>Chú rể (Nhà Trai + Chung)</option>
-              <option value="bride" ${u.role === 'bride' ? 'selected' : ''}>Cô dâu (Nhà Gái + Chung)</option>
+              <option value="bride" ${u.role === 'bride' ? 'selected' : ''}>Cô dâu (Chỉ tạo link &amp; xem khách Nhà Gái)</option>
               <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin (Toàn quyền)</option>
             </select>
             <button type="button" class="user-ctrl-btn ${isActive ? 'active-ok' : 'locked'}" data-user-toggle-active="${escHtml(u.id)}" data-cur-active="${isActive ? '1' : '0'}" ${isSelf ? 'disabled' : ''}>

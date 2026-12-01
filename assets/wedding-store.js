@@ -952,6 +952,7 @@
 
   function isRowAllowedForScope(item, scope) {
     if (scope === 'groom') return item.side === 'Nhà Trai' || item.side === 'Bản chung';
+    if (scope === 'bride_only') return item.side === 'Nhà Gái';
     if (scope === 'bride') return item.side === 'Nhà Gái' || item.side === 'Bản chung';
     return true;
   }
@@ -1098,6 +1099,73 @@
     const side = String(filters.side || 'all');
     const pageSize = Math.max(1, Math.min(50, parseInt(filters.pageSize, 10) || 10));
     const page = Math.max(1, parseInt(filters.page, 10) || 1);
+
+    if (scope === 'bride_only') {
+      const fetchBridePage = (p) =>
+        sheetGet(clean, {
+          action: 'list_guests',
+          scope: 'bride_only',
+          side: 'bride',
+          type: 'all',
+          rsvp: 'all',
+          viewed: 'all',
+          q: '',
+          page: String(p),
+          pageSize: '50',
+          t: String(Date.now())
+        });
+
+      const first = await fetchBridePage(1);
+      let allBride = Array.isArray(first.items) ? first.items.slice() : [];
+      const totalP = Math.min(20, Math.max(1, parseInt(first.totalPages, 10) || 1));
+      if (totalP > 1) {
+        const rest = await Promise.all(
+          Array.from({ length: totalP - 1 }, (_, i) => fetchBridePage(i + 2))
+        );
+        rest.forEach((r) => {
+          if (Array.isArray(r.items)) allBride = allBride.concat(r.items);
+        });
+      }
+
+      allBride = allBride.filter((r) => r.side === 'Nhà Gái');
+      const stats = computeGuestStats(allBride);
+
+      const typeFilter = String(filters.type || 'all');
+      const rsvpFilter = String(filters.rsvp || 'all');
+      const viewedFilter = String(filters.viewed || 'all');
+      const q = normVi(filters.q || '');
+
+      const filtered = allBride.filter((item) => {
+        if (typeFilter === 'named' && item.type !== 'Link riêng') return false;
+        if (typeFilter === 'walkin' && item.type !== 'Khách vãng lai') return false;
+        if (rsvpFilter === 'attending' && item.rsvpStatus !== 'Sẽ tham dự') return false;
+        if (rsvpFilter === 'declined' && item.rsvpStatus !== 'Rất tiếc bận') return false;
+        if (rsvpFilter === 'pending' && item.rsvpStatus !== 'Chưa phản hồi') return false;
+        if (viewedFilter === 'yes' && item.viewed !== 'Đã xem') return false;
+        if (viewedFilter === 'no' && item.viewed === 'Đã xem') return false;
+        if (q) {
+          const hay = normVi(`${item.name} ${item.wish} ${item.side} ${item.id}`);
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const totalFiltered = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(totalFiltered / pageSize));
+      const safePage = Math.max(1, Math.min(totalPages, page));
+      const start = (safePage - 1) * pageSize;
+
+      return {
+        ok: true,
+        source: 'google_sheet',
+        stats,
+        page: safePage,
+        pageSize,
+        totalFiltered,
+        totalPages,
+        items: filtered.slice(start, start + pageSize)
+      };
+    }
 
     const baseParams = {
       action: 'list_guests',

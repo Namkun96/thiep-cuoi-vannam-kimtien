@@ -284,6 +284,7 @@ function handleListGuests_(params) {
 
   var allRows = rawRows.filter(function(item) {
     if (roleScope === 'groom') return item.side === 'Nhà Trai' || item.side === 'Bản chung';
+    if (roleScope === 'bride_only') return item.side === 'Nhà Gái';
     if (roleScope === 'bride') return item.side === 'Nhà Gái' || item.side === 'Bản chung';
     return true;
   });

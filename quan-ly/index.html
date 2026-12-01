@@ -835,7 +835,7 @@
           <div class="user-mgmt-head">
             <div>
               <h3 style="font-size:19px;">Tạo &amp; Phân Quyền Tài Khoản</h3>
-              <p class="user-mgmt-sub">Tạo tài khoản riêng cho Chú rể (Nhà Trai + Chung) và Cô dâu (Nhà Gái + Chung)</p>
+              <p class="user-mgmt-sub">Tạo tài khoản riêng cho Cô dâu (chỉ tạo link &amp; xem khách Nhà Gái) hoặc Chú rể / Admin</p>
             </div>
             <button id="btnRefreshUsers" type="button" class="btn btn-soft btn-xs">Tải lại</button>
           </div>
@@ -848,8 +848,8 @@
               <div class="field-group" style="margin-bottom:0;">
                 <label for="newUserRole" class="field-label"><span>Vai trò (Role)</span></label>
                 <select id="newUserRole" class="select">
+                  <option value="bride" selected>Cô dâu (Chỉ tạo link &amp; xem khách Nhà Gái)</option>
                   <option value="groom">Chú rể (Nhà Trai + Bản chung)</option>
-                  <option value="bride">Cô dâu (Nhà Gái + Bản chung)</option>
                   <option value="admin">Admin (Toàn quyền quản trị)</option>
                 </select>
               </div>
@@ -894,8 +894,8 @@
   <!-- TOAST -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="../assets/wedding-store.js?v=20261201e"></script>
+  <script src="../assets/wedding-store.js?v=20261201g"></script>
   <script src="../assets/supabase-auth.js?v=20261201b"></script>
-  <script src="../assets/admin.js?v=20261201e"></script>
+  <script src="../assets/admin.js?v=20261201g"></script>
 </body>
 </html>
