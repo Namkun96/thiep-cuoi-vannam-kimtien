@@ -668,7 +668,7 @@
     // Sync bottom quick-navigation bar: automatically hide Album / Mừng cưới buttons when hidden
     const navVisibility = {
       secInvite: sec.families !== false,
-      secSchedule: showScheduleSection,
+      formalVenuesList: sec.families !== false,
       secAlbum: showAlbum,
       secRsvp: showRsvp,
       secGift: showGift
