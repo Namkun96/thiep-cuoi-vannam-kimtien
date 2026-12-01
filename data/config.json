@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1796123473968,
+  "updatedAt": 1796126088672,
   "groomName": "Nguyễn Văn Nam",
   "brideName": "Nguyễn Thị Kim Tiến",
   "sheetViewUrl": "https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit?gid=0#gid=0",
@@ -57,42 +57,42 @@
     "footer": true
   },
   "albumConfig": {
-    "maxCount": 6,
+    "maxCount": 7,
     "items": [
       {
-        "src": "images/custom/album-1.webp?v=1795342642236",
+        "src": "images/custom/album-1-3js0.webp?v=1796126088672",
         "visible": true,
-        "caption": "Khoảnh khắc nhẫn cưới"
+        "caption": "HUY03483"
       },
       {
-        "src": "images/aodai-full.webp",
+        "src": "images/custom/album-2-3js0.webp?v=1796126088672",
         "visible": true,
-        "caption": "Áo dài truyền thống"
+        "caption": "shareImage 1796124802"
       },
       {
-        "src": "images/arch-closeup.webp",
+        "src": "images/custom/album-3-3js0.webp?v=1796126088672",
         "visible": true,
-        "caption": "Nụ cười hạnh phúc"
+        "caption": "IMG 1569 (1)"
       },
       {
-        "src": "images/hands-rings.webp",
+        "src": "images/custom/album-4-3js0.webp?v=1796126088672",
         "visible": true,
-        "caption": "Nắm tay trọn đời"
+        "caption": "shareImage 1796124963"
       },
       {
-        "src": "images/hero-arch.webp",
+        "src": "images/custom/album-5-3js0.webp?v=1796126088672",
         "visible": true,
-        "caption": "Cổng vòm Đông Dương"
+        "caption": "shareImage 1796125076"
       },
       {
-        "src": "images/aodai-closeup.webp",
+        "src": "images/custom/album-6-3js0.webp?v=1796126088672",
         "visible": true,
-        "caption": "Duyên dáng áo dài"
+        "caption": "shareImage 1796125796"
       },
       {
-        "src": "images/bouquet.webp",
+        "src": "images/custom/album-7-3js0.webp?v=1796126088672",
         "visible": true,
-        "caption": "Hoa cưới tinh khôi"
+        "caption": "shareImage 1796125478"
       }
     ]
   },
@@ -106,13 +106,13 @@
     "rsvpThanks": "images/custom/photo-rsvpThanks.webp?v=1796120334539",
     "footerBg": "images/banner-rings.webp",
     "album": [
-      "images/custom/album-1.webp?v=1795342642236",
-      "images/aodai-full.webp",
-      "images/arch-closeup.webp",
-      "images/hands-rings.webp",
-      "images/hero-arch.webp",
-      "images/aodai-closeup.webp",
-      "images/bouquet.webp"
+      "images/custom/album-1-3js0.webp?v=1796126088672",
+      "images/custom/album-2-3js0.webp?v=1796126088672",
+      "images/custom/album-3-3js0.webp?v=1796126088672",
+      "images/custom/album-4-3js0.webp?v=1796126088672",
+      "images/custom/album-5-3js0.webp?v=1796126088672",
+      "images/custom/album-6-3js0.webp?v=1796126088672",
+      "images/custom/album-7-3js0.webp?v=1796126088672"
     ]
   }
 }
