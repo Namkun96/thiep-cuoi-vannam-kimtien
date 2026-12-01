@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1796121711092,
+  "updatedAt": 1796121782510,
   "groomName": "Nguyễn Văn Nam",
   "brideName": "Nguyễn Thị Kim Tiến",
   "sheetViewUrl": "https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit?gid=0#gid=0",
@@ -53,7 +53,7 @@
     "footer": true
   },
   "albumConfig": {
-    "maxCount": 7,
+    "maxCount": 6,
     "items": [
       {
         "src": "images/custom/album-1.webp?v=1795342642236",
