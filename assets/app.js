@@ -429,31 +429,39 @@
       $('rsvpSide').classList.add('hidden');
     }
 
-    // Side-specific Gift Box configuration:
-    // - /nha-trai/ shows ONLY Nhà Trai gift box & QR
-    // - /nha-gai/  shows ONLY Nhà Gái gift box & QR
-    // - /          shows BOTH gift boxes & QR tabs
+    // Side-specific Gift Box configuration (respects per-side showGift setting):
+    // - /nha-trai/ shows ONLY Nhà Trai gift box & QR (if groom.showGift !== false)
+    // - /nha-gai/  shows ONLY Nhà Gái gift box & QR (if bride.showGift !== false)
+    // - /          shows whichever sides have showGift enabled
+    const secCfg = { ...WS.DEFAULT_SECTIONS, ...(data.sections || {}) };
+    const groomGiftOn = secCfg.gift !== false && data.groom?.showGift !== false;
+    const brideGiftOn = secCfg.gift !== false && data.bride?.showGift !== false;
     const giftDuo = document.querySelector('#secGift .gift-duo');
     const qrTabsEl = document.querySelector('#giftQrModal .qr-tabs');
     const qrTitleEl = document.querySelector('#giftQrModal .modal-title');
     if (mode === 'nha-trai') {
-      $('giftTileGroom')?.classList.remove('hidden');
+      $('giftTileGroom')?.classList.toggle('hidden', !groomGiftOn);
       $('giftTileBride')?.classList.add('hidden');
       giftDuo?.classList.add('single-col');
       qrTabsEl?.classList.add('hidden');
       if (qrTitleEl) qrTitleEl.textContent = 'Mã QR Mừng Cưới Nhà Trai';
     } else if (mode === 'nha-gai') {
       $('giftTileGroom')?.classList.add('hidden');
-      $('giftTileBride')?.classList.remove('hidden');
+      $('giftTileBride')?.classList.toggle('hidden', !brideGiftOn);
       giftDuo?.classList.add('single-col');
       qrTabsEl?.classList.add('hidden');
       if (qrTitleEl) qrTitleEl.textContent = 'Mã QR Mừng Cưới Nhà Gái';
     } else {
-      $('giftTileGroom')?.classList.remove('hidden');
-      $('giftTileBride')?.classList.remove('hidden');
-      giftDuo?.classList.remove('single-col');
-      qrTabsEl?.classList.remove('hidden');
-      if (qrTitleEl) qrTitleEl.textContent = 'Mã QR Chú Rể & Cô Dâu';
+      $('giftTileGroom')?.classList.toggle('hidden', !groomGiftOn);
+      $('giftTileBride')?.classList.toggle('hidden', !brideGiftOn);
+      const onlyOneGift = (groomGiftOn ? 1 : 0) + (brideGiftOn ? 1 : 0) === 1;
+      giftDuo?.classList.toggle('single-col', onlyOneGift);
+      qrTabsEl?.classList.toggle('hidden', onlyOneGift);
+      if (qrTitleEl) {
+        qrTitleEl.textContent = onlyOneGift
+          ? (groomGiftOn ? 'Mã QR Mừng Cưới Nhà Trai' : 'Mã QR Mừng Cưới Nhà Gái')
+          : 'Mã QR Chú Rể & Cô Dâu';
+      }
       if (vm.isBrideFirst) {
         $('giftTileBride').style.order = '1';
         $('giftTileGroom').style.order = '2';
@@ -583,11 +591,32 @@
     }
   }
 
-  /* ===== 1C. SECTION VISIBILITY ENGINE (INCLUDING TIMELINE & SMART NAV) ===== */
+  /* ===== 1C. SECTION VISIBILITY ENGINE (PER-SIDE ALBUM & GIFT + TIMELINE + SMART FOOTER NAV) ===== */
   function applySectionVisibility(data) {
     const sec = { ...WS.DEFAULT_SECTIONS, ...(data.sections || {}) };
     const visibleAlbumCount = WS.getVisibleAlbumItems(data).length;
-    const showAlbum = sec.album !== false && visibleAlbumCount > 0;
+
+    const groomAlbumOn = sec.album !== false && data.groom?.showAlbum !== false;
+    const brideAlbumOn = sec.album !== false && data.bride?.showAlbum !== false;
+    const groomGiftOn = sec.gift !== false && data.groom?.showGift !== false;
+    const brideGiftOn = sec.gift !== false && data.bride?.showGift !== false;
+
+    const sideAllowsAlbum =
+      mode === 'nha-trai'
+        ? groomAlbumOn
+        : mode === 'nha-gai'
+          ? brideAlbumOn
+          : (groomAlbumOn || brideAlbumOn);
+
+    const sideAllowsGift =
+      mode === 'nha-trai'
+        ? groomGiftOn
+        : mode === 'nha-gai'
+          ? brideGiftOn
+          : (groomGiftOn || brideGiftOn);
+
+    const showAlbum = sideAllowsAlbum && visibleAlbumCount > 0;
+    const showGift = sideAllowsGift;
 
     const toggleEl = (selector, visible) => {
       document.querySelectorAll(selector).forEach((el) => {
@@ -629,7 +658,6 @@
 
     // RSVP & Gift sub-sections inside #secRsvp
     const showRsvp = sec.rsvp !== false;
-    const showGift = sec.gift !== false;
     const showRsvpWrapper = showRsvp || showGift;
     toggleEl('[data-section="rsvp"]', showRsvp);
     toggleEl('[data-section="gift"]', showGift);
@@ -637,7 +665,7 @@
 
     toggleEl('[data-section="footer"]', sec.footer !== false);
 
-    // Sync bottom quick-navigation bar so hidden sections don't leave dead buttons
+    // Sync bottom quick-navigation bar: automatically hide Album / Mừng cưới buttons when hidden
     const navVisibility = {
       secInvite: sec.families !== false,
       secSchedule: showScheduleSection,

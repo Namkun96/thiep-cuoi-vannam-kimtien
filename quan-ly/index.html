@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="../assets/admin.css?v=20261201" />
+  <link rel="stylesheet" href="../assets/admin.css?v=20261201e" />
 </head>
 <body>
 
@@ -376,10 +376,16 @@
 
           <!-- 2.4 Hộp mừng cưới & QR -->
           <div class="sub-section">
-            <h3 id="secBankHeading" class="sub-title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-              <span>Thông tin Hộp Mừng Cưới Nhà Trai</span>
-            </h3>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+              <h3 id="secBankHeading" class="sub-title" style="margin-bottom:0;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                <span>Thông tin Hộp Mừng Cưới Nhà Trai</span>
+              </h3>
+              <label class="side-switch-pill">
+                <span id="lblSideGiftToggle">Hiện Mừng cưới Nhà Trai</span>
+                <button id="btnToggleSideGiftConfig" type="button" class="switch-btn on" aria-label="Bật tắt Hộp Mừng Cưới"></button>
+              </label>
+            </div>
             <div class="grid-2">
               <div class="field-group">
                 <label for="cfgBankName" class="field-label"><span>Tên ngân hàng</span></label>
@@ -448,12 +454,16 @@
           <div class="panel-card-head">
             <div>
               <h3>2. Cấu hình Album “Our Album” (<span id="albumVisibleCountBadge">7</span> ảnh đang hiện)</h3>
-              <p class="card-desc">Chọn số lượng ảnh hiển thị, bật/tắt từng ảnh, thêm nhiều ảnh mới và sắp xếp thứ tự — bố cục trên thiệp sẽ tự động điều chỉnh cân đối.</p>
+              <p class="card-desc">Chọn số lượng ảnh hiển thị, bật/tắt từng ảnh và bật/tắt Album riêng cho thiệp Nhà Trai / Nhà Gái.</p>
             </div>
-            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-              <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; cursor:pointer;">
-                <span>Hiện mục Album:</span>
-                <button id="btnToggleAlbumMaster" type="button" class="switch-btn on" aria-label="Bật tắt mục Album"></button>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <label id="wrapToggleAlbumGroom" class="side-switch-pill">
+                <span>Nhà Trai</span>
+                <button id="btnToggleAlbumGroom" type="button" class="switch-btn on" aria-label="Bật tắt Album trên thiệp Nhà Trai"></button>
+              </label>
+              <label id="wrapToggleAlbumBride" class="side-switch-pill">
+                <span>Nhà Gái</span>
+                <button id="btnToggleAlbumBride" type="button" class="switch-btn on" aria-label="Bật tắt Album trên thiệp Nhà Gái"></button>
               </label>
               <button id="btnRestoreDefaultAlbum" type="button" class="btn btn-soft btn-xs">Khôi phục 7 ảnh mẫu</button>
             </div>
@@ -884,8 +894,8 @@
   <!-- TOAST -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="../assets/wedding-store.js?v=20261201c"></script>
+  <script src="../assets/wedding-store.js?v=20261201e"></script>
   <script src="../assets/supabase-auth.js?v=20261201b"></script>
-  <script src="../assets/admin.js?v=20261201c"></script>
+  <script src="../assets/admin.js?v=20261201e"></script>
 </body>
 </html>

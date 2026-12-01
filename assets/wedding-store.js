@@ -60,7 +60,9 @@
       bankName: 'Tiên Phong - TPBank',
       bankAcc: '01867965501',
       bankOwner: 'NGUYEN VAN NAM',
-      qrImage: 'images/custom/qr-groom.jpg?v=1795270992800'
+      qrImage: 'images/custom/qr-groom.jpg?v=1795270992800',
+      showAlbum: true,
+      showGift: true
     },
     bride: {
       parent: 'Bà: Trần Thị ...',
@@ -75,7 +77,9 @@
       bankName: 'Techcombank — CN Đông Anh',
       bankAcc: '1903 8899 12345',
       bankOwner: 'NGUYEN THI KIM TIEN',
-      qrImage: ''
+      qrImage: '',
+      showAlbum: true,
+      showGift: true
     },
     sections: { ...DEFAULT_SECTIONS },
     albumConfig: {

@@ -600,6 +600,14 @@
     if ($('lblCeremonyTime')) $('lblCeremonyTime').textContent = isGroom ? 'Lễ Thành Hôn (Nhà Trai)' : 'Lễ Vu Quy (Nhà Gái)';
     const bankHead = $('secBankHeading')?.querySelector('span');
     if (bankHead) bankHead.textContent = isGroom ? 'Thông tin Hộp Mừng Cưới Nhà Trai' : 'Thông tin Hộp Mừng Cưới Nhà Gái';
+    if ($('lblSideGiftToggle')) {
+      $('lblSideGiftToggle').textContent = isGroom ? 'Hiện Mừng cưới Nhà Trai' : 'Hiện Mừng cưới Nhà Gái';
+    }
+    if ($('btnToggleSideGiftConfig')) {
+      const sideGiftOn = (draft.sections?.gift !== false) && (sideCfg.showGift !== false);
+      $('btnToggleSideGiftConfig').classList.toggle('on', sideGiftOn);
+      $('btnToggleSideGiftConfig').setAttribute('aria-pressed', sideGiftOn ? 'true' : 'false');
+    }
 
     if ($('cfgParentName')) $('cfgParentName').value = sideCfg.parent || '';
     if ($('cfgWardSearch')) $('cfgWardSearch').value = '';
@@ -630,6 +638,21 @@
   function bindConfigFormEvents() {
     $('tabBtnGroom')?.addEventListener('click', () => loadSideToForm('groom'));
     $('tabBtnBride')?.addEventListener('click', () => loadSideToForm('bride'));
+
+    $('btnToggleSideGiftConfig')?.addEventListener('click', () => {
+      const nextOn = !((draft.sections?.gift !== false) && (draft[activeSide].showGift !== false));
+      draft[activeSide].showGift = nextOn;
+      dirty[activeSide] = true;
+      if (nextOn) {
+        draft.sections = { ...WS.DEFAULT_SECTIONS, ...(draft.sections || {}), gift: true };
+        dirty.sections = true;
+      }
+      loadSideToForm(activeSide);
+      renderSectionToggles();
+      markDraftChanged('gift');
+      const sideTxt = activeSide === 'groom' ? 'Nhà Trai' : 'Nhà Gái';
+      showToast(nextOn ? `Đã bật Hộp Mừng Cưới trên thiệp ${sideTxt}` : `Đã ẩn Hộp Mừng Cưới & menu chân trang trên thiệp ${sideTxt}`);
+    });
 
     $('cfgGroomName')?.addEventListener('input', (e) => {
       draft.groomName = e.target.value;
@@ -798,13 +821,18 @@
     const activeItems = WS.getVisibleAlbumItems(draft);
     const totalVisible = draft.albumConfig.items.filter((it) => it.visible !== false).length;
     const plan = WS.buildAlbumLayoutPlan(activeItems.length);
-    const albumEnabled = (draft.sections?.album !== false);
+    const masterOn = (draft.sections?.album !== false);
+    const groomAlbumOn = masterOn && (draft.groom?.showAlbum !== false);
+    const brideAlbumOn = masterOn && (draft.bride?.showAlbum !== false);
+    const anyAlbumEnabled = groomAlbumOn || brideAlbumOn;
 
-    if ($('btnToggleAlbumMaster')) {
-      $('btnToggleAlbumMaster').classList.toggle('on', albumEnabled);
-    }
+    $('wrapToggleAlbumGroom')?.classList.toggle('hidden', authState.role === 'bride');
+    $('wrapToggleAlbumBride')?.classList.toggle('hidden', authState.role === 'groom');
+    $('btnToggleAlbumGroom')?.classList.toggle('on', groomAlbumOn);
+    $('btnToggleAlbumBride')?.classList.toggle('on', brideAlbumOn);
+
     if ($('albumVisibleCountBadge')) {
-      $('albumVisibleCountBadge').textContent = albumEnabled ? String(activeItems.length) : '0 (Đang ẩn)';
+      $('albumVisibleCountBadge').textContent = anyAlbumEnabled ? String(activeItems.length) : '0 (Đang ẩn)';
     }
     if ($('albumTotalBankCount')) {
       $('albumTotalBankCount').textContent = String(draft.albumConfig.items.length);
@@ -830,20 +858,26 @@
     }
 
     if ($('albumLayoutLabel')) {
-      $('albumLayoutLabel').textContent = albumEnabled ? plan.label : 'Mục Album đang tắt (gạt công tắc để bật lại)';
+      $('albumLayoutLabel').textContent = anyAlbumEnabled
+        ? plan.label
+        : 'Album đang ẩn ở cả 2 nhà (gạt công tắc Nhà Trai / Nhà Gái để bật lại)';
     }
 
     const statusBadge = $('albumCountStatusNote');
     if (statusBadge) {
-      if (!albumEnabled) {
+      if (!anyAlbumEnabled) {
         statusBadge.className = 'badge badge-amber';
-        statusBadge.textContent = 'Mục Album đang ẩn trên thiệp';
+        statusBadge.textContent = 'Đang ẩn Album ở cả 2 nhà';
+      } else if (!groomAlbumOn || !brideAlbumOn) {
+        const activeSideLabel = groomAlbumOn ? 'chỉ Nhà Trai' : 'chỉ Nhà Gái';
+        statusBadge.className = 'badge badge-green';
+        statusBadge.textContent = `Hiện ${activeItems.length} ảnh (${activeSideLabel})`;
       } else if (maxCount > 0 && totalVisible < maxCount) {
         statusBadge.className = 'badge badge-amber';
         statusBadge.textContent = `Đang có ${totalVisible}/${maxCount} ảnh bật — hãy thêm hoặc bật thêm ảnh`;
       } else {
         statusBadge.className = 'badge badge-green';
-        statusBadge.textContent = `Đang hiện ${activeItems.length} ảnh trên thiệp`;
+        statusBadge.textContent = `Đang hiện ${activeItems.length} ảnh (cả 2 nhà)`;
       }
     }
   }
@@ -853,10 +887,11 @@
     const sub = $('albumMiniSub');
     if (!grid) return;
 
-    const albumEnabled = (draft.sections?.album !== false);
+    const masterOn = (draft.sections?.album !== false);
+    const anyAlbumEnabled = masterOn && ((draft.groom?.showAlbum !== false) || (draft.bride?.showAlbum !== false));
     const items = WS.getVisibleAlbumItems(draft);
-    if (!albumEnabled) {
-      if (sub) sub.textContent = 'Mục Album đang được ẩn trên thiệp';
+    if (!anyAlbumEnabled) {
+      if (sub) sub.textContent = 'Mục Album đang được ẩn ở cả 2 nhà';
       grid.innerHTML = '<div style="text-align:center; padding:26px 10px; font-size:12px; opacity:0.75; border:1px dashed rgba(255,255,255,0.28); border-radius:8px;">Đã tắt hiển thị Album</div>';
       return;
     }
@@ -1029,16 +1064,24 @@
       setAlbumMaxCount(btn.dataset.albumCount);
     });
 
-    $('btnToggleAlbumMaster')?.addEventListener('click', () => {
-      draft.sections = { ...WS.DEFAULT_SECTIONS, ...(draft.sections || {}) };
-      draft.sections.album = draft.sections.album === false;
-      dirty.sections = true;
+    const toggleAlbumForSide = (sideKey) => {
+      const sideLabel = sideKey === 'groom' ? 'Nhà Trai' : 'Nhà Gái';
+      const nextOn = !((draft.sections?.album !== false) && (draft[sideKey].showAlbum !== false));
+      draft[sideKey].showAlbum = nextOn;
+      dirty[sideKey] = true;
+      if (nextOn) {
+        draft.sections = { ...WS.DEFAULT_SECTIONS, ...(draft.sections || {}), album: true };
+        dirty.sections = true;
+      }
       renderAlbumCountControls();
       renderAlbumMiniPreview();
       renderSectionToggles();
       markDraftChanged('album');
-      showToast(draft.sections.album ? 'Đã bật hiển thị mục Album' : 'Đã ẩn mục Album trên thiệp');
-    });
+      showToast(nextOn ? `Đã bật Album trên thiệp ${sideLabel}` : `Đã ẩn Album & menu Album trên thiệp ${sideLabel}`);
+    };
+
+    $('btnToggleAlbumGroom')?.addEventListener('click', () => toggleAlbumForSide('groom'));
+    $('btnToggleAlbumBride')?.addEventListener('click', () => toggleAlbumForSide('bride'));
 
     $('btnShowAllAlbumItems')?.addEventListener('click', () => {
       ensureAlbumStructure();
@@ -1232,18 +1275,69 @@
     const container = $('sectionToggleList');
     if (!container) return;
     const sec = { ...WS.DEFAULT_SECTIONS, ...(draft.sections || {}) };
-    const enabledCount = SECTION_TOGGLE_DEFS.filter((s) => sec[s.key] !== false).length;
+    const allowGroom = authState.role !== 'bride';
+    const allowBride = authState.role !== 'groom';
 
+    const isPerSideEnabled = (key) => {
+      if (key === 'album') {
+        const master = sec.album !== false;
+        return master && ((draft.groom?.showAlbum !== false) || (draft.bride?.showAlbum !== false));
+      }
+      if (key === 'gift') {
+        const master = sec.gift !== false;
+        return master && ((draft.groom?.showGift !== false) || (draft.bride?.showGift !== false));
+      }
+      return sec[key] !== false;
+    };
+
+    const enabledCount = SECTION_TOGGLE_DEFS.filter((s) => isPerSideEnabled(s.key)).length;
     if ($('layoutActiveCountBadge')) {
       $('layoutActiveCountBadge').textContent = `${enabledCount}/${SECTION_TOGGLE_DEFS.length} mục đang hiện`;
     }
 
     container.innerHTML = SECTION_TOGGLE_DEFS.map((item) => {
+      if (item.key === 'album' || item.key === 'gift') {
+        const prop = item.key === 'album' ? 'showAlbum' : 'showGift';
+        const master = sec[item.key] !== false;
+        const gOn = master && draft.groom?.[prop] !== false;
+        const bOn = master && draft.bride?.[prop] !== false;
+        const anyOn = gOn || bOn;
+        const extraDesc = item.key === 'album'
+          ? `Đang chọn ${WS.getVisibleAlbumItems(draft).length} ảnh · Ẩn riêng từng nhà sẽ tự ẩn luôn nút Album ở thanh menu chân trang.`
+          : 'Cấu hình riêng cho thiệp Nhà Trai & Nhà Gái · Khi ẩn sẽ tự ẩn luôn menu Mừng cưới ở chân trang.';
+
+        return `
+          <div class="section-toggle-row highlight-timeline ${anyOn ? '' : 'is-off'}">
+            <div class="st-info">
+              <div class="st-title">
+                <span>${escHtml(item.title)}</span>
+                <span class="badge badge-burgundy">Theo từng nhà</span>
+              </div>
+              <div class="st-desc">${escHtml(extraDesc)}</div>
+              <div class="side-switch-group" style="margin-top:8px;">
+                ${allowGroom ? `
+                  <label class="side-switch-pill">
+                    <span>Nhà Trai</span>
+                    <button type="button" class="switch-btn ${gOn ? 'on' : ''}" data-toggle-side-feature="groom:${item.key}" aria-pressed="${gOn ? 'true' : 'false'}"></button>
+                  </label>
+                ` : ''}
+                ${allowBride ? `
+                  <label class="side-switch-pill">
+                    <span>Nhà Gái</span>
+                    <button type="button" class="switch-btn ${bOn ? 'on' : ''}" data-toggle-side-feature="bride:${item.key}" aria-pressed="${bOn ? 'true' : 'false'}"></button>
+                  </label>
+                ` : ''}
+              </div>
+            </div>
+            <div class="st-controls">
+              <button type="button" class="btn btn-soft btn-xs" data-scroll-preview="${escHtml(item.key)}" ${anyOn ? '' : 'disabled'}>Xem</button>
+            </div>
+          </div>
+        `;
+      }
+
       const isOn = sec[item.key] !== false;
       const cls = `${isOn ? '' : 'is-off'} ${item.highlight ? 'highlight-timeline' : ''}`.trim();
-      const extraMeta = item.key === 'album'
-        ? ` · Đang chọn ${WS.getVisibleAlbumItems(draft).length} ảnh`
-        : '';
       return `
         <div class="section-toggle-row ${cls}">
           <div class="st-info">
@@ -1251,7 +1345,7 @@
               <span>${escHtml(item.title)}</span>
               <span class="badge ${item.highlight ? 'badge-burgundy' : 'badge-slate'}">${escHtml(item.tag)}</span>
             </div>
-            <div class="st-desc">${escHtml(item.desc)}${escHtml(extraMeta)}</div>
+            <div class="st-desc">${escHtml(item.desc)}</div>
           </div>
           <div class="st-controls">
             ${item.key !== 'door' ? `<button type="button" class="btn btn-soft btn-xs" data-scroll-preview="${escHtml(item.key)}" ${isOn ? '' : 'disabled'}>Xem</button>` : ''}
@@ -1272,6 +1366,48 @@
     });
 
     $('sectionToggleList')?.addEventListener('click', (e) => {
+      const sideSw = e.target.closest('[data-toggle-side-feature]');
+      if (sideSw) {
+        const [sideKey, feat] = sideSw.dataset.toggleSideFeature.split(':');
+        if (!sideKey || !feat || !draft[sideKey]) return;
+        const prop = feat === 'album' ? 'showAlbum' : 'showGift';
+        const master = draft.sections?.[feat] !== false;
+        const nextOn = !(master && draft[sideKey][prop] !== false);
+
+        draft[sideKey][prop] = nextOn;
+        dirty[sideKey] = true;
+        if (nextOn) {
+          draft.sections = { ...WS.DEFAULT_SECTIONS, ...(draft.sections || {}), [feat]: true };
+          dirty.sections = true;
+        }
+
+        renderSectionToggles();
+        if (feat === 'album') {
+          renderAlbumCountControls();
+          renderAlbumMiniPreview();
+        }
+        if (feat === 'gift' && sideKey === activeSide) {
+          loadSideToForm(activeSide);
+        }
+
+        // If user is previewing the other side, auto-switch phone preview to the side they just toggled
+        const targetPreviewSide = sideKey === 'groom' ? 'nha-trai' : 'nha-gai';
+        const previewSel = $('previewSideSelect');
+        if (previewSel && previewSel.value !== targetPreviewSide && previewSel.value !== 'both') {
+          previewSel.value = targetPreviewSide;
+          previewReady = false;
+          previewInitialized = true;
+          if ($('livePreviewFrame')) $('livePreviewFrame').src = getPreviewUrlForSide(targetPreviewSide);
+          if ($('btnOpenPreviewNewTab')) $('btnOpenPreviewNewTab').href = `../${targetPreviewSide}/`;
+        }
+
+        markDraftChanged(nextOn ? feat : null);
+        const sideLabel = sideKey === 'groom' ? 'Nhà Trai' : 'Nhà Gái';
+        const featLabel = feat === 'album' ? 'Album ảnh' : 'Hộp Mừng Cưới';
+        showToast(nextOn ? `Đã hiện ${featLabel} trên thiệp ${sideLabel}` : `Đã ẩn ${featLabel} (& menu chân trang) trên thiệp ${sideLabel}`);
+        return;
+      }
+
       const sw = e.target.closest('[data-toggle-section]');
       if (sw) {
         const key = sw.dataset.toggleSection;
@@ -1279,10 +1415,6 @@
         draft.sections[key] = draft.sections[key] === false;
         dirty.sections = true;
         renderSectionToggles();
-        if (key === 'album') {
-          renderAlbumCountControls();
-          renderAlbumMiniPreview();
-        }
         markDraftChanged(draft.sections[key] ? key : null);
         const def = SECTION_TOGGLE_DEFS.find((d) => d.key === key);
         showToast(`${draft.sections[key] ? 'Đã hiện' : 'Đã ẩn'}: ${def ? def.title : key}`);
@@ -1298,12 +1430,19 @@
 
     $('btnEnableAllSections')?.addEventListener('click', () => {
       draft.sections = { ...WS.DEFAULT_SECTIONS };
+      draft.groom.showAlbum = true;
+      draft.groom.showGift = true;
+      draft.bride.showAlbum = true;
+      draft.bride.showGift = true;
       dirty.sections = true;
+      dirty.groom = true;
+      dirty.bride = true;
       renderSectionToggles();
       renderAlbumCountControls();
       renderAlbumMiniPreview();
+      loadSideToForm(activeSide);
       markDraftChanged();
-      showToast('Đã bật hiển thị tất cả 13 mục trên thiệp!');
+      showToast('Đã bật hiển thị tất cả mục cho cả Nhà Trai & Nhà Gái!');
     });
 
     $('btnPresetNoTimeline')?.addEventListener('click', () => {
