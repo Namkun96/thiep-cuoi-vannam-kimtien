@@ -1035,13 +1035,7 @@
   $('btnCloseThanks')?.addEventListener('click', () => thanksModal.classList.add('hidden'));
   thanksModal?.addEventListener('click', (e) => { if (e.target === thanksModal) thanksModal.classList.add('hidden'); });
 
-  let wishesItems = [
-    {
-      name: 'Anh Bình & Gia đình',
-      tag: 'Sẽ tham dự · 2 người',
-      msg: 'Chúc Nguyễn Văn Nam & Nguyễn Thị Kim Tiến trăm năm hạnh phúc, gia đình luôn ngập tràn tiếng cười và bình an!'
-    }
-  ];
+  let wishesItems = [];
   let wishesOffsetY = 0;
   let wishesLoopHeight = 0;
   let wishesPaused = false;
@@ -1063,7 +1057,17 @@
 
   function renderWishesMarquee() {
     const listEl = $('wishesList');
-    if (!listEl || !wishesItems.length) return;
+    const drawerEl = listEl?.closest('.wishes-drawer');
+    if (!listEl) return;
+
+    if (!wishesItems.length) {
+      listEl.innerHTML = '';
+      wishesLoopHeight = 0;
+      drawerEl?.classList.add('hidden');
+      return;
+    }
+
+    drawerEl?.classList.remove('hidden');
 
     // Duplicate items seamlessly so the upward scroll loops continuously without jump
     const baseCards = wishesItems.map(buildWishCardHtml).join('');
@@ -1187,7 +1191,7 @@
 
     if (config.sheetApiUrl) {
       WS.listSheetWishes(config.sheetApiUrl).then((res) => {
-        if (res && res.ok && Array.isArray(res.wishes) && res.wishes.length) {
+        if (res && res.ok && Array.isArray(res.wishes)) {
           wishesItems = res.wishes.map((w) => ({
             name: String(w.name || 'Khách mời'),
             tag: String(w.tag || ''),
