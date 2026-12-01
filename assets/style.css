@@ -1568,11 +1568,17 @@ body.hero-ready .hero-date-sub {
   text-align: center;
 }
 .wishes-list {
+  position: relative;
+  height: 210px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+.wishes-track {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 185px;
-  overflow-y: auto;
+  will-change: transform;
 }
 .wish-card {
   padding: 10px 13px;
@@ -1581,6 +1587,7 @@ body.hero-ready .hero-date-sub {
   border: 1px solid var(--line);
   font-size: 12.5px;
   font-weight: 500;
+  flex-shrink: 0;
 }
 .wish-top {
   display: flex;
@@ -1623,6 +1630,11 @@ body.hero-ready .hero-date-sub {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+}
+.gift-duo.single-col {
+  grid-template-columns: 1fr;
+  max-width: 230px;
+  margin: 0 auto;
 }
 .gift-tile {
   padding: 16px 12px;
@@ -1843,6 +1855,50 @@ body:not(.hero-ready) .bottom-nav {
   transition: opacity 0.2s ease;
 }
 .audio-fab.is-playing .audio-fab-slash { opacity: 0; }
+
+/* ===== DISCREET FLOATING AUTO-SCROLL TOGGLE (ABOVE AUDIO FAB) ===== */
+.autoscroll-fab {
+  position: fixed;
+  right: max(14px, calc(50% - 210px));
+  bottom: calc(max(10px, env(safe-area-inset-bottom)) + 120px);
+  z-index: 55;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid rgba(203, 179, 144, 0.85);
+  border-radius: 50%;
+  background: rgba(250, 244, 232, 0.95);
+  color: var(--burgundy);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 22px rgba(26, 8, 10, 0.24);
+  transition: transform 0.2s ease, opacity 0.45s ease, background 0.2s ease, color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+body:not(.hero-ready) .autoscroll-fab {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px);
+}
+.autoscroll-fab:active { transform: scale(0.92); }
+.autoscroll-fab.is-active {
+  background: var(--burgundy);
+  color: #FAF4E8;
+  border-color: rgba(233, 222, 201, 0.9);
+}
+.autoscroll-fab svg {
+  width: 18px;
+  height: 18px;
+}
+.autoscroll-fab.is-active svg {
+  animation: autoScrollBounce 1.8s ease-in-out infinite;
+}
+@keyframes autoScrollBounce {
+  0%, 100% { transform: translateY(-1.5px); }
+  50% { transform: translateY(2px); }
+}
 
 /* ===== MODALS (RSVP THANK-YOU POPUP + GIFT QR MODAL + LIGHTBOX) ===== */
 .modal-backdrop {

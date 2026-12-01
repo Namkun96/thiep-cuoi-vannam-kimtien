@@ -152,7 +152,7 @@
             day: gParty.dd,
             year: `NĂM ${gParty.year}`,
             lunar: `(Tức ${WS.solarToLunar(g.partyDate).text})`,
-            subNote: 'Đón tiếp Quý khách, bạn bè & đồng nghiệp chung vui cùng gia đình'
+            subNote: ''
           },
           {
             tag: 'Lễ Thành Hôn',
@@ -161,7 +161,7 @@
             day: gCer.dd,
             year: `NĂM ${gCer.year}`,
             lunar: `(Tức ${WS.solarToLunar(g.ceremonyDate).text})`,
-            subNote: `Cỗ sáng từ ${g.ceremonyTime} · Rước dâu & đón tân nương nhập gia`
+            subNote: ''
           }
         ],
         timeline: [
@@ -195,7 +195,7 @@
             day: bParty.dd,
             year: `NĂM ${bParty.year}`,
             lunar: `(Tức ${WS.solarToLunar(b.partyDate).text})`,
-            subNote: 'Đón tiếp Quý khách, bạn bè & người thân chung vui cùng gia đình'
+            subNote: ''
           },
           {
             tag: 'Lễ Vu Quy',
@@ -204,7 +204,7 @@
             day: bCer.dd,
             year: `NĂM ${bCer.year}`,
             lunar: `(Tức ${WS.solarToLunar(b.ceremonyDate).text})`,
-            subNote: `${b.ceremonyTime} Đón khách · Nghi lễ gia tiên & Lễ Đưa Dâu`
+            subNote: ''
           }
         ],
         timeline: [
@@ -241,7 +241,7 @@
           day: gParty.dd,
           year: `NĂM ${gParty.year}`,
           lunar: formatLunarPair(g.partyDate, g.ceremonyDate),
-          subNote: `Tổ chức tại Tư gia Nhà Trai — ${[g.detailAddress, g.ward].filter(Boolean).join(', ')}`
+          subNote: ''
         },
         {
           tag: 'Nhà Gái · Lễ Vu Quy',
@@ -250,7 +250,7 @@
           day: bParty.dd,
           year: `NĂM ${bParty.year}`,
           lunar: formatLunarPair(b.partyDate, b.ceremonyDate),
-          subNote: `Tổ chức tại Tư gia Nhà Gái — ${[b.detailAddress, b.ward].filter(Boolean).join(', ')}`
+          subNote: ''
         }
       ],
       timeline: [
@@ -369,7 +369,7 @@
       </div>
     `).join('');
 
-    // Unified Location Map Thumbnail Cards (1 clean mini map preview + 1 button per house)
+    // Clean Location Cards (without embedded map iframe — fast loading + direct Google Maps button)
     const isMultiVenue = vm.venueKeys.length > 1;
     $('formalVenuesList').innerHTML = vm.venueKeys.map((key, idx) => {
       const v = vm.venues[key];
@@ -381,14 +381,6 @@
           <p class="fe-venue-kicker">Địa điểm tổ chức · Location</p>
           <p class="fe-venue-name">${escHtml(v.title)}</p>
           <p class="fe-venue-addr">${escHtml(v.addr)}</p>
-          <a href="${escHtml(v.mapUrl)}" target="_blank" rel="noopener noreferrer" class="mini-map-thumb" aria-label="Mở bản đồ Google Maps tới ${escHtml(v.title)}">
-            <iframe
-              title="Bản đồ thu nhỏ ${escHtml(v.title)}"
-              src="${escHtml(v.embedUrl)}"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-              tabindex="-1"></iframe>
-          </a>
           ${v.note ? `<p class="venue-map-note">${escHtml(v.note)}</p>` : ''}
           <a href="${escHtml(v.mapUrl)}" target="_blank" rel="noopener noreferrer" class="fe-map-btn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -437,12 +429,37 @@
       $('rsvpSide').classList.add('hidden');
     }
 
-    // Gift cards & QR ordering
-    if (vm.isBrideFirst) {
-      $('giftTileBride').style.order = '1';
-      $('giftTileGroom').style.order = '2';
-      $('brideQrCard').style.order = '1';
-      $('groomQrCard').style.order = '2';
+    // Side-specific Gift Box configuration:
+    // - /nha-trai/ shows ONLY Nhà Trai gift box & QR
+    // - /nha-gai/  shows ONLY Nhà Gái gift box & QR
+    // - /          shows BOTH gift boxes & QR tabs
+    const giftDuo = document.querySelector('#secGift .gift-duo');
+    const qrTabsEl = document.querySelector('#giftQrModal .qr-tabs');
+    const qrTitleEl = document.querySelector('#giftQrModal .modal-title');
+    if (mode === 'nha-trai') {
+      $('giftTileGroom')?.classList.remove('hidden');
+      $('giftTileBride')?.classList.add('hidden');
+      giftDuo?.classList.add('single-col');
+      qrTabsEl?.classList.add('hidden');
+      if (qrTitleEl) qrTitleEl.textContent = 'Mã QR Mừng Cưới Nhà Trai';
+    } else if (mode === 'nha-gai') {
+      $('giftTileGroom')?.classList.add('hidden');
+      $('giftTileBride')?.classList.remove('hidden');
+      giftDuo?.classList.add('single-col');
+      qrTabsEl?.classList.add('hidden');
+      if (qrTitleEl) qrTitleEl.textContent = 'Mã QR Mừng Cưới Nhà Gái';
+    } else {
+      $('giftTileGroom')?.classList.remove('hidden');
+      $('giftTileBride')?.classList.remove('hidden');
+      giftDuo?.classList.remove('single-col');
+      qrTabsEl?.classList.remove('hidden');
+      if (qrTitleEl) qrTitleEl.textContent = 'Mã QR Chú Rể & Cô Dâu';
+      if (vm.isBrideFirst) {
+        $('giftTileBride').style.order = '1';
+        $('giftTileGroom').style.order = '2';
+        $('brideQrCard').style.order = '1';
+        $('groomQrCard').style.order = '2';
+      }
     }
 
     $('modalGroomName').textContent = data.groomName;
@@ -877,12 +894,15 @@
     overlay.classList.add('opened');
     setTimeout(() => document.body.classList.add('hero-ready'), 360);
     if (!musicUserPaused) startMusic(2400);
+    scheduleAutoScrollStart(1100);
   }
   $('doorStage')?.addEventListener('click', openDoors);
 
-  /* ===== 7. GIFT QR MODAL ===== */
+  /* ===== 7. GIFT QR MODAL (SIDE-AWARE) ===== */
   const qrModal = $('giftQrModal');
   function setQrTab(tab) {
+    if (mode === 'nha-trai') tab = 'groom';
+    else if (mode === 'nha-gai') tab = 'bride';
     document.querySelectorAll('.qr-tab').forEach((b) => {
       b.classList.toggle('active', b.dataset.qrTab === tab);
     });
@@ -892,7 +912,8 @@
   }
   document.querySelectorAll('.btn-open-gift').forEach((btn) => {
     btn.addEventListener('click', () => {
-      setQrTab(btn.dataset.qrOpen || 'both');
+      const targetTab = mode === 'nha-trai' ? 'groom' : (mode === 'nha-gai' ? 'bride' : (btn.dataset.qrOpen || 'both'));
+      setQrTab(targetTab);
       qrModal.classList.remove('hidden');
     });
   });
@@ -981,19 +1002,106 @@
     }
   }, { passive: true });
 
-  /* ===== 9. RSVP FORM + JMII-STYLE THANK-YOU CONFIRMATION POPUP ===== */
+  /* ===== 9. RSVP FORM + SLOW UPWARD-SCROLLING WISHES MARQUEE ===== */
   const thanksModal = $('rsvpThanksModal');
   $('btnCloseThanks')?.addEventListener('click', () => thanksModal.classList.add('hidden'));
   thanksModal?.addEventListener('click', (e) => { if (e.target === thanksModal) thanksModal.classList.add('hidden'); });
 
+  let wishesItems = [
+    {
+      name: 'Anh Bình & Gia đình',
+      tag: 'Sẽ tham dự · 2 người',
+      msg: 'Chúc Nguyễn Văn Nam & Nguyễn Thị Kim Tiến trăm năm hạnh phúc, gia đình luôn ngập tràn tiếng cười và bình an!'
+    }
+  ];
+  let wishesOffsetY = 0;
+  let wishesLoopHeight = 0;
+  let wishesPaused = false;
+  let wishesResumeTimer = null;
+  let wishesRafStarted = false;
+  let wishesLastTs = 0;
+
+  function buildWishCardHtml(item) {
+    return `
+      <div class="wish-card">
+        <div class="wish-top">
+          <span class="wish-author">${escHtml(item.name)}</span>
+          <span class="wish-tag">${escHtml(item.tag)}</span>
+        </div>
+        <p class="wish-body">${escHtml(item.msg)}</p>
+      </div>
+    `;
+  }
+
+  function renderWishesMarquee() {
+    const listEl = $('wishesList');
+    if (!listEl || !wishesItems.length) return;
+
+    // Duplicate items seamlessly so the upward scroll loops continuously without jump
+    const baseCards = wishesItems.map(buildWishCardHtml).join('');
+    // If very few wishes (1-2), repeat base set slightly so track fills viewport cleanly
+    const singleGroupHtml = wishesItems.length === 1
+      ? baseCards + baseCards + baseCards
+      : (wishesItems.length === 2 ? baseCards + baseCards : baseCards);
+
+    listEl.innerHTML = `<div id="wishesTrack" class="wishes-track">${singleGroupHtml}${singleGroupHtml}</div>`;
+    wishesOffsetY = 0;
+
+    requestAnimationFrame(() => {
+      const track = $('wishesTrack');
+      if (track) {
+        wishesLoopHeight = track.scrollHeight / 2;
+      }
+    });
+  }
+
+  function initWishesMarquee() {
+    const listEl = $('wishesList');
+    if (!listEl) return;
+
+    renderWishesMarquee();
+
+    listEl.addEventListener('mouseenter', () => { wishesPaused = true; });
+    listEl.addEventListener('mouseleave', () => { wishesPaused = false; });
+    listEl.addEventListener('touchstart', () => {
+      wishesPaused = true;
+      clearTimeout(wishesResumeTimer);
+    }, { passive: true });
+    listEl.addEventListener('touchend', () => {
+      clearTimeout(wishesResumeTimer);
+      wishesResumeTimer = setTimeout(() => { wishesPaused = false; }, 1200);
+    }, { passive: true });
+
+    if (wishesRafStarted) return;
+    wishesRafStarted = true;
+    const WISHES_SPEED_PX_PER_SEC = 22; // Gentle slow upward scroll
+
+    const tickWishes = (ts) => {
+      if (!wishesLastTs) wishesLastTs = ts;
+      const dt = Math.min(0.06, Math.max(0, (ts - wishesLastTs) / 1000));
+      wishesLastTs = ts;
+
+      const track = $('wishesTrack');
+      if (track && !wishesPaused && !document.hidden) {
+        if (!wishesLoopHeight || wishesLoopHeight < 40) {
+          wishesLoopHeight = track.scrollHeight / 2;
+        }
+        if (wishesLoopHeight > 40) {
+          wishesOffsetY += WISHES_SPEED_PX_PER_SEC * dt;
+          if (wishesOffsetY >= wishesLoopHeight) {
+            wishesOffsetY -= wishesLoopHeight;
+          }
+          track.style.transform = `translate3d(0, ${-wishesOffsetY.toFixed(2)}px, 0)`;
+        }
+      }
+      requestAnimationFrame(tickWishes);
+    };
+    requestAnimationFrame(tickWishes);
+  }
+
   function appendWish(name, tag, msg) {
-    const div = document.createElement('div');
-    div.className = 'wish-card';
-    div.innerHTML = '<div class="wish-top"><span class="wish-author"></span><span class="wish-tag"></span></div><p class="wish-body"></p>';
-    div.querySelector('.wish-author').textContent = name;
-    div.querySelector('.wish-tag').textContent = tag;
-    div.querySelector('.wish-body').textContent = msg;
-    $('wishesList')?.prepend(div);
+    wishesItems.unshift({ name: String(name || ''), tag: String(tag || ''), msg: String(msg || '') });
+    renderWishesMarquee();
   }
 
   $('rsvpForm')?.addEventListener('submit', async (e) => {
@@ -1052,16 +1160,177 @@
     if (config.sheetApiUrl) {
       WS.listSheetWishes(config.sheetApiUrl).then((res) => {
         if (res && res.ok && Array.isArray(res.wishes) && res.wishes.length) {
-          const listEl = $('wishesList');
-          if (!listEl) return;
-          listEl.innerHTML = '';
-          res.wishes.slice().reverse().forEach((w) => appendWish(w.name, w.tag, w.wish));
+          wishesItems = res.wishes.map((w) => ({
+            name: String(w.name || 'Khách mời'),
+            tag: String(w.tag || ''),
+            msg: String(w.wish || '')
+          }));
+          renderWishesMarquee();
         }
       }).catch(() => {});
     }
   }
 
-  /* ===== 10. FIXED FOOTER QUICK-NAVIGATION MENU & SCROLL-SPY ===== */
+  /* ===== 10. SMOOTH RESUMABLE AUTO-SCROLL ENGINE ===== */
+  // Moderate speed (~42 px/s), yields immediately when guest swipes UP or DOWN,
+  // and automatically resumes ~1.35s after the guest stops swiping!
+  const AUTO_SCROLL_SPEED = 42;
+  let autoScrollEnabled = !isPreviewMode;
+  let autoScrollStarted = false;
+  let autoScrollManualPaused = false;
+  let autoScrollTouching = false;
+  let autoScrollResumeAt = 0;
+  let autoScrollAccY = 0;
+  let autoScrollLastProgY = 0;
+  let autoScrollLastTs = 0;
+  let autoScrollBtn = null;
+
+  function isAnyModalOpen() {
+    const modals = [$('giftQrModal'), $('photoLightbox'), $('rsvpThanksModal')];
+    return modals.some((m) => m && !m.classList.contains('hidden'));
+  }
+
+  function isTypingInForm() {
+    const el = document.activeElement;
+    if (!el) return false;
+    const tag = el.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  }
+
+  function syncAutoScrollBtnUI() {
+    if (!autoScrollBtn) return;
+    const active = autoScrollEnabled && autoScrollStarted && !autoScrollManualPaused;
+    autoScrollBtn.classList.toggle('is-active', active);
+    autoScrollBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    autoScrollBtn.title = active ? 'Đang tự cuộn — bấm để tạm dừng' : 'Bật tự động cuộn thiệp';
+    autoScrollBtn.innerHTML = active
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/><path d="M7 5l5 5 5-5"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  }
+
+  function pauseAutoScrollBriefly(delayMs = 1350) {
+    autoScrollResumeAt = Math.max(autoScrollResumeAt, performance.now() + delayMs);
+    autoScrollAccY = window.scrollY;
+    autoScrollLastProgY = window.scrollY;
+  }
+
+  function scheduleAutoScrollStart(delayMs = 1000) {
+    if (!autoScrollEnabled || isPreviewMode) return;
+    autoScrollStarted = true;
+    autoScrollResumeAt = performance.now() + delayMs;
+    autoScrollAccY = window.scrollY;
+    autoScrollLastProgY = window.scrollY;
+    syncAutoScrollBtnUI();
+  }
+
+  function initAutoScroll() {
+    if (isPreviewMode) return;
+
+    // Inject discreet floating toggle right above the audio button
+    const btn = document.createElement('button');
+    btn.id = 'autoScrollToggleBtn';
+    btn.type = 'button';
+    btn.className = 'autoscroll-fab';
+    btn.setAttribute('aria-label', 'Bật hoặc tạm dừng hiệu ứng tự cuộn thiệp');
+    document.body.appendChild(btn);
+    autoScrollBtn = btn;
+    syncAutoScrollBtnUI();
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      autoScrollManualPaused = !autoScrollManualPaused;
+      if (!autoScrollManualPaused) {
+        autoScrollStarted = true;
+        autoScrollResumeAt = performance.now() + 250;
+        autoScrollAccY = window.scrollY;
+        autoScrollLastProgY = window.scrollY;
+        showToast('Đang tự động cuộn thiệp...');
+      } else {
+        showToast('Đã tạm dừng tự cuộn');
+      }
+      syncAutoScrollBtnUI();
+    });
+
+    // Yield immediately on any touch/swipe/wheel/key interaction, then resume once stopped
+    window.addEventListener('touchstart', (e) => {
+      if (e.target && e.target.closest && e.target.closest('#autoScrollToggleBtn')) return;
+      autoScrollTouching = true;
+      autoScrollAccY = window.scrollY;
+      autoScrollLastProgY = window.scrollY;
+    }, { passive: true });
+
+    const onTouchRelease = () => {
+      if (!autoScrollTouching) return;
+      autoScrollTouching = false;
+      pauseAutoScrollBriefly(1350);
+    };
+    window.addEventListener('touchend', onTouchRelease, { passive: true });
+    window.addEventListener('touchcancel', onTouchRelease, { passive: true });
+
+    window.addEventListener('wheel', () => {
+      pauseAutoScrollBriefly(1350);
+    }, { passive: true });
+
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
+        pauseAutoScrollBriefly(1450);
+      }
+    });
+
+    // Catch iOS momentum scroll after flicking UP/DOWN or clicking bottom nav links
+    window.addEventListener('scroll', () => {
+      const curY = window.scrollY;
+      if (Math.abs(curY - autoScrollLastProgY) > 6) {
+        autoScrollAccY = curY;
+        autoScrollLastProgY = curY;
+        if (!autoScrollTouching) {
+          autoScrollResumeAt = performance.now() + 1250;
+        }
+      }
+    }, { passive: true });
+
+    const stepAutoScroll = (ts) => {
+      if (!autoScrollLastTs) autoScrollLastTs = ts;
+      const dt = Math.min(0.06, Math.max(0, (ts - autoScrollLastTs) / 1000));
+      autoScrollLastTs = ts;
+
+      const doorOpen = !$('doorOverlay') || $('doorOverlay').classList.contains('opened') || $('doorOverlay').classList.contains('section-hidden');
+
+      if (
+        autoScrollEnabled &&
+        autoScrollStarted &&
+        !autoScrollManualPaused &&
+        !autoScrollTouching &&
+        doorOpen &&
+        !document.hidden &&
+        !isAnyModalOpen() &&
+        !isTypingInForm() &&
+        ts >= autoScrollResumeAt
+      ) {
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        if (window.scrollY < maxScroll - 2) {
+          if (Math.abs(window.scrollY - autoScrollAccY) > 6) {
+            autoScrollAccY = window.scrollY;
+          }
+          autoScrollAccY = Math.min(maxScroll, autoScrollAccY + AUTO_SCROLL_SPEED * dt);
+          const nextIntY = Math.round(autoScrollAccY);
+          if (nextIntY !== window.scrollY) {
+            autoScrollLastProgY = nextIntY;
+            try {
+              window.scrollTo({ top: nextIntY, left: 0, behavior: 'instant' });
+            } catch (_) {
+              window.scrollTo(0, nextIntY);
+            }
+          }
+        }
+      }
+
+      requestAnimationFrame(stepAutoScroll);
+    };
+    requestAnimationFrame(stepAutoScroll);
+  }
+
+  /* ===== 11. FIXED FOOTER QUICK-NAVIGATION MENU & SCROLL-SPY ===== */
   function initBottomNav() {
     const navItems = Array.from(document.querySelectorAll('#bottomNav [data-target]'));
     if (!navItems.length) return;
@@ -1075,6 +1344,7 @@
         const targetId = btn.dataset.target;
         const el = $(targetId);
         if (el) {
+          pauseAutoScrollBriefly(1800);
           el.scrollIntoView({ behavior: 'smooth', block: 'start' });
           setActive(targetId);
         }
@@ -1094,7 +1364,7 @@
     }
   }
 
-  /* ===== 11. LIVE PREVIEW BRIDGE FOR /quan-ly/ ===== */
+  /* ===== 12. LIVE PREVIEW BRIDGE FOR /quan-ly/ ===== */
   if (isPreviewMode) {
     window.addEventListener('message', (ev) => {
       if (ev.origin !== window.location.origin) return;
@@ -1130,11 +1400,16 @@
   /* ===== INIT (SYNCHRONOUS DEFAULT RENDER + ASYNC DYNAMIC CONFIG SYNC) ===== */
   hydrate(WS.clone(WS.DEFAULT_CONFIG));
   initEnvelopeObserver();
+  initWishesMarquee();
+  initAutoScroll();
   initBottomNav();
   setInterval(updateCountdown, 1000);
 
   WS.loadConfig(base).then(({ config }) => {
     hydrate(config);
+    if (!isPreviewMode && config.sections && config.sections.door === false) {
+      scheduleAutoScrollStart(1200);
+    }
     if (isPreviewMode) {
       document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in-view'));
       try { window.parent.postMessage({ type: 'WEDDING_PREVIEW_READY' }, window.location.origin); } catch (_) {}
