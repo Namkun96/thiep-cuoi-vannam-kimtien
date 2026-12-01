@@ -1,12 +1,12 @@
 {
   "version": 2,
-  "updatedAt": 1796126794610,
+  "updatedAt": 1796127558636,
   "groomName": "Nguyễn Văn Nam",
   "brideName": "Nguyễn Thị Kim Tiến",
   "sheetViewUrl": "https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit?gid=0#gid=0",
   "sheetApiUrl": "https://script.google.com/macros/s/AKfycbzu9k75BGDFtuCeWKLkPi_NXxsQCsXEz8ZNDLH2lryPV4pCBRm726BJ7quw5pRxdQDxGQ/exec",
-  "supabaseUrl": "",
-  "supabaseAnonKey": "",
+  "supabaseUrl": "https://olifxshrpxadfuxesgow.supabase.co",
+  "supabaseAnonKey": "sb_publishable_U92f2Yjuy8oBaKOAMBbNuw_K8N_0f2c",
   "groom": {
     "parent": "Bà: Nguyễn Thị Xuyến",
     "province": "Thành phố Hà Nội",
