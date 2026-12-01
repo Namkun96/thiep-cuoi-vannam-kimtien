@@ -1,0 +1,36 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    # Run every 3 days at 02:00 UTC (09:00 Vietnam time) to prevent 7-day free-tier auto-pause
+    - cron: '0 2 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout config
+        uses: actions/checkout@v4
+
+      - name: Ping Supabase Auth and Database
+        run: |
+          SB_URL=$(jq -r '.supabaseUrl // empty' data/config.json)
+          SB_KEY=$(jq -r '.supabaseAnonKey // empty' data/config.json)
+          if [ -z "$SB_URL" ] || [ -z "$SB_KEY" ]; then
+            echo "Supabase is not configured in data/config.json, skipping."
+            exit 0
+          fi
+
+          echo "Pinging Auth health..."
+          curl -fsS -m 15 -H "apikey: $SB_KEY" "$SB_URL/auth/v1/health"
+          echo ""
+
+          echo "Pinging Postgres RPC (has_any_wedding_admin)..."
+          curl -fsS -m 15 -X POST \
+            -H "apikey: $SB_KEY" \
+            -H "Content-Type: application/json" \
+            "$SB_URL/rest/v1/rpc/has_any_wedding_admin" \
+            -d '{}'
+          echo ""
+          echo "Supabase keep-alive ping succeeded."
