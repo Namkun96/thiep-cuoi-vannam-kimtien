@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1796119175494,
+  "updatedAt": 1796119645561,
   "groomName": "Nguyễn Văn Nam",
   "brideName": "Nguyễn Thị Kim Tiến",
   "sheetViewUrl": "https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit?gid=0#gid=0",
@@ -93,7 +93,7 @@
     ]
   },
   "photos": {
-    "hero": "images/custom/photo-hero.webp?v=1796119175494",
+    "hero": "images/custom/photo-hero.webp?v=1796119645561",
     "interlude": "images/banner-rings.webp",
     "storyBg": "images/hands-rings.webp",
     "polaroidGroom": "images/arch-closeup.webp",
