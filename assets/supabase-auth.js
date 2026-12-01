@@ -88,11 +88,18 @@
       headers.Authorization = `Bearer ${key}`;
     }
 
-    const res = await fetch(url, {
-      method: opts.method || 'GET',
-      headers,
-      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined
-    });
+    let res;
+    try {
+      res = await fetch(url, {
+        method: opts.method || 'GET',
+        headers,
+        body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined
+      });
+    } catch (_) {
+      throw new Error(
+        `Không thể kết nối tới máy chủ Supabase (${cleanUrl(baseUrl)}). Dự án Supabase này có thể đã bị xóa, tạm dừng hoặc sai đường dẫn.`
+      );
+    }
 
     const text = await res.text();
     let data = null;
