@@ -310,14 +310,30 @@
     return `K-${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
   }
 
-  function buildGuestUrl(sidePath, guestName, gid) {
+  function formatGuestNameForUrl(guestName) {
+    return String(guestName || '')
+      .trim()
+      .replace(/\s*&\s*/g, ' và ')
+      .replace(/[?#/%+]+/g, ' ')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
+  function buildDeterministicGuestId(sidePath, guestName) {
+    const slug = normVi(guestName)
+      .replace(/\s*&\s*/g, ' va ')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 36) || 'khach';
+    return `K-${sidePath || 'both'}-${slug}`;
+  }
+
+  function buildGuestUrl(sidePath, guestName) {
     const root = getSiteRootUrl();
     const path = sidePath === 'both' ? '' : `${sidePath}/`;
-    const qs = new URLSearchParams();
-    if (guestName) qs.set('khach', guestName);
-    if (gid) qs.set('gid', gid);
-    const q = qs.toString();
-    return `${root}${path}${q ? `?${q}` : ''}`;
+    const cleanName = formatGuestNameForUrl(guestName);
+    return `${root}${path}${cleanName ? `?moi=${cleanName}` : ''}`;
   }
 
   function loadHistory() {
@@ -383,9 +399,8 @@
     lastSideCreated = side;
 
     const existingHist = loadHistory();
-    const matched = existingHist.find((x) => normVi(x.guest) === normVi(name) && x.side === side && x.gid);
-    const gid = matched ? matched.gid : genGuestId();
-    const url = buildGuestUrl(side, name, gid);
+    const gid = buildDeterministicGuestId(side, name);
+    const url = buildGuestUrl(side, name);
     const sideLabel = side === 'nha-trai' ? 'Nhà Trai' : (side === 'nha-gai' ? 'Nhà Gái' : 'Bản chung');
 
     const tagEl = $('linkSideTag');

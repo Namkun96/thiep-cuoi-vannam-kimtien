@@ -30,11 +30,35 @@
     .replace(/"/g, '&quot;');
 
   const params = new URLSearchParams(window.location.search);
-  const customGuest = (params.get('khach') || params.get('ten') || params.get('guest') || params.get('to') || '').trim();
+  const rawMoiParam = (params.get('moi') || '').trim();
+  const decodedMoiGuest = rawMoiParam
+    ? rawMoiParam.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim()
+    : '';
+  const customGuest = (
+    decodedMoiGuest ||
+    params.get('khach') ||
+    params.get('ten') ||
+    params.get('guest') ||
+    params.get('to') ||
+    ''
+  ).trim();
   const gidParam = (params.get('gid') || '').trim();
   const isPreviewMode = params.get('preview') === '1';
   const isNamedGuest = Boolean(customGuest || gidParam);
   const guestDisplay = customGuest || 'Quý Khách & Gia Đình';
+
+  function buildDeterministicGuestId(sideMode, guestName) {
+    const slug = String(guestName || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/\s*&\s*/g, ' va ')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 36) || 'khach';
+    return `K-${sideMode || 'both'}-${slug}`;
+  }
 
   function getOrCreateVisitorId() {
     const key = `thiep_cuoi_vid_${mode}_v1`;
@@ -51,7 +75,7 @@
   }
 
   const guestRecordId = isNamedGuest
-    ? (gidParam || `K-${mode}-${customGuest.toLowerCase().replace(/[^a-z0-9\u00C0-\u1EF9]+/gi, '-').slice(0, 32)}`)
+    ? (gidParam || buildDeterministicGuestId(mode, customGuest))
     : getOrCreateVisitorId();
   const modeSideLabel = mode === 'nha-trai' ? 'Nhà Trai' : (mode === 'nha-gai' ? 'Nhà Gái' : 'Bản chung');
 
