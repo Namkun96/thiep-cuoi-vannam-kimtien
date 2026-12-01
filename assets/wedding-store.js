@@ -585,6 +585,7 @@
 
   async function ghRequest(path, token, opts = {}) {
     const res = await fetch(`https://api.github.com${path}`, {
+      cache: 'no-store',
       ...opts,
       headers: {
         Accept: 'application/vnd.github+json',
@@ -605,7 +606,9 @@
       if (res.status === 401) {
         throw new Error('Token không hợp lệ hoặc đã hết hạn (401). Vui lòng tạo Token mới và bấm Kết nối lại.');
       }
-      throw new Error(rawMsg);
+      const err = new Error(rawMsg);
+      err.status = res.status;
+      throw err;
     }
     return data;
   }
@@ -625,7 +628,7 @@
 
     // Step 1: Verify repo access
     try {
-      await ghRequest(`/repos/${owner}/${repo}`, cleanTok);
+      await ghRequest(`/repos/${owner}/${repo}?t=${Date.now()}`, cleanTok);
     } catch (err) {
       if (/Bad credentials|401/i.test(err.message)) {
         throw new Error('Token không đúng hoặc đã hết hạn. Vui lòng tạo Token mới.');
@@ -659,7 +662,10 @@
     const branch = opts.branch || 'main';
     if (!cleanTok) return null;
     try {
-      const file = await ghRequest(`/repos/${owner}/${repo}/contents/data/config.json?ref=${encodeURIComponent(branch)}`, cleanTok);
+      const file = await ghRequest(
+        `/repos/${owner}/${repo}/contents/data/config.json?ref=${encodeURIComponent(branch)}&t=${Date.now()}`,
+        cleanTok
+      );
       if (file && file.content) {
         return mergeConfig(JSON.parse(decodeBase64Utf8(file.content)));
       }
@@ -772,29 +778,47 @@
     });
     treeEntries.push({ path: 'data/config.json', mode: '100644', type: 'blob', sha: configBlob.sha });
 
-    onProgress('Đang cập nhật nhánh main (GitHub Pages)...');
-    const refData = await ghRequest(`/repos/${owner}/${repo}/git/ref/heads/${branch}`, token);
-    const parentSha = refData.object.sha;
-    const parentCommit = await ghRequest(`/repos/${owner}/${repo}/git/commits/${parentSha}`, token);
+    const commitAndUpdateRef = async (attempt) => {
+      onProgress(attempt > 1 ? 'Đang đồng bộ lại nhánh main...' : 'Đang cập nhật nhánh main (GitHub Pages)...');
+      const refData = await ghRequest(
+        `/repos/${owner}/${repo}/git/ref/heads/${branch}?t=${Date.now()}-${attempt}`,
+        token
+      );
+      const parentSha = refData.object.sha;
+      const parentCommit = await ghRequest(
+        `/repos/${owner}/${repo}/git/commits/${parentSha}?t=${Date.now()}`,
+        token
+      );
 
-    const newTree = await ghRequest(`/repos/${owner}/${repo}/git/trees`, token, {
-      method: 'POST',
-      body: JSON.stringify({ base_tree: parentCommit.tree.sha, tree: treeEntries })
-    });
+      const newTree = await ghRequest(`/repos/${owner}/${repo}/git/trees`, token, {
+        method: 'POST',
+        body: JSON.stringify({ base_tree: parentCommit.tree.sha, tree: treeEntries })
+      });
 
-    const newCommit = await ghRequest(`/repos/${owner}/${repo}/git/commits`, token, {
-      method: 'POST',
-      body: JSON.stringify({
-        message: `Cập nhật cấu hình thiệp cưới (${new Date(versionTag).toLocaleString('vi-VN')})`,
-        tree: newTree.sha,
-        parents: [parentSha]
-      })
-    });
+      const newCommit = await ghRequest(`/repos/${owner}/${repo}/git/commits`, token, {
+        method: 'POST',
+        body: JSON.stringify({
+          message: `Cập nhật cấu hình thiệp cưới (${new Date(versionTag).toLocaleString('vi-VN')})`,
+          tree: newTree.sha,
+          parents: [parentSha]
+        })
+      });
 
-    await ghRequest(`/repos/${owner}/${repo}/git/refs/heads/${branch}`, token, {
-      method: 'PATCH',
-      body: JSON.stringify({ sha: newCommit.sha, force: false })
-    });
+      try {
+        await ghRequest(`/repos/${owner}/${repo}/git/refs/heads/${branch}`, token, {
+          method: 'PATCH',
+          body: JSON.stringify({ sha: newCommit.sha, force: false })
+        });
+        return newCommit;
+      } catch (err) {
+        if (attempt < 2 && (err.status === 422 || /fast forward/i.test(err.message))) {
+          return commitAndUpdateRef(attempt + 1);
+        }
+        throw err;
+      }
+    };
+
+    const newCommit = await commitAndUpdateRef(1);
 
     await saveLocalConfig(published);
     return { config: published, commitSha: newCommit.sha };

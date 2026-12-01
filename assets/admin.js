@@ -1582,7 +1582,8 @@
             ? `⚠️ Đã lưu xem trước trên máy này, nhưng đồng bộ GitHub gặp lỗi: <strong>${escHtml(err.message)}</strong>.`
             : '⚠️ Đã lưu tạm trên máy này nhưng chưa đồng bộ được lên mạng. Vui lòng báo Admin kiểm tra.'
         );
-        showToast('Có lỗi khi cập nhật lên Web!');
+        $('saveStatusBanner')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        showToast(isAdmin ? `Lỗi đồng bộ Web: ${err.message}` : 'Có lỗi khi cập nhật lên Web!');
       } finally {
         saveBtn.disabled = false;
         updateSyncBadge();
