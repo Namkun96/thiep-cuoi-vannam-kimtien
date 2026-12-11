@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1796311478382,
+  "updatedAt": 1796971892259,
   "groomName": "Nguyễn Văn Nam",
   "brideName": "Nguyễn Thị Kim Tiến",
   "sheetViewUrl": "https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit?gid=0#gid=0",
@@ -11,7 +11,7 @@
     "parent": "Bà: Nguyễn Thị Xuyến",
     "province": "Thành phố Hà Nội",
     "ward": "Xã Thanh Oai",
-    "detailAddress": "Thôn Cát Động",
+    "detailAddress": "namnv.230696@gmail.com",
     "venueNote": "",
     "partyDate": "2027-01-02",
     "partyTime": "16:30",
@@ -58,43 +58,7 @@
   },
   "albumConfig": {
     "maxCount": 7,
-    "items": [
-      {
-        "src": "images/custom/album-1-3js0.webp?v=1796126088672",
-        "visible": true,
-        "caption": "HUY03483"
-      },
-      {
-        "src": "images/custom/album-2-3js0.webp?v=1796126088672",
-        "visible": true,
-        "caption": "shareImage 1796124802"
-      },
-      {
-        "src": "images/custom/album-3-3js0.webp?v=1796126088672",
-        "visible": true,
-        "caption": "IMG 1569 (1)"
-      },
-      {
-        "src": "images/custom/album-4-3js0.webp?v=1796126088672",
-        "visible": true,
-        "caption": "shareImage 1796124963"
-      },
-      {
-        "src": "images/custom/album-5-3js0.webp?v=1796126088672",
-        "visible": true,
-        "caption": "shareImage 1796125076"
-      },
-      {
-        "src": "images/custom/album-6-3js0.webp?v=1796126088672",
-        "visible": true,
-        "caption": "shareImage 1796125796"
-      },
-      {
-        "src": "images/custom/album-7-3js0.webp?v=1796126088672",
-        "visible": true,
-        "caption": "shareImage 1796125478"
-      }
-    ]
+    "items": []
   },
   "photos": {
     "hero": "images/custom/photo-hero.jpg?v=1796311478382",
@@ -105,14 +69,6 @@
     "vinylLabel": "images/arch-closeup.webp",
     "rsvpThanks": "images/custom/photo-rsvpThanks.webp?v=1796120334539",
     "footerBg": "images/banner-rings.webp",
-    "album": [
-      "images/custom/album-1-3js0.webp?v=1796126088672",
-      "images/custom/album-2-3js0.webp?v=1796126088672",
-      "images/custom/album-3-3js0.webp?v=1796126088672",
-      "images/custom/album-4-3js0.webp?v=1796126088672",
-      "images/custom/album-5-3js0.webp?v=1796126088672",
-      "images/custom/album-6-3js0.webp?v=1796126088672",
-      "images/custom/album-7-3js0.webp?v=1796126088672"
-    ]
+    "album": []
   }
 }
