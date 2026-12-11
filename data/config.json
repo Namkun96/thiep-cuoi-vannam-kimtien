@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1796971892259,
+  "updatedAt": 1796972150431,
   "groomName": "Nguyễn Văn Nam",
   "brideName": "Nguyễn Thị Kim Tiến",
   "sheetViewUrl": "https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit?gid=0#gid=0",
@@ -57,18 +57,68 @@
     "footer": true
   },
   "albumConfig": {
-    "maxCount": 7,
-    "items": []
+    "maxCount": 8,
+    "items": [
+      {
+        "src": "images/custom/album-1-tl7j.webp?v=1796972150431",
+        "visible": true,
+        "caption": "HUY02192 (2)"
+      },
+      {
+        "src": "images/custom/album-2-tl7j.webp?v=1796972150431",
+        "visible": true,
+        "caption": "HUY03156"
+      },
+      {
+        "src": "images/custom/album-3-tl7j.webp?v=1796972150431",
+        "visible": true,
+        "caption": "HUY03309"
+      },
+      {
+        "src": "images/custom/album-4-tl7j.webp?v=1796972150431",
+        "visible": true,
+        "caption": "HUY03089"
+      },
+      {
+        "src": "images/custom/album-5-tl7j.webp?v=1796972150431",
+        "visible": true,
+        "caption": "HUY03503"
+      },
+      {
+        "src": "images/custom/album-6-tl7j.webp?v=1796972150431",
+        "visible": true,
+        "caption": "HUY03692"
+      },
+      {
+        "src": "images/custom/album-7-tl7j.webp?v=1796972150431",
+        "visible": true,
+        "caption": "HUY03491"
+      },
+      {
+        "src": "images/custom/album-8-tl7j.webp?v=1796972150431",
+        "visible": true,
+        "caption": "HUY03712"
+      }
+    ]
   },
   "photos": {
-    "hero": "images/custom/photo-hero.jpg?v=1796311478382",
+    "hero": "images/custom/photo-hero.webp?v=1796972150431",
     "interlude": "images/banner-rings.webp",
     "storyBg": "images/hands-rings.webp",
-    "polaroidGroom": "images/custom/photo-polaroidGroom.webp?v=1796120334539",
-    "polaroidBride": "images/custom/photo-polaroidBride.webp?v=1796120334539",
+    "polaroidGroom": "images/custom/photo-polaroidGroom.webp?v=1796972150431",
+    "polaroidBride": "images/custom/photo-polaroidBride.webp?v=1796972150431",
     "vinylLabel": "images/arch-closeup.webp",
-    "rsvpThanks": "images/custom/photo-rsvpThanks.webp?v=1796120334539",
+    "rsvpThanks": "images/custom/photo-rsvpThanks.webp?v=1796972150431",
     "footerBg": "images/banner-rings.webp",
-    "album": []
+    "album": [
+      "images/custom/album-1-tl7j.webp?v=1796972150431",
+      "images/custom/album-2-tl7j.webp?v=1796972150431",
+      "images/custom/album-3-tl7j.webp?v=1796972150431",
+      "images/custom/album-4-tl7j.webp?v=1796972150431",
+      "images/custom/album-5-tl7j.webp?v=1796972150431",
+      "images/custom/album-6-tl7j.webp?v=1796972150431",
+      "images/custom/album-7-tl7j.webp?v=1796972150431",
+      "images/custom/album-8-tl7j.webp?v=1796972150431"
+    ]
   }
 }
