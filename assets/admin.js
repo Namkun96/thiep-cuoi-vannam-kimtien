@@ -33,6 +33,7 @@
     { key: 'envelope', title: 'Phong bì tự mở & Đếm ngược (Countdown)', desc: 'Phong bì đỏ mở thư mời kèm đồng hồ đếm ngược ngày cưới.', tag: 'Mở đầu' },
     { key: 'interlude', title: 'Ảnh chuyển cảnh “Forever & Always”', desc: 'Ảnh toàn chiều ngang lãng mạn trước phần thông tin 2 họ.', tag: 'Hình ảnh' },
     { key: 'families', title: 'Thông tin 2 họ, Lời mời & Bản đồ Maps', desc: 'Tên phụ huynh, ngày giờ tiệc/lễ, địa chỉ và bản đồ chỉ đường.', tag: 'Chính' },
+    { key: 'ceremony', title: 'Hiển thị Lễ Thành Hôn / Lễ Vu Quy', desc: 'Bật/tắt phần thời gian & đánh dấu lịch Lễ Thành Hôn (Nhà Trai), Lễ Vu Quy (Nhà Gái) và thiệp chung. Mặc định đang tắt.', tag: 'Lễ chính', highlight: true },
     { key: 'story', title: 'Câu chuyện & Ảnh Polaroid Cô Dâu – Chú Rể', desc: 'Khung ảnh Polaroid đôi kèm lời nhắn yêu thương.', tag: 'Câu chuyện' },
     { key: 'calendar', title: 'Lịch tháng “Save the date”', desc: 'Lịch tháng đánh dấu trái tim ngày tiệc cưới và ngày lễ chính.', tag: 'Lịch trình' },
     { key: 'timeline', title: 'Lịch trình chi tiết (Timeline)', desc: 'Trục thời gian các mốc đón khách, khai tiệc, lễ thành hôn / vu quy.', tag: 'Timeline', highlight: true },
@@ -1432,7 +1433,8 @@
         draft.sections[key] = draft.sections[key] === false;
         dirty.sections = true;
         renderSectionToggles();
-        markDraftChanged(draft.sections[key] ? key : null);
+        const scrollKey = key === 'ceremony' ? 'families' : key;
+        markDraftChanged(draft.sections[key] ? scrollKey : null);
         const def = SECTION_TOGGLE_DEFS.find((d) => d.key === key);
         showToast(`${draft.sections[key] ? 'Đã hiện' : 'Đã ẩn'}: ${def ? def.title : key}`);
         return;
@@ -1441,12 +1443,13 @@
       const scrollBtn = e.target.closest('[data-scroll-preview]');
       if (scrollBtn) {
         ensureLivePreviewLoaded();
-        postDraftToPreview(scrollBtn.dataset.scrollPreview);
+        const targetSec = scrollBtn.dataset.scrollPreview === 'ceremony' ? 'families' : scrollBtn.dataset.scrollPreview;
+        postDraftToPreview(targetSec);
       }
     });
 
     $('btnEnableAllSections')?.addEventListener('click', () => {
-      draft.sections = { ...WS.DEFAULT_SECTIONS };
+      draft.sections = Object.fromEntries(Object.keys(WS.DEFAULT_SECTIONS).map((k) => [k, true]));
       draft.groom.showAlbum = true;
       draft.groom.showGift = true;
       draft.bride.showAlbum = true;

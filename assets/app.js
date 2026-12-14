@@ -128,6 +128,8 @@
   function buildViewModel(cfg) {
     const g = cfg.groom;
     const b = cfg.bride;
+    const secCfg = { ...WS.DEFAULT_SECTIONS, ...(cfg.sections || {}) };
+    const showCeremony = secCfg.ceremony === true;
 
     const gParty = WS.parseDateParts(g.partyDate);
     const gCer = WS.parseDateParts(g.ceremonyDate);
@@ -155,20 +157,144 @@
     };
 
     if (mode === 'nha-trai') {
+      const groomEvents = [
+        {
+          tag: 'Tiệc Cưới Nhà Trai',
+          timeVal: `${g.partyTime}, ${gParty.weekdayUpper}`,
+          month: gParty.monthVi,
+          day: gParty.dd,
+          year: `NĂM ${gParty.year}`,
+          lunar: `(Tức ${WS.solarToLunar(g.partyDate).text})`,
+          subNote: ''
+        }
+      ];
+      if (showCeremony) {
+        groomEvents.push({
+          tag: 'Lễ Thành Hôn',
+          timeVal: `${g.ceremonyTime}, ${gCer.weekdayUpper}`,
+          month: gCer.monthVi,
+          day: gCer.dd,
+          year: `NĂM ${gCer.year}`,
+          lunar: `(Tức ${WS.solarToLunar(g.ceremonyDate).text})`,
+          subNote: ''
+        });
+      }
+      const groomTimeline = [
+        { time: `${g.partyTime} · ${gParty.dd}/${gParty.mm}`, label: 'Đón Khách & Check-in', sub: 'Đón tiếp bạn bè, đồng nghiệp tại Tư gia Nhà Trai', icon: 'camera' },
+        { time: `${addHour(g.partyTime, 1)} · ${gParty.dd}/${gParty.mm}`, label: 'Khai Tiệc Thân Mật', sub: 'Nâng ly chúc mừng cùng gia đình Nhà Trai', icon: 'feast' },
+        { time: `${addHour(g.partyTime, 3)} · ${gParty.dd}/${gParty.mm}`, label: 'Giao Lưu & Âm Nhạc', sub: 'Lưu giữ khoảnh khắc ấm áp bên người thương', icon: 'music' }
+      ];
+      if (showCeremony) {
+        groomTimeline.push({
+          time: `${g.ceremonyTime} · ${gCer.dd}/${gCer.mm}`,
+          label: 'Lễ Thành Hôn',
+          sub: `Nghi lễ gia tiên & đón tân nương tại ${g.ward || g.detailAddress}`,
+          icon: 'rings'
+        });
+      }
       return {
         isBrideFirst: false,
         showSideSelect: false,
         heroDateSub: `${g.partyTime} · ${gParty.dd} . ${gParty.mm} . ${gParty.year}`,
-        footerDateSub: formatHeroRange(g.partyDate, g.ceremonyDate),
+        footerDateSub: showCeremony
+          ? formatHeroRange(g.partyDate, g.ceremonyDate)
+          : `${gParty.dd} . ${gParty.mm} . ${gParty.year}`,
         countdownTarget: `${g.partyDate}T${g.partyTime}:00+07:00`,
         calMonthDate: g.partyDate,
         calSolidDate: g.partyDate,
-        calOutlineDate: g.ceremonyDate,
+        calOutlineDate: showCeremony ? g.ceremonyDate : '',
         calNoteSolid: `♥ ${gParty.dd}/${gParty.mm} · Tiệc cưới (${g.partyTime})`,
-        calNoteOutline: `♡ ${gCer.dd}/${gCer.mm} · Lễ Thành Hôn (${g.ceremonyTime})`,
+        calNoteOutline: showCeremony ? `♡ ${gCer.dd}/${gCer.mm} · Lễ Thành Hôn (${g.ceremonyTime})` : '',
         venueKeys: ['groom'],
         venues,
-        events: [
+        events: groomEvents,
+        timeline: groomTimeline
+      };
+    }
+
+    if (mode === 'nha-gai') {
+      const brideEvents = [
+        {
+          tag: 'Tiệc Cưới Nhà Gái',
+          timeVal: `${b.partyTime}, ${bParty.weekdayUpper}`,
+          month: bParty.monthVi,
+          day: bParty.dd,
+          year: `NĂM ${bParty.year}`,
+          lunar: `(Tức ${WS.solarToLunar(b.partyDate).text})`,
+          subNote: ''
+        }
+      ];
+      if (showCeremony) {
+        brideEvents.push({
+          tag: 'Lễ Vu Quy',
+          timeVal: `${b.ceremonyTime}, ${bCer.weekdayUpper}`,
+          month: bCer.monthVi,
+          day: bCer.dd,
+          year: `NĂM ${bCer.year}`,
+          lunar: `(Tức ${WS.solarToLunar(b.ceremonyDate).text})`,
+          subNote: ''
+        });
+      }
+      const brideTimeline = [
+        { time: `${b.partyTime} · ${bParty.dd}/${bParty.mm}`, label: 'Đón Khách & Check-in', sub: 'Đón tiếp bạn bè & khách quý tại Tư gia Nhà Gái', icon: 'camera' },
+        { time: `${addHour(b.partyTime, 1)} · ${bParty.dd}/${bParty.mm}`, label: 'Khai Tiệc Thân Mật', sub: `Chung vui cùng gia đình Nhà Gái tại ${b.ward || b.detailAddress}`, icon: 'feast' }
+      ];
+      if (showCeremony) {
+        brideTimeline.push(
+          { time: `${b.ceremonyTime} · ${bCer.dd}/${bCer.mm}`, label: 'Lễ Vu Quy & Xin Dâu', sub: 'Nghi lễ gia tiên trang trọng của gia đình Nhà Gái', icon: 'rings' },
+          { time: `${addHour(b.ceremonyTime, 2)} · ${bCer.dd}/${bCer.mm}`, label: 'Lễ Đưa Dâu', sub: 'Đoàn xe hoa đưa tân nương về Nhà Trai', icon: 'car' }
+        );
+      }
+      return {
+        isBrideFirst: true,
+        showSideSelect: false,
+        heroDateSub: `${b.partyTime} · ${bParty.dd} . ${bParty.mm} . ${bParty.year}`,
+        footerDateSub: showCeremony
+          ? formatHeroRange(b.partyDate, b.ceremonyDate)
+          : `${bParty.dd} . ${bParty.mm} . ${bParty.year}`,
+        countdownTarget: `${b.partyDate}T${b.partyTime}:00+07:00`,
+        calMonthDate: b.partyDate,
+        calSolidDate: b.partyDate,
+        calOutlineDate: showCeremony ? b.ceremonyDate : '',
+        calNoteSolid: `♥ ${bParty.dd}/${bParty.mm} · Tiệc cưới (${b.partyTime})`,
+        calNoteOutline: showCeremony ? `♡ ${bCer.dd}/${bCer.mm} · Lễ Vu Quy (${b.ceremonyTime})` : '',
+        venueKeys: ['bride'],
+        venues,
+        events: brideEvents,
+        timeline: brideTimeline
+      };
+    }
+
+    // Default: mode === 'both'
+    const earliestParty = g.partyDate <= b.partyDate ? g : b;
+    const ep = WS.parseDateParts(earliestParty.partyDate);
+    const ec = WS.parseDateParts(g.ceremonyDate);
+    const bothPartyDateStr = g.partyDate === b.partyDate
+      ? `${ep.dd} . ${ep.mm} . ${ep.year}`
+      : formatHeroRange(g.partyDate, b.partyDate);
+
+    const bothEvents = showCeremony
+      ? [
+          {
+            tag: 'Nhà Trai · Lễ Thành Hôn',
+            timeVal: `${g.partyTime}, ${gParty.weekdayUpper} (TIỆC CƯỚI) · ${g.ceremonyTime}, ${gCer.weekdayUpper} (LỄ CHÍNH)`,
+            month: gParty.monthVi,
+            day: gParty.dd,
+            year: `NĂM ${gParty.year}`,
+            lunar: formatLunarPair(g.partyDate, g.ceremonyDate),
+            subNote: ''
+          },
+          {
+            tag: 'Nhà Gái · Lễ Vu Quy',
+            timeVal: `${b.partyTime}, ${bParty.weekdayUpper} (TIỆC CƯỚI) · ${b.ceremonyTime}, ${bCer.weekdayUpper} (LỄ CHÍNH)`,
+            month: bParty.monthVi,
+            day: bParty.dd,
+            year: `NĂM ${bParty.year}`,
+            lunar: formatLunarPair(b.partyDate, b.ceremonyDate),
+            subNote: ''
+          }
+        ]
+      : [
           {
             tag: 'Tiệc Cưới Nhà Trai',
             timeVal: `${g.partyTime}, ${gParty.weekdayUpper}`,
@@ -179,40 +305,6 @@
             subNote: ''
           },
           {
-            tag: 'Lễ Thành Hôn',
-            timeVal: `${g.ceremonyTime}, ${gCer.weekdayUpper}`,
-            month: gCer.monthVi,
-            day: gCer.dd,
-            year: `NĂM ${gCer.year}`,
-            lunar: `(Tức ${WS.solarToLunar(g.ceremonyDate).text})`,
-            subNote: ''
-          }
-        ],
-        timeline: [
-          { time: `${g.partyTime} · ${gParty.dd}/${gParty.mm}`, label: 'Đón Khách & Check-in', sub: 'Đón tiếp bạn bè, đồng nghiệp tại Tư gia Nhà Trai', icon: 'camera' },
-          { time: `${addHour(g.partyTime, 1)} · ${gParty.dd}/${gParty.mm}`, label: 'Khai Tiệc Thân Mật', sub: 'Nâng ly chúc mừng cùng gia đình Nhà Trai', icon: 'feast' },
-          { time: `${addHour(g.partyTime, 3)} · ${gParty.dd}/${gParty.mm}`, label: 'Giao Lưu & Âm Nhạc', sub: 'Lưu giữ khoảnh khắc ấm áp bên người thương', icon: 'music' },
-          { time: `${g.ceremonyTime} · ${gCer.dd}/${gCer.mm}`, label: 'Lễ Thành Hôn', sub: `Nghi lễ gia tiên & đón tân nương tại ${g.ward || g.detailAddress}`, icon: 'rings' }
-        ]
-      };
-    }
-
-    if (mode === 'nha-gai') {
-      return {
-        isBrideFirst: true,
-        showSideSelect: false,
-        heroDateSub: `${b.partyTime} · ${bParty.dd} . ${bParty.mm} . ${bParty.year}`,
-        footerDateSub: formatHeroRange(b.partyDate, b.ceremonyDate),
-        countdownTarget: `${b.partyDate}T${b.partyTime}:00+07:00`,
-        calMonthDate: b.partyDate,
-        calSolidDate: b.partyDate,
-        calOutlineDate: b.ceremonyDate,
-        calNoteSolid: `♥ ${bParty.dd}/${bParty.mm} · Tiệc cưới (${b.partyTime})`,
-        calNoteOutline: `♡ ${bCer.dd}/${bCer.mm} · Lễ Vu Quy (${b.ceremonyTime})`,
-        venueKeys: ['bride'],
-        venues,
-        events: [
-          {
             tag: 'Tiệc Cưới Nhà Gái',
             timeVal: `${b.partyTime}, ${bParty.weekdayUpper}`,
             month: bParty.monthVi,
@@ -220,69 +312,35 @@
             year: `NĂM ${bParty.year}`,
             lunar: `(Tức ${WS.solarToLunar(b.partyDate).text})`,
             subNote: ''
-          },
-          {
-            tag: 'Lễ Vu Quy',
-            timeVal: `${b.ceremonyTime}, ${bCer.weekdayUpper}`,
-            month: bCer.monthVi,
-            day: bCer.dd,
-            year: `NĂM ${bCer.year}`,
-            lunar: `(Tức ${WS.solarToLunar(b.ceremonyDate).text})`,
-            subNote: ''
           }
-        ],
-        timeline: [
-          { time: `${b.partyTime} · ${bParty.dd}/${bParty.mm}`, label: 'Đón Khách & Check-in', sub: 'Đón tiếp bạn bè & khách quý tại Tư gia Nhà Gái', icon: 'camera' },
-          { time: `${addHour(b.partyTime, 1)} · ${bParty.dd}/${bParty.mm}`, label: 'Khai Tiệc Thân Mật', sub: `Chung vui cùng gia đình Nhà Gái tại ${b.ward || b.detailAddress}`, icon: 'feast' },
-          { time: `${b.ceremonyTime} · ${bCer.dd}/${bCer.mm}`, label: 'Lễ Vu Quy & Xin Dâu', sub: 'Nghi lễ gia tiên trang trọng của gia đình Nhà Gái', icon: 'rings' },
-          { time: `${addHour(b.ceremonyTime, 2)} · ${bCer.dd}/${bCer.mm}`, label: 'Lễ Đưa Dâu', sub: 'Đoàn xe hoa đưa tân nương về Nhà Trai', icon: 'car' }
-        ]
-      };
-    }
+        ];
 
-    // Default: mode === 'both'
-    const earliestParty = g.partyDate <= b.partyDate ? g : b;
-    const ep = WS.parseDateParts(earliestParty.partyDate);
-    const ec = WS.parseDateParts(g.ceremonyDate);
-    return {
-      isBrideFirst: false,
-      showSideSelect: true,
-      heroDateSub: formatHeroRange(g.partyDate, g.ceremonyDate),
-      footerDateSub: formatHeroRange(g.partyDate, g.ceremonyDate),
-      countdownTarget: `${earliestParty.partyDate}T${earliestParty.partyTime}:00+07:00`,
-      calMonthDate: earliestParty.partyDate,
-      calSolidDate: earliestParty.partyDate,
-      calOutlineDate: g.ceremonyDate,
-      calNoteSolid: `♥ ${ep.dd}/${ep.mm} · Tiệc cưới (${earliestParty.partyTime})`,
-      calNoteOutline: `♡ ${ec.dd}/${ec.mm} · Lễ Thành Hôn & Vu Quy`,
-      venueKeys: ['groom', 'bride'],
-      venues,
-      events: [
-        {
-          tag: 'Nhà Trai · Lễ Thành Hôn',
-          timeVal: `${g.partyTime}, ${gParty.weekdayUpper} (TIỆC CƯỚI) · ${g.ceremonyTime}, ${gCer.weekdayUpper} (LỄ CHÍNH)`,
-          month: gParty.monthVi,
-          day: gParty.dd,
-          year: `NĂM ${gParty.year}`,
-          lunar: formatLunarPair(g.partyDate, g.ceremonyDate),
-          subNote: ''
-        },
-        {
-          tag: 'Nhà Gái · Lễ Vu Quy',
-          timeVal: `${b.partyTime}, ${bParty.weekdayUpper} (TIỆC CƯỚI) · ${b.ceremonyTime}, ${bCer.weekdayUpper} (LỄ CHÍNH)`,
-          month: bParty.monthVi,
-          day: bParty.dd,
-          year: `NĂM ${bParty.year}`,
-          lunar: formatLunarPair(b.partyDate, b.ceremonyDate),
-          subNote: ''
-        }
-      ],
-      timeline: [
-        { time: `${g.partyTime} · ${gParty.dd}/${gParty.mm}`, label: 'Đón Khách & Tiệc Cưới', sub: 'Khai tiệc thân mật tại Tư gia Nhà Trai & Nhà Gái', icon: 'feast' },
+    const bothTimeline = [
+      { time: `${g.partyTime} · ${gParty.dd}/${gParty.mm}`, label: 'Đón Khách & Tiệc Cưới', sub: 'Khai tiệc thân mật tại Tư gia Nhà Trai & Nhà Gái', icon: 'feast' }
+    ];
+    if (showCeremony) {
+      bothTimeline.push(
         { time: `${g.ceremonyTime} · ${gCer.dd}/${gCer.mm}`, label: 'Cỗ Sáng & Đón Khách', sub: 'Đón họ hàng, khách quý hai gia đình', icon: 'camera' },
         { time: `${b.ceremonyTime} · ${bCer.dd}/${bCer.mm}`, label: 'Lễ Vu Quy & Xin Dâu', sub: `Nghi lễ gia tiên tại ${[b.detailAddress, b.ward].filter(Boolean).join(', ')}`, icon: 'rings' },
         { time: `${addHour(b.ceremonyTime, 2)} · ${gCer.dd}/${gCer.mm}`, label: 'Lễ Thành Hôn', sub: `Đón tân nương nhập gia tại ${[g.detailAddress, g.ward].filter(Boolean).join(', ')}`, icon: 'car' }
-      ]
+      );
+    }
+
+    return {
+      isBrideFirst: false,
+      showSideSelect: true,
+      heroDateSub: showCeremony ? formatHeroRange(g.partyDate, g.ceremonyDate) : bothPartyDateStr,
+      footerDateSub: showCeremony ? formatHeroRange(g.partyDate, g.ceremonyDate) : bothPartyDateStr,
+      countdownTarget: `${earliestParty.partyDate}T${earliestParty.partyTime}:00+07:00`,
+      calMonthDate: earliestParty.partyDate,
+      calSolidDate: earliestParty.partyDate,
+      calOutlineDate: showCeremony ? g.ceremonyDate : '',
+      calNoteSolid: `♥ ${ep.dd}/${ep.mm} · Tiệc cưới (${earliestParty.partyTime})`,
+      calNoteOutline: showCeremony ? `♡ ${ec.dd}/${ec.mm} · Lễ Thành Hôn & Vu Quy` : '',
+      venueKeys: ['groom', 'bride'],
+      venues,
+      events: bothEvents,
+      timeline: bothTimeline
     };
   }
 
@@ -715,15 +773,18 @@
 
     const baseDate = WS.parseDateParts(vm.calMonthDate);
     const solid = WS.parseDateParts(vm.calSolidDate);
-    const outline = WS.parseDateParts(vm.calOutlineDate);
+    const outline = vm.calOutlineDate ? WS.parseDateParts(vm.calOutlineDate) : null;
 
     if ($('calSubMonth')) {
       $('calSubMonth').textContent = `Tháng ${baseDate.mm} · ${baseDate.monthEn} ${baseDate.year}`;
     }
     if ($('calNotes')) {
+      const outlineNoteHtml = vm.calNoteOutline
+        ? `<span><strong style="color:var(--gold);">${escHtml(vm.calNoteOutline)}</strong></span>`
+        : '';
       $('calNotes').innerHTML = `
         <span><strong style="color:var(--burgundy);">${escHtml(vm.calNoteSolid)}</strong></span>
-        <span><strong style="color:var(--gold);">${escHtml(vm.calNoteOutline)}</strong></span>
+        ${outlineNoteHtml}
       `;
     }
 
@@ -737,7 +798,7 @@
     for (let d = 1; d <= daysInMonth; d++) {
       const cell = document.createElement('div');
       const isSolid = solid.year === baseDate.year && solid.month === baseDate.month && solid.day === d;
-      const isOutline = !isSolid && outline.year === baseDate.year && outline.month === baseDate.month && outline.day === d;
+      const isOutline = Boolean(outline && !isSolid && outline.year === baseDate.year && outline.month === baseDate.month && outline.day === d);
 
       if (isSolid) {
         cell.className = 'cal-heart-mark solid lnum';

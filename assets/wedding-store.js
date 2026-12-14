@@ -17,6 +17,7 @@
     envelope: true,
     interlude: true,
     families: true,
+    ceremony: false,
     story: true,
     calendar: true,
     timeline: true,
