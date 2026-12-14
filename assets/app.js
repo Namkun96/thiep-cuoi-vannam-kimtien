@@ -159,7 +159,10 @@
     if (mode === 'nha-trai') {
       const groomEvents = [
         {
+          kind: 'party',
+          badge: 'Bữa cơm thân mật',
           tag: 'Tiệc Cưới Nhà Trai',
+          lead: 'Trân trọng kính mời Quý khách vào lúc',
           timeVal: `${g.partyTime}, ${gParty.weekdayUpper}`,
           month: gParty.monthVi,
           day: gParty.dd,
@@ -170,7 +173,10 @@
       ];
       if (showCeremony) {
         groomEvents.push({
-          tag: 'Lễ Thành Hôn',
+          kind: 'ceremony',
+          badge: 'Nghi lễ rước dâu',
+          tag: 'Nghi Lễ Thành Hôn',
+          lead: 'Được cử hành vào lúc',
           timeVal: `${g.ceremonyTime}, ${gCer.weekdayUpper}`,
           month: gCer.monthVi,
           day: gCer.dd,
@@ -215,7 +221,10 @@
     if (mode === 'nha-gai') {
       const brideEvents = [
         {
+          kind: 'party',
+          badge: 'Bữa cơm thân mật',
           tag: 'Tiệc Cưới Nhà Gái',
+          lead: 'Trân trọng kính mời Quý khách vào lúc',
           timeVal: `${b.partyTime}, ${bParty.weekdayUpper}`,
           month: bParty.monthVi,
           day: bParty.dd,
@@ -226,7 +235,10 @@
       ];
       if (showCeremony) {
         brideEvents.push({
-          tag: 'Lễ Vu Quy',
+          kind: 'ceremony',
+          badge: 'Nghi lễ rước dâu',
+          tag: 'Nghi Lễ Vu Quy',
+          lead: 'Được cử hành vào lúc',
           timeVal: `${b.ceremonyTime}, ${bCer.weekdayUpper}`,
           month: bCer.monthVi,
           day: bCer.dd,
@@ -273,47 +285,60 @@
       ? `${ep.dd} . ${ep.mm} . ${ep.year}`
       : formatHeroRange(g.partyDate, b.partyDate);
 
-    const bothEvents = showCeremony
-      ? [
-          {
-            tag: 'Nhà Trai · Lễ Thành Hôn',
-            timeVal: `${g.partyTime}, ${gParty.weekdayUpper} (TIỆC CƯỚI) · ${g.ceremonyTime}, ${gCer.weekdayUpper} (LỄ CHÍNH)`,
-            month: gParty.monthVi,
-            day: gParty.dd,
-            year: `NĂM ${gParty.year}`,
-            lunar: formatLunarPair(g.partyDate, g.ceremonyDate),
-            subNote: ''
-          },
-          {
-            tag: 'Nhà Gái · Lễ Vu Quy',
-            timeVal: `${b.partyTime}, ${bParty.weekdayUpper} (TIỆC CƯỚI) · ${b.ceremonyTime}, ${bCer.weekdayUpper} (LỄ CHÍNH)`,
-            month: bParty.monthVi,
-            day: bParty.dd,
-            year: `NĂM ${bParty.year}`,
-            lunar: formatLunarPair(b.partyDate, b.ceremonyDate),
-            subNote: ''
-          }
-        ]
-      : [
-          {
-            tag: 'Tiệc Cưới Nhà Trai',
-            timeVal: `${g.partyTime}, ${gParty.weekdayUpper}`,
-            month: gParty.monthVi,
-            day: gParty.dd,
-            year: `NĂM ${gParty.year}`,
-            lunar: `(Tức ${WS.solarToLunar(g.partyDate).text})`,
-            subNote: ''
-          },
-          {
-            tag: 'Tiệc Cưới Nhà Gái',
-            timeVal: `${b.partyTime}, ${bParty.weekdayUpper}`,
-            month: bParty.monthVi,
-            day: bParty.dd,
-            year: `NĂM ${bParty.year}`,
-            lunar: `(Tức ${WS.solarToLunar(b.partyDate).text})`,
-            subNote: ''
-          }
-        ];
+    const bothEvents = [
+      {
+        kind: 'party',
+        badge: 'Bữa cơm thân mật',
+        tag: 'Tiệc Cưới Nhà Trai',
+        lead: 'Trân trọng kính mời Quý khách vào lúc',
+        timeVal: `${g.partyTime}, ${gParty.weekdayUpper}`,
+        month: gParty.monthVi,
+        day: gParty.dd,
+        year: `NĂM ${gParty.year}`,
+        lunar: `(Tức ${WS.solarToLunar(g.partyDate).text})`,
+        subNote: ''
+      },
+      {
+        kind: 'party',
+        badge: 'Bữa cơm thân mật',
+        tag: 'Tiệc Cưới Nhà Gái',
+        lead: 'Trân trọng kính mời Quý khách vào lúc',
+        timeVal: `${b.partyTime}, ${bParty.weekdayUpper}`,
+        month: bParty.monthVi,
+        day: bParty.dd,
+        year: `NĂM ${bParty.year}`,
+        lunar: `(Tức ${WS.solarToLunar(b.partyDate).text})`,
+        subNote: ''
+      }
+    ];
+    if (showCeremony) {
+      bothEvents.push(
+        {
+          kind: 'ceremony',
+          badge: 'Nghi lễ rước dâu · Nhà Gái',
+          tag: 'Nghi Lễ Vu Quy',
+          lead: 'Được cử hành vào lúc',
+          timeVal: `${b.ceremonyTime}, ${bCer.weekdayUpper}`,
+          month: bCer.monthVi,
+          day: bCer.dd,
+          year: `NĂM ${bCer.year}`,
+          lunar: `(Tức ${WS.solarToLunar(b.ceremonyDate).text})`,
+          subNote: ''
+        },
+        {
+          kind: 'ceremony',
+          badge: 'Nghi lễ rước dâu · Nhà Trai',
+          tag: 'Nghi Lễ Thành Hôn',
+          lead: 'Được cử hành vào lúc',
+          timeVal: `${g.ceremonyTime}, ${gCer.weekdayUpper}`,
+          month: gCer.monthVi,
+          day: gCer.dd,
+          year: `NĂM ${gCer.year}`,
+          lunar: `(Tức ${WS.solarToLunar(g.ceremonyDate).text})`,
+          subNote: ''
+        }
+      );
+    }
 
     const bothTimeline = [
       { time: `${g.partyTime} · ${gParty.dd}/${gParty.mm}`, label: 'Đón Khách & Tiệc Cưới', sub: 'Khai tiệc thân mật tại Tư gia Nhà Trai & Nhà Gái', icon: 'feast' }
@@ -436,10 +461,18 @@
     }
 
     // Formal Event Time Blocks (clean date/time only, no duplicate map buttons)
-    $('formalEventsList').innerHTML = vm.events.map((ev, idx) => `
-      <div class="formal-event reveal" style="--d:${idx * 90}ms;">
+    $('formalEventsList').innerHTML = vm.events.map((ev, idx) => {
+      const kindCls = ev.kind === 'ceremony' ? 'is-ceremony' : 'is-party';
+      const badgeCls = ev.kind === 'ceremony' ? 'ceremony' : 'party';
+      const badgeHtml = ev.badge
+        ? `<span class="fe-role-pill ${badgeCls}">${escHtml(ev.badge)}</span>`
+        : '';
+      const leadText = ev.lead || 'Được tổ chức vào lúc';
+      return `
+      <div class="formal-event ${kindCls} reveal" style="--d:${idx * 90}ms;">
+        ${badgeHtml}
         <p class="fe-tag">${escHtml(ev.tag)}</p>
-        <p class="fe-time-lead">Được tổ chức vào lúc</p>
+        <p class="fe-time-lead">${escHtml(leadText)}</p>
         <p class="fe-time-val lnum">${escHtml(ev.timeVal)}</p>
         <div class="fe-date-triad lnum">
           <span class="fe-side">${escHtml(ev.month)}</span>
@@ -448,8 +481,8 @@
         </div>
         <p class="fe-lunar">${escHtml(ev.lunar)}</p>
         ${ev.subNote ? `<p class="fe-sub-note">${escHtml(ev.subNote)}</p>` : ''}
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
 
     // Clean Location Cards (without embedded map iframe — fast loading + direct Google Maps button)
     const isMultiVenue = vm.venueKeys.length > 1;

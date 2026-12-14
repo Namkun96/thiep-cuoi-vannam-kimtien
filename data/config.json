@@ -46,7 +46,7 @@
     "envelope": true,
     "interlude": true,
     "families": true,
-    "ceremony": false,
+    "ceremony": true,
     "story": true,
     "calendar": true,
     "timeline": false,
