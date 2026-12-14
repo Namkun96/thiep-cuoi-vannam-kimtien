@@ -867,22 +867,17 @@ body.hero-ready .hero-date-sub {
 
 .invite-formal-lead {
   font-family: var(--serif);
-  font-size: 18.5px;
-  font-weight: 600;
+  font-size: 19px;
+  font-weight: 700;
   line-height: 1.6;
   color: var(--ink);
-  max-width: 360px;
-  margin: 18px auto 8px;
-  padding: 11px 16px;
-  background: rgba(110, 12, 23, 0.055);
-  border-top: 1.5px solid rgba(110, 12, 23, 0.22);
-  border-bottom: 1.5px solid rgba(110, 12, 23, 0.22);
-  border-radius: 12px;
+  max-width: 350px;
+  margin: 16px auto 6px;
 }
 
 .invite-lead-highlight {
   color: var(--burgundy);
-  font-size: 19.5px;
+  font-size: 20px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
