@@ -44,7 +44,7 @@
   "sections": {
     "door": true,
     "envelope": true,
-    "interlude": true,
+    "interlude": false,
     "families": true,
     "ceremony": true,
     "story": true,

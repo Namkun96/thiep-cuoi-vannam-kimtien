@@ -865,35 +865,29 @@ body.hero-ready .hero-date-sub {
   margin: 0 auto;
 }
 
-.fe-role-pill {
-  display: inline-block;
-  font-family: var(--sans, 'Be Vietnam Pro', sans-serif);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 4px 12px;
-  border-radius: 999px;
-  margin-bottom: 8px;
+.invite-formal-lead {
+  font-family: var(--serif);
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--ink);
+  max-width: 340px;
+  margin: 14px auto 4px;
 }
 
-.fe-role-pill.party {
-  background: var(--burgundy);
-  color: #fdf8f2;
-  box-shadow: 0 3px 10px rgba(110, 12, 23, 0.16);
+.formal-event.is-party {
+  padding-top: 12px;
+  padding-bottom: 18px;
 }
 
-.fe-role-pill.ceremony {
-  background: rgba(176, 138, 86, 0.1);
-  color: var(--gold);
-  border: 1px solid rgba(176, 138, 86, 0.38);
-  font-size: 10px;
-  padding: 3px 10px;
-  margin-bottom: 6px;
+.formal-ceremony-list {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(176, 138, 86, 0.35);
 }
 
 .formal-event.is-ceremony {
-  margin: 12px auto 4px;
+  margin: 4px auto;
   padding: 15px 14px 14px;
   border: 1px solid rgba(176, 138, 86, 0.28);
   border-radius: 14px;
@@ -906,21 +900,21 @@ body.hero-ready .hero-date-sub {
 }
 
 .formal-event.is-ceremony .fe-tag {
-  font-size: 13.5px;
+  font-size: 14.5px;
   letter-spacing: 0.16em;
   color: #6e5642;
   margin-bottom: 4px;
 }
 
 .formal-event.is-ceremony .fe-time-lead {
-  font-size: 11.5px;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  letter-spacing: 0.13em;
   color: #8b7765;
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 
 .formal-event.is-ceremony .fe-time-val {
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.1em;
   color: #4f3d32;

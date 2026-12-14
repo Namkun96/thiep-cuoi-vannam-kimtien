@@ -21,7 +21,6 @@
 
   const FEATURED_SLOTS = [
     { key: 'hero', label: 'Ảnh bìa đầu trang (Hero)', sub: 'Khung mở đầu toàn màn hình', scope: 'both' },
-    { key: 'interlude', label: 'Ảnh “Forever & Always”', sub: 'Ảnh ngang dưới phong bì', scope: 'both' },
     { key: 'polaroidGroom', label: 'Ảnh Polaroid Chú Rể', sub: 'Khung “The Groom”', scope: 'groom' },
     { key: 'polaroidBride', label: 'Ảnh Polaroid Cô Dâu', sub: 'Khung “The Bride”', scope: 'bride' },
     { key: 'vinylLabel', label: 'Ảnh tâm đĩa nhạc Vinyl', sub: 'Ảnh tròn giữa đĩa nhạc', scope: 'both' },
@@ -31,7 +30,6 @@
   const SECTION_TOGGLE_DEFS = [
     { key: 'door', title: 'Cửa mở dấu sáp 囍 (Màn mở thiệp)', desc: 'Hiệu ứng mở đôi cánh cửa đỏ trước khi vào ảnh bìa chính.', tag: 'Mở đầu' },
     { key: 'envelope', title: 'Phong bì tự mở & Đếm ngược (Countdown)', desc: 'Phong bì đỏ mở thư mời kèm đồng hồ đếm ngược ngày cưới.', tag: 'Mở đầu' },
-    { key: 'interlude', title: 'Ảnh chuyển cảnh “Forever & Always”', desc: 'Ảnh toàn chiều ngang lãng mạn trước phần thông tin 2 họ.', tag: 'Hình ảnh' },
     { key: 'families', title: 'Thông tin 2 họ, Lời mời & Bản đồ Maps', desc: 'Tên phụ huynh, ngày giờ tiệc/lễ, địa chỉ và bản đồ chỉ đường.', tag: 'Chính' },
     { key: 'ceremony', title: 'Hiển thị Lễ Thành Hôn / Lễ Vu Quy', desc: 'Bật/tắt phần thời gian & đánh dấu lịch Lễ Thành Hôn (Nhà Trai), Lễ Vu Quy (Nhà Gái) và thiệp chung. Mặc định đang tắt.', tag: 'Lễ chính', highlight: true },
     { key: 'story', title: 'Câu chuyện & Ảnh Polaroid Cô Dâu – Chú Rể', desc: 'Khung ảnh Polaroid đôi kèm lời nhắn yêu thương.', tag: 'Câu chuyện' },

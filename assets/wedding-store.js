@@ -15,7 +15,7 @@
   const DEFAULT_SECTIONS = {
     door: true,
     envelope: true,
-    interlude: true,
+    interlude: false,
     families: true,
     ceremony: false,
     story: true,

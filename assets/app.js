@@ -160,9 +160,8 @@
       const groomEvents = [
         {
           kind: 'party',
-          badge: 'Bữa cơm thân mật',
-          tag: 'Tiệc Cưới Nhà Trai',
-          lead: 'Trân trọng kính mời Quý khách vào lúc',
+          tag: '',
+          lead: '',
           timeVal: `${g.partyTime}, ${gParty.weekdayUpper}`,
           month: gParty.monthVi,
           day: gParty.dd,
@@ -171,20 +170,21 @@
           subNote: ''
         }
       ];
-      if (showCeremony) {
-        groomEvents.push({
-          kind: 'ceremony',
-          badge: 'Nghi lễ rước dâu',
-          tag: 'Nghi Lễ Thành Hôn',
-          lead: 'Được cử hành vào lúc',
-          timeVal: `${g.ceremonyTime}, ${gCer.weekdayUpper}`,
-          month: gCer.monthVi,
-          day: gCer.dd,
-          year: `NĂM ${gCer.year}`,
-          lunar: `(Tức ${WS.solarToLunar(g.ceremonyDate).text})`,
-          subNote: ''
-        });
-      }
+      const groomCeremonies = showCeremony
+        ? [
+            {
+              kind: 'ceremony',
+              tag: 'Lễ Thành Hôn',
+              lead: 'Được cử hành vào lúc',
+              timeVal: `${g.ceremonyTime}, ${gCer.weekdayUpper}`,
+              month: gCer.monthVi,
+              day: gCer.dd,
+              year: `NĂM ${gCer.year}`,
+              lunar: `(Tức ${WS.solarToLunar(g.ceremonyDate).text})`,
+              subNote: ''
+            }
+          ]
+        : [];
       const groomTimeline = [
         { time: `${g.partyTime} · ${gParty.dd}/${gParty.mm}`, label: 'Đón Khách & Check-in', sub: 'Đón tiếp bạn bè, đồng nghiệp tại Tư gia Nhà Trai', icon: 'camera' },
         { time: `${addHour(g.partyTime, 1)} · ${gParty.dd}/${gParty.mm}`, label: 'Khai Tiệc Thân Mật', sub: 'Nâng ly chúc mừng cùng gia đình Nhà Trai', icon: 'feast' },
@@ -201,6 +201,7 @@
       return {
         isBrideFirst: false,
         showSideSelect: false,
+        inviteLead: 'Tới dự bữa cơm thân mật cùng gia đình Nhà Trai vào lúc',
         heroDateSub: `${g.partyTime} · ${gParty.dd} . ${gParty.mm} . ${gParty.year}`,
         footerDateSub: showCeremony
           ? formatHeroRange(g.partyDate, g.ceremonyDate)
@@ -214,6 +215,7 @@
         venueKeys: ['groom'],
         venues,
         events: groomEvents,
+        ceremonies: groomCeremonies,
         timeline: groomTimeline
       };
     }
@@ -222,9 +224,8 @@
       const brideEvents = [
         {
           kind: 'party',
-          badge: 'Bữa cơm thân mật',
-          tag: 'Tiệc Cưới Nhà Gái',
-          lead: 'Trân trọng kính mời Quý khách vào lúc',
+          tag: '',
+          lead: '',
           timeVal: `${b.partyTime}, ${bParty.weekdayUpper}`,
           month: bParty.monthVi,
           day: bParty.dd,
@@ -233,20 +234,21 @@
           subNote: ''
         }
       ];
-      if (showCeremony) {
-        brideEvents.push({
-          kind: 'ceremony',
-          badge: 'Nghi lễ rước dâu',
-          tag: 'Nghi Lễ Vu Quy',
-          lead: 'Được cử hành vào lúc',
-          timeVal: `${b.ceremonyTime}, ${bCer.weekdayUpper}`,
-          month: bCer.monthVi,
-          day: bCer.dd,
-          year: `NĂM ${bCer.year}`,
-          lunar: `(Tức ${WS.solarToLunar(b.ceremonyDate).text})`,
-          subNote: ''
-        });
-      }
+      const brideCeremonies = showCeremony
+        ? [
+            {
+              kind: 'ceremony',
+              tag: 'Lễ Vu Quy',
+              lead: 'Được cử hành vào lúc',
+              timeVal: `${b.ceremonyTime}, ${bCer.weekdayUpper}`,
+              month: bCer.monthVi,
+              day: bCer.dd,
+              year: `NĂM ${bCer.year}`,
+              lunar: `(Tức ${WS.solarToLunar(b.ceremonyDate).text})`,
+              subNote: ''
+            }
+          ]
+        : [];
       const brideTimeline = [
         { time: `${b.partyTime} · ${bParty.dd}/${bParty.mm}`, label: 'Đón Khách & Check-in', sub: 'Đón tiếp bạn bè & khách quý tại Tư gia Nhà Gái', icon: 'camera' },
         { time: `${addHour(b.partyTime, 1)} · ${bParty.dd}/${bParty.mm}`, label: 'Khai Tiệc Thân Mật', sub: `Chung vui cùng gia đình Nhà Gái tại ${b.ward || b.detailAddress}`, icon: 'feast' }
@@ -260,6 +262,7 @@
       return {
         isBrideFirst: true,
         showSideSelect: false,
+        inviteLead: 'Tới dự bữa cơm thân mật cùng gia đình Nhà Gái vào lúc',
         heroDateSub: `${b.partyTime} · ${bParty.dd} . ${bParty.mm} . ${bParty.year}`,
         footerDateSub: showCeremony
           ? formatHeroRange(b.partyDate, b.ceremonyDate)
@@ -273,6 +276,7 @@
         venueKeys: ['bride'],
         venues,
         events: brideEvents,
+        ceremonies: brideCeremonies,
         timeline: brideTimeline
       };
     }
@@ -288,9 +292,8 @@
     const bothEvents = [
       {
         kind: 'party',
-        badge: 'Bữa cơm thân mật',
-        tag: 'Tiệc Cưới Nhà Trai',
-        lead: 'Trân trọng kính mời Quý khách vào lúc',
+        tag: 'Nhà Trai',
+        lead: 'Vào lúc',
         timeVal: `${g.partyTime}, ${gParty.weekdayUpper}`,
         month: gParty.monthVi,
         day: gParty.dd,
@@ -300,9 +303,8 @@
       },
       {
         kind: 'party',
-        badge: 'Bữa cơm thân mật',
-        tag: 'Tiệc Cưới Nhà Gái',
-        lead: 'Trân trọng kính mời Quý khách vào lúc',
+        tag: 'Nhà Gái',
+        lead: 'Vào lúc',
         timeVal: `${b.partyTime}, ${bParty.weekdayUpper}`,
         month: bParty.monthVi,
         day: bParty.dd,
@@ -311,34 +313,32 @@
         subNote: ''
       }
     ];
-    if (showCeremony) {
-      bothEvents.push(
-        {
-          kind: 'ceremony',
-          badge: 'Nghi lễ rước dâu · Nhà Gái',
-          tag: 'Nghi Lễ Vu Quy',
-          lead: 'Được cử hành vào lúc',
-          timeVal: `${b.ceremonyTime}, ${bCer.weekdayUpper}`,
-          month: bCer.monthVi,
-          day: bCer.dd,
-          year: `NĂM ${bCer.year}`,
-          lunar: `(Tức ${WS.solarToLunar(b.ceremonyDate).text})`,
-          subNote: ''
-        },
-        {
-          kind: 'ceremony',
-          badge: 'Nghi lễ rước dâu · Nhà Trai',
-          tag: 'Nghi Lễ Thành Hôn',
-          lead: 'Được cử hành vào lúc',
-          timeVal: `${g.ceremonyTime}, ${gCer.weekdayUpper}`,
-          month: gCer.monthVi,
-          day: gCer.dd,
-          year: `NĂM ${gCer.year}`,
-          lunar: `(Tức ${WS.solarToLunar(g.ceremonyDate).text})`,
-          subNote: ''
-        }
-      );
-    }
+    const bothCeremonies = showCeremony
+      ? [
+          {
+            kind: 'ceremony',
+            tag: 'Lễ Vu Quy · Nhà Gái',
+            lead: 'Được cử hành vào lúc',
+            timeVal: `${b.ceremonyTime}, ${bCer.weekdayUpper}`,
+            month: bCer.monthVi,
+            day: bCer.dd,
+            year: `NĂM ${bCer.year}`,
+            lunar: `(Tức ${WS.solarToLunar(b.ceremonyDate).text})`,
+            subNote: ''
+          },
+          {
+            kind: 'ceremony',
+            tag: 'Lễ Thành Hôn · Nhà Trai',
+            lead: 'Được cử hành vào lúc',
+            timeVal: `${g.ceremonyTime}, ${gCer.weekdayUpper}`,
+            month: gCer.monthVi,
+            day: gCer.dd,
+            year: `NĂM ${gCer.year}`,
+            lunar: `(Tức ${WS.solarToLunar(g.ceremonyDate).text})`,
+            subNote: ''
+          }
+        ]
+      : [];
 
     const bothTimeline = [
       { time: `${g.partyTime} · ${gParty.dd}/${gParty.mm}`, label: 'Đón Khách & Tiệc Cưới', sub: 'Khai tiệc thân mật tại Tư gia Nhà Trai & Nhà Gái', icon: 'feast' }
@@ -354,6 +354,7 @@
     return {
       isBrideFirst: false,
       showSideSelect: true,
+      inviteLead: 'Tới dự bữa cơm thân mật chung vui cùng hai gia đình',
       heroDateSub: showCeremony ? formatHeroRange(g.partyDate, g.ceremonyDate) : bothPartyDateStr,
       footerDateSub: showCeremony ? formatHeroRange(g.partyDate, g.ceremonyDate) : bothPartyDateStr,
       countdownTarget: `${earliestParty.partyDate}T${earliestParty.partyTime}:00+07:00`,
@@ -365,6 +366,7 @@
       venueKeys: ['groom', 'bride'],
       venues,
       events: bothEvents,
+      ceremonies: bothCeremonies,
       timeline: bothTimeline
     };
   }
@@ -401,8 +403,8 @@
     }
     $('letterNames').innerHTML = `<span class="letter-line">${escHtml(first)}</span><span class="amp-small">&amp;</span><span class="letter-line">${escHtml(second)}</span>`;
 
-    // Interlude photo
-    $('interludeImg').src = WS.resolveAsset(data.photos.interlude, base);
+    // Interlude photo (removed)
+    if ($('interludeImg')) $('interludeImg').src = WS.resolveAsset(data.photos.interlude, base);
 
     // Formal Two Families (Vietnamese etiquette ordering)
     const gShortHtml = WS.formatShortAddressHtml(data.groom);
@@ -442,10 +444,11 @@
       $('polaroid2Name').textContent = data.groomName;
     }
 
-    // Formal Guest & Couple names
-    $('formalGuestName').textContent = guestDisplay;
-    $('formalNameTop').textContent = first;
-    $('formalNameBottom').textContent = second;
+    // Formal Guest & Seamless Invitation Lead
+    if ($('formalGuestName')) $('formalGuestName').textContent = guestDisplay;
+    if ($('formalInviteLead')) $('formalInviteLead').textContent = vm.inviteLead || '';
+    if ($('formalNameTop')) $('formalNameTop').textContent = first;
+    if ($('formalNameBottom')) $('formalNameBottom').textContent = second;
 
     // Personalized RSVP intro, pre-filled guest name, and Footer quote
     if (customGuest) {
@@ -460,19 +463,14 @@
       }
     }
 
-    // Formal Event Time Blocks (clean date/time only, no duplicate map buttons)
-    $('formalEventsList').innerHTML = vm.events.map((ev, idx) => {
+    const renderEventCard = (ev, idx) => {
       const kindCls = ev.kind === 'ceremony' ? 'is-ceremony' : 'is-party';
-      const badgeCls = ev.kind === 'ceremony' ? 'ceremony' : 'party';
-      const badgeHtml = ev.badge
-        ? `<span class="fe-role-pill ${badgeCls}">${escHtml(ev.badge)}</span>`
-        : '';
-      const leadText = ev.lead || 'Được tổ chức vào lúc';
+      const tagHtml = ev.tag ? `<p class="fe-tag">${escHtml(ev.tag)}</p>` : '';
+      const leadHtml = ev.lead ? `<p class="fe-time-lead">${escHtml(ev.lead)}</p>` : '';
       return `
       <div class="formal-event ${kindCls} reveal" style="--d:${idx * 90}ms;">
-        ${badgeHtml}
-        <p class="fe-tag">${escHtml(ev.tag)}</p>
-        <p class="fe-time-lead">${escHtml(leadText)}</p>
+        ${tagHtml}
+        ${leadHtml}
         <p class="fe-time-val lnum">${escHtml(ev.timeVal)}</p>
         <div class="fe-date-triad lnum">
           <span class="fe-side">${escHtml(ev.month)}</span>
@@ -482,9 +480,12 @@
         <p class="fe-lunar">${escHtml(ev.lunar)}</p>
         ${ev.subNote ? `<p class="fe-sub-note">${escHtml(ev.subNote)}</p>` : ''}
       </div>`;
-    }).join('');
+    };
 
-    // Clean Location Cards (without embedded map iframe — fast loading + direct Google Maps button)
+    // Formal Party Time Block(s)
+    $('formalEventsList').innerHTML = vm.events.map(renderEventCard).join('');
+
+    // Clean Location Cards (flows seamlessly: "... vào lúc ... tại ...")
     const isMultiVenue = vm.venueKeys.length > 1;
     $('formalVenuesList').innerHTML = vm.venueKeys.map((key, idx) => {
       const v = vm.venues[key];
@@ -493,7 +494,7 @@
         : 'Xem chỉ đường';
       return `
         <div class="venue-map-card reveal" style="--d:${idx * 100}ms;">
-          <p class="fe-venue-kicker">Địa điểm tổ chức · Location</p>
+          <p class="fe-venue-kicker">Tại</p>
           <p class="fe-venue-name">${escHtml(v.title)}</p>
           <p class="fe-venue-addr">${escHtml(v.addr)}</p>
           ${v.note ? `<p class="venue-map-note">${escHtml(v.note)}</p>` : ''}
@@ -507,6 +508,18 @@
         </div>
       `;
     }).join('');
+
+    // Optional Ceremony Block(s) below venue (compact Option 3 style)
+    const cerListEl = $('formalCeremonyList');
+    if (cerListEl) {
+      if (Array.isArray(vm.ceremonies) && vm.ceremonies.length) {
+        cerListEl.innerHTML = vm.ceremonies.map(renderEventCard).join('');
+        cerListEl.classList.remove('hidden');
+      } else {
+        cerListEl.innerHTML = '';
+        cerListEl.classList.add('hidden');
+      }
+    }
 
     // Polaroid story bg
     $('storyBgImg').src = WS.resolveAsset(data.photos.storyBg, base);
