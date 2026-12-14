@@ -201,7 +201,7 @@
       return {
         isBrideFirst: false,
         showSideSelect: false,
-        inviteLead: 'Tới dự bữa cơm thân mật cùng gia đình Nhà Trai vào lúc',
+        inviteLeadHtml: 'Tới dự <strong class="invite-lead-highlight">bữa cơm thân mật</strong><br/>cùng gia đình Nhà Trai vào lúc',
         heroDateSub: `${g.partyTime} · ${gParty.dd} . ${gParty.mm} . ${gParty.year}`,
         footerDateSub: showCeremony
           ? formatHeroRange(g.partyDate, g.ceremonyDate)
@@ -262,7 +262,7 @@
       return {
         isBrideFirst: true,
         showSideSelect: false,
-        inviteLead: 'Tới dự bữa cơm thân mật cùng gia đình Nhà Gái vào lúc',
+        inviteLeadHtml: 'Tới dự <strong class="invite-lead-highlight">bữa cơm thân mật</strong><br/>cùng gia đình Nhà Gái vào lúc',
         heroDateSub: `${b.partyTime} · ${bParty.dd} . ${bParty.mm} . ${bParty.year}`,
         footerDateSub: showCeremony
           ? formatHeroRange(b.partyDate, b.ceremonyDate)
@@ -354,7 +354,7 @@
     return {
       isBrideFirst: false,
       showSideSelect: true,
-      inviteLead: 'Tới dự bữa cơm thân mật chung vui cùng hai gia đình',
+      inviteLeadHtml: 'Tới dự <strong class="invite-lead-highlight">bữa cơm thân mật</strong><br/>chung vui cùng hai gia đình',
       heroDateSub: showCeremony ? formatHeroRange(g.partyDate, g.ceremonyDate) : bothPartyDateStr,
       footerDateSub: showCeremony ? formatHeroRange(g.partyDate, g.ceremonyDate) : bothPartyDateStr,
       countdownTarget: `${earliestParty.partyDate}T${earliestParty.partyTime}:00+07:00`,
@@ -446,7 +446,7 @@
 
     // Formal Guest & Seamless Invitation Lead
     if ($('formalGuestName')) $('formalGuestName').textContent = guestDisplay;
-    if ($('formalInviteLead')) $('formalInviteLead').textContent = vm.inviteLead || '';
+    if ($('formalInviteLead')) $('formalInviteLead').innerHTML = vm.inviteLeadHtml || '';
     if ($('formalNameTop')) $('formalNameTop').textContent = first;
     if ($('formalNameBottom')) $('formalNameBottom').textContent = second;
 
