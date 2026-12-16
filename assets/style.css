@@ -7,6 +7,49 @@
      - Be Vietnam Pro (Clean UI forms, addresses, buttons)
    ========================================================================== */
 
+@font-face {
+  font-family: 'FS PFBeauSansPro';
+  src: url('./fonts/FS-PFBeauSansPro-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'FS PFBeauSansPro';
+  src: url('./fonts/FS-PFBeauSansPro-Italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'FS PFBeauSansPro';
+  src: url('./fonts/FS-PFBeauSansPro-SemiBold.woff2') format('woff2');
+  font-weight: 500 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'FS PFBeauSansPro';
+  src: url('./fonts/FS-PFBeauSansPro-SemiBoldItalic.woff2') format('woff2');
+  font-weight: 500 600;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'FS PFBeauSansPro';
+  src: url('./fonts/FS-PFBeauSansPro-Bold.woff2') format('woff2');
+  font-weight: 700 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'FS PFBeauSansPro';
+  src: url('./fonts/FS-PFBeauSansPro-BoldItalic.woff2') format('woff2');
+  font-weight: 700 800;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root {
   --outer-bg: #201315;
   --paper: #FFFFFF;
@@ -20,9 +63,9 @@
   --ink: #271F1D;
   --muted: #5A4E47;
   --line: #E2D7C9;
-  --serif: 'Plus Jakarta Sans', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --accent-script: 'Great Vibes', 'Plus Jakarta Sans', cursive;
-  --sans: 'Roboto', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --serif: 'FS PFBeauSansPro', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --accent-script: 'Great Vibes', 'FS PFBeauSansPro', cursive;
+  --sans: 'FS PFBeauSansPro', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
