@@ -20,9 +20,9 @@
   --ink: #271F1D;
   --muted: #5A4E47;
   --line: #E2D7C9;
-  --serif: 'Cormorant Garamond', 'Palatino Linotype', Georgia, serif;
-  --accent-script: 'Great Vibes', 'Cormorant Garamond', cursive;
-  --sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --serif: 'Plus Jakarta Sans', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --accent-script: 'Great Vibes', 'Plus Jakarta Sans', cursive;
+  --sans: 'Roboto', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -711,18 +711,18 @@ body.hero-ready .hero-date-sub {
 
 .invite-formal-kicker {
   font-family: var(--serif);
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--gold);
   margin: 0 0 3px;
 }
 .invite-formal-en {
   font-family: var(--serif);
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
   margin: 0 0 12px;
@@ -731,12 +731,12 @@ body.hero-ready .hero-date-sub {
 .guest-underline {
   display: inline-block;
   font-family: var(--serif);
-  font-size: 25.5px;
+  font-size: 22px;
   font-weight: 700;
   color: var(--ink);
-  padding: 0 18px 6px;
+  padding: 0 16px 6px;
   border-bottom: 1.5px solid var(--gold-light);
-  margin: 0 0 22px;
+  margin: 0 0 16px;
 }
 
 /* Crisp, bold, super-readable diagonal Serif couple names */
@@ -748,9 +748,9 @@ body.hero-ready .hero-date-sub {
 .formal-name-top {
   font-family: var(--serif);
   font-style: italic;
-  font-size: clamp(27px, 7.2vw, 34px);
+  font-size: clamp(24px, 6.4vw, 30px);
   font-weight: 700;
-  line-height: 1.14;
+  line-height: 1.18;
   white-space: nowrap;
   color: var(--burgundy);
   text-align: left;
@@ -769,9 +769,9 @@ body.hero-ready .hero-date-sub {
 .formal-name-bottom {
   font-family: var(--serif);
   font-style: italic;
-  font-size: clamp(27px, 7.2vw, 34px);
+  font-size: clamp(24px, 6.4vw, 30px);
   font-weight: 700;
-  line-height: 1.14;
+  line-height: 1.18;
   white-space: nowrap;
   color: var(--burgundy);
   text-align: right;
@@ -790,9 +790,9 @@ body.hero-ready .hero-date-sub {
 
 .fe-tag {
   font-family: var(--serif);
-  font-size: 16.5px;
+  font-size: 14.5px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--burgundy);
   margin: 0 0 6px;
@@ -800,9 +800,9 @@ body.hero-ready .hero-date-sub {
 
 .fe-time-lead {
   font-family: var(--serif);
-  font-size: 13.5px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
   margin: 0 0 4px;
@@ -810,9 +810,9 @@ body.hero-ready .hero-date-sub {
 
 .fe-time-val {
   font-family: var(--serif);
-  font-size: 17.5px;
+  font-size: 15.5px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   line-height: 1.45;
   color: var(--ink);
   margin: 0 0 14px;
@@ -822,36 +822,36 @@ body.hero-ready .hero-date-sub {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 16px;
   margin: 0 auto 10px;
 }
 
 .fe-side {
   font-family: var(--serif);
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--gold);
   padding: 6px 2px;
   border-top: 1.5px solid var(--gold-pale);
   border-bottom: 1.5px solid var(--gold-pale);
-  min-width: 96px;
+  min-width: 92px;
 }
 
 .fe-day-big {
   font-family: var(--serif);
-  font-size: 56px;
-  font-weight: 600;
-  line-height: 0.9;
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 0.92;
   color: var(--burgundy);
 }
 
 .fe-lunar {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-style: italic;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--muted);
   margin: 4px 0 8px;
 }
@@ -867,20 +867,20 @@ body.hero-ready .hero-date-sub {
 
 .invite-formal-lead {
   font-family: var(--serif);
-  font-size: 19px;
+  font-size: 16.5px;
   font-weight: 700;
-  line-height: 1.6;
+  line-height: 1.65;
   color: var(--ink);
   max-width: 350px;
-  margin: 16px auto 6px;
+  margin: 12px auto 6px;
 }
 
 .invite-lead-highlight {
   color: var(--burgundy);
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 17.5px;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
 }
 
 .formal-event.is-party {
