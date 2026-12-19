@@ -523,28 +523,195 @@
     `);
   }
 
+  /* ---------- cover envelope (bìa thiệp) ----------
+     Bố cục theo tỷ lệ của mẫu gốc, tính theo kích thước thật của màn hình:
+     nắp phong bì (chữ + ren + dấu sáp) ở trên, thân phong bì (nếp gấp + lời mời) ở dưới. */
   function renderCover(m, ctx) {
     return `
-      <div class="lt-cover" data-lsec="cover" role="button" tabindex="0" aria-label="Chạm vào dấu sáp để mở thiệp">
+      <div class="lt-cover" data-lsec="cover" role="button" tabindex="0" aria-label="Mở thiệp">
         <div class="lt-cover-paper">
-          <div class="lt-cover-top">
-            <p class="lt-script lt-cover-title">${esc(m.texts.coverTitle)}</p>
-            <p class="lt-cover-names">${esc(m.firstGiven)} &amp; ${esc(m.secondGiven)}</p>
-            <p class="lt-cover-date">${esc(m.mainDot)}</p>
+          <div class="lt-env-inside"></div>
+          <figure class="lt-env-photo"><img src="${esc(m.img.cover)}" alt="" /></figure>
+          <div class="lt-env-body">
+            <svg class="lt-env-body-svg" aria-hidden="true"></svg>
+            <p class="lt-env-click">Click to open...</p>
+            <p class="lt-env-invite">Trân Trọng Kính Mời</p>
+            <p class="lt-script lt-env-guest">${esc(ctx.guestDisplay)}</p>
+            <span class="lt-env-dots"></span>
           </div>
-          <div class="lt-cover-flap">
-            ${laceSvg({ width: 420, height: 160, pointing: 'down', color: '#4E0710', holes: '#6E0C17', cls: 'lt-flap-lace' })}
-            <button type="button" class="lt-seal" aria-label="Mở thiệp"><span>${esc(m.firstGiven.charAt(0))}<i>&amp;</i>${esc(m.secondGiven.charAt(0))}</span></button>
-          </div>
-          <div class="lt-cover-bottom">
-            <p class="lt-cover-invite">Trân Trọng Kính Mời</p>
-            <p class="lt-script lt-cover-guest">${esc(ctx.guestDisplay)}</p>
-            <span class="lt-cover-line"></span>
-            <p class="lt-cover-hint">Chạm vào dấu sáp để mở thiệp</p>
+          <div class="lt-env-flap">
+            <svg class="lt-env-flap-svg" aria-hidden="true"></svg>
+            <p class="lt-script lt-env-title">${esc(m.texts.coverTitle)}</p>
+            <p class="lt-env-names">${esc(m.firstGiven)} &amp; ${esc(m.secondGiven)}</p>
+            <p class="lt-env-date">${esc(m.mainDot)}</p>
+            <span class="lt-env-seal" aria-hidden="true"></span>
           </div>
         </div>
       </div>
     `;
+  }
+
+  // Deterministic wobbly wax-seal outline + embossed floral pattern
+  function sealSvg() {
+    const pts = [];
+    for (let i = 0; i < 72; i++) {
+      const a = (i / 72) * Math.PI * 2;
+      const r = 47 + 1.4 * Math.sin(a * 5 + 0.7) + 1.1 * Math.sin(a * 9 + 2.1) + 0.9 * Math.sin(a * 17);
+      pts.push(`${(50 + r * Math.cos(a)).toFixed(2)},${(50 + r * Math.sin(a)).toFixed(2)}`);
+    }
+    // dense floral relief: vines with leaves spread over the seal face
+    const vines = [
+      'M24 62c8-6 14-16 26-18s20 4 26-2', 'M28 34c8 4 12 12 22 12s16-8 22-6', 'M36 76c2-10 8-18 14-22s12-12 12-22',
+      'M64 76c-4-8-10-12-12-20', 'M22 48c6 0 10 4 12 10', 'M78 52c-6 0-10 4-12 10', 'M42 22c2 6 0 12-4 16', 'M58 22c-2 6 0 12 4 16'
+    ];
+    const leaves = [
+      [34, 56, 20], [44, 46, -30], [58, 44, 30], [68, 40, -20], [40, 36, 60], [60, 34, -60], [30, 42, 10], [70, 60, -10],
+      [46, 64, 70], [56, 60, -70], [50, 30, 0], [38, 70, 40], [62, 70, -40], [26, 54, -20], [74, 46, 20], [50, 52, 90]
+    ];
+    const leafPaths = leaves.map(([x, y, r]) => `M${x - 4} ${y}c2-3 6-3 8 0c-2 3-6 3-8 0z`.replace(/^/, '') + '|' + `rotate(${r} ${x} ${y})`);
+    const relief = (stroke, w, dx) => vines.map((v) => `<path d="${v}" stroke="${stroke}" stroke-width="${w}" transform="translate(${dx} ${dx})"/>`).join('') +
+      leafPaths.map((lp) => { const [dd, tr] = lp.split('|'); return `<path d="${dd}" stroke="${stroke}" stroke-width="${w * 0.8}" transform="translate(${dx} ${dx}) ${tr}"/>`; }).join('');
+    return `<svg viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <radialGradient id="ltWax" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#FFFDF7"/><stop offset=".55" stop-color="#EFE6D4"/><stop offset="1" stop-color="#CDBC9C"/></radialGradient>
+        <radialGradient id="ltWaxIn" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#F4ECDD"/><stop offset="1" stop-color="#E2D5BC"/></radialGradient>
+      </defs>
+      <polygon points="${pts.join(' ')}" fill="url(#ltWax)" stroke="#BFAE8C" stroke-width=".6"/>
+      <circle cx="50" cy="50" r="36" fill="url(#ltWaxIn)" stroke="#C9B998" stroke-width="1.4"/>
+      <circle cx="50" cy="50" r="36" fill="none" stroke="#FFFBF2" stroke-width=".7" transform="translate(-.6 -.6)"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        ${relief('#FFFCF4', 1.5, -0.5)}
+        ${relief('#B9A682', 1.05, 0)}
+      </g>
+    </svg>`;
+  }
+
+  // Openwork lace trim hanging below one straight edge (from A to B), drawn in px
+  function laceEdge(A, B, band) {
+    const dx = B[0] - A[0];
+    const dy = B[1] - A[1];
+    const len = Math.hypot(dx, dy);
+    const d = [dx / len, dy / len];
+    let n = [-d[1], d[0]];
+    if (n[1] < 0) n = [-n[0], -n[1]];
+    const at = (t, off) => [A[0] + d[0] * t + n[0] * off, A[1] + d[1] * t + n[1] * off];
+    const f = (p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+    const step = band * 0.62;
+    const net = [];
+    const arches = [];
+    const innerArches = [];
+    const fills = [];
+    const picots = [];
+    const flowers = [];
+    const holes = [];
+    // fine crosshatch net in the upper half of the band
+    const ns = band * 0.16;
+    for (let t = -ns; t < len + ns; t += ns) {
+      net.push(`M${f(at(t, band * 0.08))}L${f(at(t + ns * 2.2, band * 0.5))}`);
+      net.push(`M${f(at(t + ns * 2.2, band * 0.08))}L${f(at(t, band * 0.5))}`);
+    }
+    const lastArch = Math.floor((len - step * 0.35) / step);
+    for (let i = -1; i <= lastArch; i++) {
+      const t0 = i * step;
+      const t1 = t0 + step;
+      const p0 = at(t0, band * 0.46);
+      const p1 = at(t1, band * 0.46);
+      const c1 = at(t0 - step * 0.05, band * 1.05);
+      const c2 = at(t1 + step * 0.05, band * 1.05);
+      arches.push(`M${f(p0)}C${f(c1)} ${f(c2)} ${f(p1)}`);
+      fills.push(`M${f(p0)}C${f(c1)} ${f(c2)} ${f(p1)}Z`);
+      const q0 = at(t0 + step * 0.16, band * 0.48);
+      const q1 = at(t1 - step * 0.16, band * 0.48);
+      innerArches.push(`M${f(q0)}C${f(at(t0 + step * 0.12, band * 0.86))} ${f(at(t1 - step * 0.12, band * 0.86))} ${f(q1)}`);
+      // picots along the outer arch
+      for (let k = 1; k < 8; k++) {
+        const tt = k / 8;
+        const mt = 1 - tt;
+        const x = mt * mt * mt * p0[0] + 3 * mt * mt * tt * c1[0] + 3 * mt * tt * tt * c2[0] + tt * tt * tt * p1[0];
+        const y = mt * mt * mt * p0[1] + 3 * mt * mt * tt * c1[1] + 3 * mt * tt * tt * c2[1] + tt * tt * tt * p1[1];
+        picots.push(`<circle cx="${(x + n[0] * 2.4).toFixed(1)}" cy="${(y + n[1] * 2.4).toFixed(1)}" r="1.25"/>`);
+      }
+      // flower in each arch
+      const fc = at(t0 + step / 2, band * 0.66);
+      const pr = band * 0.09;
+      for (let k = 0; k < 6; k++) {
+        const ang = (k / 6) * Math.PI * 2;
+        const px = fc[0] + Math.cos(ang) * pr;
+        const py = fc[1] + Math.sin(ang) * pr;
+        flowers.push(`<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="${(pr * 0.75).toFixed(1)}" ry="${(pr * 0.42).toFixed(1)}" transform="rotate(${(ang * 180 / Math.PI).toFixed(0)} ${px.toFixed(1)} ${py.toFixed(1)})"/>`);
+      }
+      holes.push(`<circle cx="${fc[0].toFixed(1)}" cy="${fc[1].toFixed(1)}" r="${(pr * 0.45).toFixed(1)}"/>`);
+      // little leaf scrolls between arches
+      const lc = at(t0, band * 0.36);
+      holes.push(`<circle cx="${lc[0].toFixed(1)}" cy="${lc[1].toFixed(1)}" r="${(band * 0.035).toFixed(1)}"/>`);
+    }
+    const strip = `M${f(at(-step, 0))}L${f(at(len + step, 0))}L${f(at(len + step, band * 0.5))}L${f(at(-step, band * 0.5))}Z`;
+    return `
+      <g class="lt-lace-trim" filter="url(#ltLaceShadow)">
+        <path d="${strip}" fill="#6A2229" opacity=".55"/>
+        <path d="${fills.join('')}" fill="#6A2229" opacity=".5"/>
+        <path d="${net.join('')}" fill="none" stroke="#86393F" stroke-width=".7" opacity=".85"/>
+        <path d="${arches.join('')}" fill="none" stroke="#8E3F46" stroke-width="1.5"/>
+        <path d="${innerArches.join('')}" fill="none" stroke="#7C3037" stroke-width=".9"/>
+        <g fill="none" stroke="#93454C" stroke-width=".9">${flowers.join('')}</g>
+        <g fill="#8E3F46">${picots.join('')}</g>
+        <g fill="#3A1013">${holes.join('')}</g>
+        <path d="M${f(at(-step, 0))}L${f(at(len + step, 0))}M${f(at(-step, band * 0.07))}L${f(at(len + step, band * 0.07))}M${f(at(-step, band * 0.48))}L${f(at(len + step, band * 0.48))}" stroke="#93454C" stroke-width="1.1" fill="none"/>
+      </g>`;
+  }
+
+  function layoutCover() {
+    if (!cover) return;
+    const paper = cover.querySelector('.lt-cover-paper');
+    const W = paper.clientWidth;
+    const H = paper.clientHeight;
+    if (!W || !H) return;
+    const u = Math.min(W / 400, H / 720);
+    const apexY = H * 0.56;
+    const sideY = apexY - (W / 2) * 0.78;
+    const band = Math.max(34, W * 0.15);
+    const sealD = Math.min(W * 0.3, H * 0.17);
+    const foldY = Math.min(H * 0.745, apexY + sealD * 0.5 + H * 0.17);
+
+    paper.style.setProperty('--u', `${u}px`);
+    paper.style.setProperty('--apex', `${apexY}px`);
+    paper.style.setProperty('--seal', `${sealD}px`);
+    paper.style.setProperty('--fold', `${foldY}px`);
+
+    const defs = `<defs>
+      <filter id="ltLaceShadow" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#1A0206" flood-opacity=".45"/></filter>
+      <linearGradient id="ltFlapG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4E1519"/><stop offset=".7" stop-color="#5A1A20"/><stop offset="1" stop-color="#521719"/></linearGradient>
+      <filter id="ltGrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch" result="t"/><feColorMatrix in="t" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 -.35" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in"/></filter>
+      <linearGradient id="ltBottomG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C161A"/><stop offset="1" stop-color="#441316"/></linearGradient>
+    </defs>`;
+
+    // Flap: top rectangle + V, with lace hanging from both slanted edges
+    const flapSvg = cover.querySelector('.lt-env-flap-svg');
+    flapSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    flapSvg.innerHTML = `${defs}
+      <polygon points="0,0 ${W},0 ${W},${sideY} ${W / 2},${apexY} 0,${sideY}" fill="url(#ltFlapG)"/>
+      <polygon points="0,0 ${W},0 ${W},${sideY} ${W / 2},${apexY} 0,${sideY}" fill="#000" filter="url(#ltGrain)" opacity=".09"/>
+      ${laceEdge([-band * 1.4, sideY - band * 1.1], [W / 2, apexY], band)}
+      ${laceEdge([W / 2, apexY], [W + band * 1.4, sideY - band * 1.1], band)}`;
+
+    // Body: side flaps meeting under the seal + bottom flap fold lines
+    const bodySvg = cover.querySelector('.lt-env-body-svg');
+    bodySvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    bodySvg.innerHTML = `${defs}
+      <polygon points="0,${sideY} ${W / 2},${apexY} ${W},${sideY} ${W},${H} 0,${H}" fill="#521719"/>
+      <polygon points="0,${foldY} ${W / 2},${apexY + sealD * 0.35} ${W},${foldY} ${W},${H} 0,${H}" fill="url(#ltBottomG)"/>
+      <polygon points="0,${sideY} ${W / 2},${apexY} ${W},${sideY} ${W},${H} 0,${H}" fill="#000" filter="url(#ltGrain)" opacity=".09"/>
+      <path d="M0 ${foldY} L${W / 2} ${apexY + sealD * 0.35} L${W} ${foldY}" fill="none" stroke="#2E0A0C" stroke-width="1.4" opacity=".75"/>
+      <path d="M0 ${foldY + 1.5} L${W / 2} ${apexY + sealD * 0.35 + 1.5} L${W} ${foldY + 1.5}" fill="none" stroke="#6E2A2E" stroke-width=".8" opacity=".6"/>`;
+
+    const seal = cover.querySelector('.lt-env-seal');
+    if (!seal.firstChild) seal.innerHTML = sealSvg();
+  }
+
+  let coverResizeTimer = null;
+  function onCoverResize() {
+    clearTimeout(coverResizeTimer);
+    coverResizeTimer = setTimeout(layoutCover, 80);
   }
 
   /* ---------- behaviours ---------- */
@@ -609,10 +776,37 @@
     coverOpened = true;
     document.documentElement.classList.remove('lt-locked');
     if (cover) {
+      // Fly the envelope photo exactly onto the "Save the Date" frame of the page
+      const photo = cover.querySelector('.lt-env-photo');
+      const frame = root && root.querySelector('.lt-frame');
+      const paper = cover.querySelector('.lt-cover-paper');
+      if (photo && frame && paper) {
+        window.scrollTo(0, 0);
+        // layout position (ignores the reveal transform still running on the frame)
+        let top = 0;
+        let left = 0;
+        for (let el = frame; el && el !== document.body; el = el.offsetParent) {
+          top += el.offsetTop;
+          left += el.offsetLeft;
+        }
+        const pr = paper.getBoundingClientRect();
+        const w = frame.offsetWidth;
+        if (w && top < pr.height) {
+          photo.style.setProperty('--to-left', `${left - pr.left}px`);
+          photo.style.setProperty('--to-top', `${top - pr.top}px`);
+          photo.style.setProperty('--to-w', `${w}px`);
+          photo.classList.add('has-target');
+        }
+      }
       cover.classList.add('is-opening');
-      setTimeout(() => { if (cover) cover.classList.add('is-gone'); }, 1500);
+      setTimeout(() => { if (cover) cover.classList.add('is-fading'); }, 1900);
+      setTimeout(() => {
+        if (cover) cover.classList.add('is-gone');
+        window.removeEventListener('resize', onCoverResize);
+      }, 2700);
     }
-    if (window.WeddingApp) window.WeddingApp.open();
+    // Start music right away (needs the tap), start auto-scroll after the envelope animation
+    if (window.WeddingApp) window.WeddingApp.open(3200);
   }
 
   function bindRoot(ctx) {
@@ -716,6 +910,9 @@
       cover = tmp.firstChild;
       document.body.appendChild(cover);
       document.documentElement.classList.add('lt-locked');
+      layoutCover();
+      requestAnimationFrame(layoutCover);
+      window.addEventListener('resize', onCoverResize);
       cover.addEventListener('click', openCover);
       cover.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCover(); } });
     } else {

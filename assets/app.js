@@ -1111,13 +1111,13 @@
   }
 
   /* ===== 6. IMPERIAL DOUBLE-DOOR OPENING ===== */
-  function openDoors() {
+  function openDoors(autoScrollDelayMs) {
     const overlay = $('doorOverlay');
     if (!overlay || overlay.classList.contains('opened')) return;
     overlay.classList.add('opened');
     setTimeout(() => document.body.classList.add('hero-ready'), 360);
     if (!musicUserPaused) startMusic(2400);
-    scheduleAutoScrollStart(1100);
+    scheduleAutoScrollStart(typeof autoScrollDelayMs === 'number' ? autoScrollDelayMs : 1100);
   }
   $('doorStage')?.addEventListener('click', openDoors);
 
