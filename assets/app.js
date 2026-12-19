@@ -372,8 +372,31 @@
   }
 
   /* ===== 1. HYDRATE CONTENT FOR ACTIVE MODE & CONFIG ===== */
+  /* ===== THEME (classic / sky) — shared by all 3 invitation links ===== */
+  const themeOverride = (() => {
+    try {
+      const v = new URLSearchParams(window.location.search).get('theme');
+      return v ? WS.normalizeTheme(v) : '';
+    } catch (_) { return ''; }
+  })();
+
+  function applyTheme(data) {
+    let cached = '';
+    try { cached = localStorage.getItem(WS.THEME_CACHE_KEY) || ''; } catch (_) {}
+    // Before the real config arrives (updatedAt 0) keep the last known theme to avoid a colour flash
+    const fromData = data && data.updatedAt ? data.theme : (cached || (data && data.theme));
+    const theme = themeOverride || WS.normalizeTheme(fromData);
+    document.documentElement.setAttribute('data-theme', theme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'sky' ? '#1E4E8C' : '#6E0C17');
+    if (!themeOverride && !isPreviewMode && data && data.updatedAt) {
+      try { localStorage.setItem(WS.THEME_CACHE_KEY, theme); } catch (_) {}
+    }
+  }
+
   function hydrate(data) {
     activeData = data;
+    applyTheme(data);
     const vm = buildViewModel(data);
     countdownTargetIso = vm.countdownTarget;
 

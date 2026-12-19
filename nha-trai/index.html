@@ -23,6 +23,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Roboto:ital,wght@0,400;0,500;0,700;1,400;1,500&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="../assets/style.css?v=20261216b" />
+  <link rel="stylesheet" href="../assets/theme-sky.css?v=20261219a" />
+  <script>
+    /* Áp giao diện sớm để tránh nháy màu: ?theme=... hoặc lựa chọn đã lưu lần trước */
+    (function () {
+      try {
+        var q = new URLSearchParams(location.search).get('theme');
+        var t = (q || localStorage.getItem('thiep_cuoi_theme_v1') || 'classic').toLowerCase();
+        if (t !== 'sky') t = 'classic';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body data-mode="nha-trai" data-base="..">
 
@@ -600,7 +612,7 @@
   <!-- TOAST -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="../assets/wedding-store.js?v=20261214c"></script>
-  <script src="../assets/app.js?v=20261214d"></script>
+  <script src="../assets/wedding-store.js?v=20261219a"></script>
+  <script src="../assets/app.js?v=20261219a"></script>
 </body>
 </html>

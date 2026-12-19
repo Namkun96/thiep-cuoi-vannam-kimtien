@@ -39,9 +39,23 @@
     { src: 'images/bouquet.webp', visible: true, caption: 'Hoa cưới tinh khôi' }
   ];
 
+  // Available invitation themes (shared by /, /nha-trai/, /nha-gai/)
+  const THEMES = [
+    { id: 'classic', label: 'Cổ điển — Đỏ đô & Vàng ánh kim' },
+    { id: 'sky', label: 'Trắng — Xanh thanh lịch' }
+  ];
+  const THEME_IDS = THEMES.map((t) => t.id);
+  const THEME_CACHE_KEY = 'thiep_cuoi_theme_v1';
+
+  function normalizeTheme(value) {
+    const v = String(value || '').trim().toLowerCase();
+    return THEME_IDS.includes(v) ? v : 'classic';
+  }
+
   const DEFAULT_CONFIG = {
     version: 2,
     updatedAt: 0,
+    theme: 'classic',
     groomName: 'Nguyễn Văn Nam',
     brideName: 'Nguyễn Thị Kim Tiến',
     sheetViewUrl: 'https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit?gid=0#gid=0',
@@ -126,6 +140,7 @@
     const base = clone(DEFAULT_CONFIG);
     if (!incoming || typeof incoming !== 'object') return base;
     if (typeof incoming.updatedAt === 'number') base.updatedAt = incoming.updatedAt;
+    if (typeof incoming.theme === 'string') base.theme = normalizeTheme(incoming.theme);
     if (incoming.groomName) base.groomName = String(incoming.groomName);
     if (incoming.brideName) base.brideName = String(incoming.brideName);
     if (typeof incoming.sheetViewUrl === 'string' && incoming.sheetViewUrl.trim()) {
@@ -707,6 +722,9 @@
         if (dirty.sections) {
           published.sections = clone(localCandidate.sections);
         }
+        if (dirty.theme) {
+          published.theme = localCandidate.theme;
+        }
         if (dirty.sheet) {
           published.sheetApiUrl = localCandidate.sheetApiUrl;
           published.sheetViewUrl = localCandidate.sheetViewUrl;
@@ -1231,6 +1249,9 @@
   window.WeddingStore = {
     DEFAULT_CONFIG,
     DEFAULT_SECTIONS,
+    THEMES,
+    THEME_CACHE_KEY,
+    normalizeTheme,
     DEFAULT_ALBUM_ITEMS,
     clone,
     mergeConfig,

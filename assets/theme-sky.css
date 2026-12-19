@@ -1,0 +1,212 @@
+/* ==========================================================================
+   GIAO DIỆN "TRẮNG — XANH" (data-theme="sky")
+   FILE TỰ SINH bởi scripts/build-theme-sky.js từ assets/style.css — đừng sửa tay,
+   hãy sửa script rồi chạy lại: node scripts/build-theme-sky.js
+   ========================================================================== */
+
+
+@keyframes sealGlow--sky {
+  0%, 100% { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48), inset 0 2px 5px rgba(237, 243, 250, 0.72); }
+  50% { box-shadow: 0 14px 36px rgba(145, 175, 202, 0.32), inset 0 2px 6px rgba(237, 243, 250, 0.85); }
+}
+html[data-theme="sky"] { --outer-bg: #1C293B; --paper: #FFFFFF; --paper-warm: #F3F6FA; --burgundy: #194885; --burgundy-mid: #215497; --burgundy-dark: #123767; --gold: #496D8C; --gold-light: #7EA0BD; --gold-pale: #CADAE8; --ink: #223146; --muted: #3C5265; --line: #CAD6E1;
+}
+html[data-theme="sky"] body { background: radial-gradient(circle at 50% 0%, #243750 0%, #192534 68%, #141E2A 100%);
+}
+html[data-theme="sky"] .shell { box-shadow: 0 28px 90px rgba(0, 0, 0, 0.55);
+}
+html[data-theme="sky"] .door-panel { background-image: radial-gradient(circle at 50% 45%, rgba(40, 92, 160, 0.55) 0%, rgba(19, 59, 110, 0.92) 78%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%2391AFCA' stroke-opacity='0.08' stroke-width='1'%3E%3Ccircle cx='110' cy='110' r='52'/%3E%3Ccircle cx='110' cy='110' r='34'/%3E%3Cpath d='M110 30 C130 62 158 90 190 110 C158 130 130 158 110 190 C90 158 62 130 30 110 C62 90 90 62 110 30 Z'/%3E%3Cpath d='M20 40 Q55 28 85 45 T150 40'/%3E%3Cpath d='M60 185 Q105 170 140 186 T205 180'/%3E%3C/g%3E%3C/svg%3E");
+}
+html[data-theme="sky"] .door-panel.left { border-right: 1px solid rgba(145, 175, 202, 0.32);
+}
+html[data-theme="sky"] .door-panel.right { border-left: 1px solid rgba(145, 175, 202, 0.2);
+}
+html[data-theme="sky"] .door-seal-btn { background: radial-gradient(circle at 32% 28%, #B8D3EA 0%, #6D9CC6 46%, #406C92 82%, #2B5274 100%); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48),
+    inset 0 2px 5px rgba(237, 243, 250, 0.72),
+    inset 0 -4px 8px rgba(24, 40, 64, 0.45); animation: sealGlow--sky 3s ease-in-out infinite;
+}
+html[data-theme="sky"] .door-seal-btn::before { border: 1.5px solid rgba(34, 56, 90, 0.48);
+}
+html[data-theme="sky"] .door-seal-btn::after { border: 1px solid rgba(202, 218, 232, 0.42);
+}
+html[data-theme="sky"] .door-seal-hy { color: #203554; text-shadow: 0 1px 1px rgba(227, 238, 248, 0.65);
+}
+html[data-theme="sky"] .door-couple { color: #EFF5FB;
+}
+html[data-theme="sky"] .door-hint { color: rgba(213, 227, 239, 0.94); border: 1px solid rgba(202, 218, 232, 0.45); background: rgba(0, 0, 0, 0.2);
+}
+html[data-theme="sky"] .hero-cover-scrim { background: linear-gradient(
+    180deg,
+    rgba(18, 38, 63, 0.14) 0%,
+    rgba(18, 38, 63, 0.05) 36%,
+    rgba(18, 42, 74, 0.62) 66%,
+    rgba(17, 41, 72, 0.92) 100%
+  );
+}
+html[data-theme="sky"] .hero-cover-text { color: #FFFFFF;
+}
+html[data-theme="sky"] .hero-couple-names { color: #FFFDF9; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+}
+html[data-theme="sky"] .hero-date-sub { color: rgba(255, 253, 249, 0.96);
+}
+html[data-theme="sky"] .env-pocket-back { box-shadow: 0 18px 42px rgba(18, 55, 103, 0.24);
+}
+html[data-theme="sky"] .env-letter-card { background: #F4F7FA; border: 1px solid #D7E1EA; box-shadow: 0 10px 30px rgba(35, 51, 73, 0.14);
+}
+html[data-theme="sky"] .env-pocket-front::after { background: linear-gradient(180deg, rgba(0, 0, 0,0) 40%, rgba(12, 37, 69, 0.28) 100%);
+}
+html[data-theme="sky"] .env-mini-seal { background: radial-gradient(circle at 30% 25%, #BCD6EC 0%, #6999C3 52%, #376389 100%); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.34), inset 0 1px 3px rgba(240, 246, 251, 0.72); color: #203554;
+}
+html[data-theme="sky"] .interlude-photo::after { background: linear-gradient(180deg, transparent 50%, rgba(19, 42, 71, 0.64) 100%);
+}
+html[data-theme="sky"] .interlude-script { color: rgba(241, 247, 252, 0.94); text-shadow: 0 3px 14px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="sky"] .formal-ceremony-list { border-top: 1px dashed rgba(88, 134, 174, 0.35);
+}
+html[data-theme="sky"] .formal-event.is-ceremony { border: 1px solid rgba(88, 134, 174, 0.28); background: rgba(88, 134, 174, 0.055);
+}
+html[data-theme="sky"] .formal-event.is-ceremony .fe-tag { color: #42596E;
+}
+html[data-theme="sky"] .formal-event.is-ceremony .fe-time-lead { color: #5A7A96;
+}
+html[data-theme="sky"] .formal-event.is-ceremony .fe-time-val { color: #2C3C55;
+}
+html[data-theme="sky"] .formal-event.is-ceremony .fe-side { color: #547898;
+}
+html[data-theme="sky"] .formal-event.is-ceremony .fe-day-big { color: #456A8A;
+}
+html[data-theme="sky"] .formal-event.is-ceremony .fe-lunar { color: #5A7A96;
+}
+html[data-theme="sky"] .venue-map-card { box-shadow: 0 10px 26px rgba(33, 48, 69, 0.06);
+}
+html[data-theme="sky"] .mini-map-thumb { box-shadow: 0 8px 20px rgba(18, 55, 103, 0.12); background-color: #DDE7F0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='182' viewBox='0 0 320 182'%3E%3Crect width='320' height='182' fill='%23E4ECF4'/%3E%3Cg stroke='%23C4D2DE' stroke-width='1.5' fill='none'%3E%3Cpath d='M0 44 Q90 36 160 66 T320 50'/%3E%3Cpath d='M0 124 Q110 104 200 132 T320 112'/%3E%3Cpath d='M78 0 Q96 90 64 182'/%3E%3Cpath d='M224 0 Q205 90 238 182'/%3E%3C/g%3E%3Ccircle cx='160' cy='86' r='8' fill='%23194885' fill-opacity='0.22'/%3E%3Ccircle cx='160' cy='86' r='3.5' fill='%23194885'/%3E%3C/svg%3E");
+}
+html[data-theme="sky"] .mini-map-thumb:hover { box-shadow: 0 12px 26px rgba(18, 55, 103, 0.18);
+}
+html[data-theme="sky"] .fe-map-btn { color: #FFFDF9; box-shadow: 0 6px 16px rgba(25, 72, 133, 0.2);
+}
+html[data-theme="sky"] .polaroid-story { background-color: #202F42; color: #FFFFFF;
+}
+html[data-theme="sky"] .polaroid-story::after { background: linear-gradient(180deg, rgba(28, 45, 67, 0.72) 0%, rgba(24, 39, 60, 0.80) 100%);
+}
+html[data-theme="sky"] .polaroid-card { background: #FFFFFF; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.36);
+}
+html[data-theme="sky"] .story-copy { color: rgba(246, 250, 253, 0.96);
+}
+html[data-theme="sky"] .cal-heart-mark.solid span { color: #FFFFFF;
+}
+html[data-theme="sky"] .swatch { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+html[data-theme="sky"] .vinyl-section { color: #FFFDF9;
+}
+html[data-theme="sky"] .vinyl-record { background: radial-gradient(circle at center, transparent 0 43%, rgba(255, 255, 255, 0.07) 43.5%, transparent 44%),
+    repeating-radial-gradient(circle at center, #17212F 0 3px, #1A1B1D 3px 6px); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+html[data-theme="sky"] .vinyl-label-img { border: 3px solid #203043;
+}
+html[data-theme="sky"] .vinyl-play-btn { border: 1px solid rgba(202, 218, 232, 0.55); background: rgba(255, 255, 255, 0.06);
+}
+html[data-theme="sky"] .vinyl-play-btn:hover { background: rgba(255, 255, 255, 0.14);
+}
+html[data-theme="sky"] .album-burgundy { color: #FFFFFF;
+}
+html[data-theme="sky"] .album-heading { color: #DBE9F6;
+}
+html[data-theme="sky"] .al-frame.hero-single { border: 1px solid rgba(202, 218, 232, 0.25);
+}
+html[data-theme="sky"] .al-caption { background: linear-gradient(180deg, transparent 0%, rgba(19, 42, 71, 0.72) 100%); color: rgba(241, 247, 252, 0.92);
+}
+html[data-theme="sky"] .rsvp-field { border: 1px solid #C7D3DE; background: #FFFFFF;
+}
+html[data-theme="sky"] .rsvp-field:focus { box-shadow: 0 0 0 3px rgba(96, 130, 160, 0.14);
+}
+html[data-theme="sky"] .rsvp-submit { color: #FFFFFF; box-shadow: 0 8px 20px rgba(96, 130, 160, 0.28);
+}
+html[data-theme="sky"] .wishes-list { -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 12%, #000000 88%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000000 12%, #000000 88%, transparent 100%);
+}
+html[data-theme="sky"] .wish-tag { background: #FFFFFF;
+}
+html[data-theme="sky"] .gift-tile:hover { box-shadow: 0 8px 18px rgba(25, 72, 133, 0.1);
+}
+html[data-theme="sky"] .footer-cinema { color: #FFFFFF;
+}
+html[data-theme="sky"] .footer-cinema::after { background: radial-gradient(circle at center, rgba(21, 50, 89, 0.56) 0%, rgba(14, 35, 63, 0.86) 100%);
+}
+html[data-theme="sky"] .footer-quote { color: rgba(246, 250, 253, 0.96);
+}
+html[data-theme="sky"] .footer-thanks-script { color: #DBE9F6;
+}
+html[data-theme="sky"] .bottom-nav { background: rgba(255, 253, 249, 0.95); border: 1px solid rgba(145, 175, 202, 0.65); box-shadow: 0 10px 30px rgba(24, 38, 55, 0.22);
+}
+html[data-theme="sky"] .bnav-item.active { background: rgba(25, 72, 133, 0.09);
+}
+html[data-theme="sky"] .audio-fab { border: 1.5px solid rgba(145, 175, 202, 0.85); background: rgba(233, 241, 249, 0.95); box-shadow: 0 8px 22px rgba(19, 33, 51, 0.28);
+}
+html[data-theme="sky"] .audio-fab-ring { border: 1px dashed rgba(25, 72, 133, 0.35);
+}
+html[data-theme="sky"] .autoscroll-fab { border: 1.5px solid rgba(145, 175, 202, 0.85); background: rgba(233, 241, 249, 0.95); box-shadow: 0 8px 22px rgba(19, 33, 51, 0.24);
+}
+html[data-theme="sky"] .autoscroll-fab.is-active { color: #E9F1F9; border-color: rgba(202, 218, 232, 0.9);
+}
+html[data-theme="sky"] .modal-backdrop { background: rgba(21, 33, 48, 0.72);
+}
+html[data-theme="sky"] .modal-box { box-shadow: 0 24px 64px rgba(0, 0, 0, 0.38);
+}
+html[data-theme="sky"] .close-btn { background: #FFFFFF;
+}
+html[data-theme="sky"] .rsvp-thanks-close { background: rgba(255, 255, 255, 0.88);
+}
+html[data-theme="sky"] .qr-tab.active { color: #FFFFFF;
+}
+html[data-theme="sky"] .qr-role-tag { color: #FFFFFF;
+}
+html[data-theme="sky"] .qr-frame { background: #FFFFFF;
+}
+html[data-theme="sky"] .qr-mini-btn { background: #FFFFFF;
+}
+html[data-theme="sky"] .lightbox { background: rgba(19, 28, 40, 0.94);
+}
+html[data-theme="sky"] .lb-close { background: rgba(255, 255, 255, 0.16); color: #FFFFFF;
+}
+html[data-theme="sky"] .lb-nav { background: rgba(255, 255, 255, 0.18); color: #FFFFFF;
+}
+html[data-theme="sky"] .lb-img { box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+html[data-theme="sky"] .lb-counter { color: rgba(255, 255, 255, 0.85);
+}
+html[data-theme="sky"] .toast { color: #FFFDF9; border: 1px solid rgba(145, 175, 202, 0.45); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+}
+
+/* ===== SVG trang trí trong thiệp ===== */
+html[data-theme="sky"] svg[stroke="#342B28" i], html[data-theme="sky"] svg [stroke="#342B28" i] { stroke: #262C36; }
+html[data-theme="sky"] svg[stroke="#4D0810" i], html[data-theme="sky"] svg [stroke="#4D0810" i] { stroke: #133766; }
+html[data-theme="sky"] svg[stroke="#53141B" i], html[data-theme="sky"] svg [stroke="#53141B" i] { stroke: #214169; }
+html[data-theme="sky"] svg[stroke="#6E0C17" i], html[data-theme="sky"] svg [stroke="#6E0C17" i] { stroke: #194885; }
+html[data-theme="sky"] svg[stroke="#6E645B" i], html[data-theme="sky"] svg [stroke="#6E645B" i] { stroke: #4B667E; }
+html[data-theme="sky"] svg[stroke="#7A7066" i], html[data-theme="sky"] svg [stroke="#7A7066" i] { stroke: #54728C; }
+html[data-theme="sky"] svg[stroke="#8F7350" i], html[data-theme="sky"] svg [stroke="#8F7350" i] { stroke: #52718D; }
+html[data-theme="sky"] svg[stroke="#A2855E" i], html[data-theme="sky"] svg [stroke="#A2855E" i] { stroke: #6082A0; }
+html[data-theme="sky"] svg[stroke="#C6AE8A" i], html[data-theme="sky"] svg [stroke="#C6AE8A" i] { stroke: #8BAAC5; }
+html[data-theme="sky"] svg[stroke="#C9B393" i], html[data-theme="sky"] svg [stroke="#C9B393" i] { stroke: #94B0C8; }
+html[data-theme="sky"] svg[stroke="#EAE3DA" i], html[data-theme="sky"] svg [stroke="#EAE3DA" i] { stroke: #DAE3EA; }
+html[data-theme="sky"] svg[fill="#5D544C" i], html[data-theme="sky"] svg [fill="#5D544C" i] { fill: #3F566A; }
+html[data-theme="sky"] svg[fill="#6E0C17" i], html[data-theme="sky"] svg [fill="#6E0C17" i] { fill: #194885; }
+html[data-theme="sky"] svg[fill="#7A101C" i], html[data-theme="sky"] svg [fill="#7A101C" i] { fill: #1E4F90; }
+html[data-theme="sky"] svg[fill="#7D121F" i], html[data-theme="sky"] svg [fill="#7D121F" i] { fill: #215292; }
+html[data-theme="sky"] svg[fill="#851522" i], html[data-theme="sky"] svg [fill="#851522" i] { fill: #245799; }
+html[data-theme="sky"] svg[fill="#8C1826" i], html[data-theme="sky"] svg [fill="#8C1826" i] { fill: #285CA0; }
+html[data-theme="sky"] svg[fill="#CBB390" i], html[data-theme="sky"] svg [fill="#CBB390" i] { fill: #91AFCA; }
+html[data-theme="sky"] svg[fill="#D5CCC0" i], html[data-theme="sky"] svg [fill="#D5CCC0" i] { fill: #BDCBD8; }
+html[data-theme="sky"] svg[fill="#E9DEC9" i], html[data-theme="sky"] svg [fill="#E9DEC9" i] { fill: #CADAE8; }
+html[data-theme="sky"] svg[fill="#EFE7DA" i], html[data-theme="sky"] svg [fill="#EFE7DA" i] { fill: #DBE5EE; }
+html[data-theme="sky"] svg[fill="#FAF2E8" i], html[data-theme="sky"] svg [fill="#FAF2E8" i] { fill: #E9F1F9; }
+html[data-theme="sky"] svg[fill="#FBF8F3" i], html[data-theme="sky"] svg [fill="#FBF8F3" i] { fill: #F3F7FB; }
+
+/* ===== Tinh chỉnh tay cho giao diện Trắng — Xanh ===== */
+html[data-theme="sky"] body {
+  background: radial-gradient(circle at 50% 0%, #EAF2FB 0%, #D5E4F4 60%, #C3D6EC 100%);
+}
+html[data-theme="sky"] .shell {
+  box-shadow: 0 28px 90px rgba(30, 78, 140, 0.22);
+}

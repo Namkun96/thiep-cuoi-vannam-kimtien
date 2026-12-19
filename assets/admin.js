@@ -58,6 +58,7 @@
     bride: false,
     coupleNames: false,
     sections: false,
+    theme: false,
     albumConfig: false,
     sheet: false,
     supabase: false,
@@ -93,6 +94,7 @@
       bride: false,
       coupleNames: false,
       sections: false,
+      theme: false,
       albumConfig: false,
       sheet: false,
       supabase: false,
@@ -109,6 +111,7 @@
       dirty.bride ||
       dirty.coupleNames ||
       dirty.sections ||
+      dirty.theme ||
       dirty.albumConfig ||
       dirty.sheet ||
       dirty.supabase ||
@@ -1287,7 +1290,33 @@
     } catch (_) {}
   }
 
+  function renderThemePicker() {
+    const container = $('themePickerList');
+    if (!container) return;
+    const current = WS.normalizeTheme(draft.theme);
+    container.innerHTML = '';
+    WS.THEMES.forEach((theme) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `theme-option theme-option--${theme.id}` + (theme.id === current ? ' active' : '');
+      btn.setAttribute('aria-pressed', theme.id === current ? 'true' : 'false');
+      btn.innerHTML = `<span class="theme-swatch" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="theme-option-text"><strong></strong><small>${theme.id === current ? 'Đang dùng' : 'Bấm để chọn'}</small></span>`;
+      btn.querySelector('strong').textContent = theme.label;
+      btn.addEventListener('click', () => {
+        if (WS.normalizeTheme(draft.theme) === theme.id) return;
+        draft.theme = theme.id;
+        dirty.theme = true;
+        renderThemePicker();
+        markDraftChanged();
+        showToast(`Đã chọn giao diện “${theme.label}” — bấm Lưu để áp dụng cho cả 3 link thiệp`);
+      });
+      container.appendChild(btn);
+    });
+  }
+
   function renderSectionToggles() {
+    renderThemePicker();
     const container = $('sectionToggleList');
     if (!container) return;
     const sec = { ...WS.DEFAULT_SECTIONS, ...(draft.sections || {}) };
@@ -1682,6 +1711,7 @@
             dirtyBride ||
             dirty.coupleNames ||
             dirty.sections ||
+            dirty.theme ||
             dirty.albumConfig ||
             dirtySheet ||
             dirtySupabase ||
@@ -1694,6 +1724,7 @@
                 bride: dirtyBride,
                 coupleNames: isAdmin && dirty.coupleNames,
                 sections: dirty.sections,
+                theme: dirty.theme,
                 albumConfig: dirty.albumConfig,
                 sheet: dirtySheet,
                 supabase: dirtySupabase,
