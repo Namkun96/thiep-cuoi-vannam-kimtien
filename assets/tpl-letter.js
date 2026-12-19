@@ -64,7 +64,7 @@
   /* ---------- decorative assets ---------- */
   const r1 = (n) => Math.round(n * 10) / 10;
   // Ảnh cắt từ mẫu gốc (đã tách nền): assets/letter/*.webp
-  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220c`, (lastCtx && lastCtx.base) || '.');
+  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220d`, (lastCtx && lastCtx.base) || '.');
   const IMG_ICONS = { arch: 'tl-arch', rings: 'tl-rings', glasses: 'tl-glasses' };
 
   /* ---------- icon timeline nét chì xám, vẽ chi tiết ---------- */
@@ -861,7 +861,7 @@
         if (top === null || Math.abs(w.offsetTop - top) > 4) { lines.push([]); top = w.offsetTop; }
         lines[lines.length - 1].push(w.innerHTML);
       });
-      el.innerHTML = lines.map((ws, i) => `<span class="lt-wline fx fx-write" style="--d:${200 + i * 1300}ms">${ws.join(' ')}</span>`).join('');
+      el.innerHTML = lines.map((ws, i) => `<span class="lt-wline fx fx-write" style="--d:${150 + i * 1900}ms">${ws.join(' ')}</span>`).join('');
     });
   }
   let splitTimer = null;
@@ -889,7 +889,7 @@
         revealIo.unobserve(en.target);
       });
     // chỉ chạy hiệu ứng khi phần tử đã lên tới ~70% chiều cao màn hình (người xem đang nhìn tới)
-    }, { rootMargin: '0px 0px -30% 0px', threshold: 0 });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0 });
     targets.forEach((_, el) => revealIo.observe(el));
   }
 

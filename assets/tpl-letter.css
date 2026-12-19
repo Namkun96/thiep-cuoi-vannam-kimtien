@@ -61,18 +61,18 @@ html[data-template="letter"] .autoscroll-fab { bottom: 70px; }
 .lt-script { font-family: var(--lt-script); font-weight: 400; color: var(--lt-wine); line-height: 1.1; }
 
 /* ---------- reveal & hiệu ứng xuất hiện (nhịp theo video gốc: mỗi dòng ~0.5–0.8s, nối tiếp nhanh) ---------- */
-.lt-root { --dk: .5; }
-.lt-reveal { opacity: 0; transform: translateY(22px); transition: opacity .8s ease, transform .8s ease; }
+.lt-root { --dk: .32; }
+.lt-reveal { opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .5s ease; }
 .lt-reveal.in { opacity: 1; transform: none; }
 
 .fx {
   --dd: calc(var(--d, 0ms) * var(--dk));
   opacity: 0;
   transition:
-    opacity .8s ease var(--dd),
-    transform .95s cubic-bezier(.2,.7,.2,1) var(--dd),
-    filter .8s ease var(--dd),
-    clip-path 1.3s cubic-bezier(.45,.1,.25,1) var(--dd);
+    opacity .5s ease var(--dd),
+    transform .6s cubic-bezier(.2,.7,.2,1) var(--dd),
+    filter .5s ease var(--dd),
+    clip-path .9s cubic-bezier(.45,.1,.25,1) var(--dd);
   will-change: opacity, transform;
 }
 /* "viết chữ": chữ lộ dần từ trái sang phải với mép mềm như ngòi bút đang viết */
@@ -84,8 +84,8 @@ html[data-template="letter"] .autoscroll-fab { bottom: 70px; }
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
   -webkit-mask-position: 100% 0; mask-position: 100% 0;
 }
-.fx-blur { filter: blur(3px); --wd: .85s; }
-.fx-write, .fx-wipe { --wd: 1.5s; }
+.fx-blur { filter: blur(3px); --wd: .55s; }
+.fx-write, .fx-wipe { --wd: .9s; }
 .in .fx-blur, .fx-blur.in, .in .fx-write, .fx-write.in, .in .fx-wipe, .fx-wipe.in {
   animation: ltWrite var(--wd) cubic-bezier(.4,.15,.35,1) var(--dd) forwards;
 }
@@ -94,7 +94,7 @@ html[data-template="letter"] .autoscroll-fab { bottom: 70px; }
   to { -webkit-mask-position: 0 0; mask-position: 0 0; }
 }
 .fx-bigblur { filter: blur(12px); transform: scale(1.35); }
-.fx-slow { --wd: 2.2s; }
+.fx-slow { --wd: 1.4s; }
 .fx-rise { transform: translateY(46px); }
 .fx-swan { transform: translateY(18px) scale(.86); filter: blur(4px); }
 .fx-left { transform: translateX(-34px); filter: blur(3px); }
@@ -104,11 +104,11 @@ html[data-template="letter"] .autoscroll-fab { bottom: 70px; }
 .fx-drop { transform: translateY(-24px); }
 .fx-line { opacity: 1; transform: scaleX(0); }
 .fx-vline { opacity: 1; transform: scaleY(0); transform-origin: top; }
-.fx-draw { opacity: 1; clip-path: inset(0 0 100% 0); transition-duration: .8s, .8s, .8s, 1.8s; }
-.fx-kenburns { opacity: 1; transform: scale(1.12); transition-duration: 1s, 6s, 1s, 1s; }
+.fx-draw { opacity: 1; clip-path: inset(0 0 100% 0); transition-duration: .5s, .5s, .5s, 1.1s; }
+.fx-kenburns { opacity: 1; transform: scale(1.12); transition-duration: .6s, 5s, .6s, .6s; }
 .fx-fly-l { transform: translate(-60%, 45%) rotate(-32deg) scale(.8); }
 .fx-fly-r { transform: translate(60%, 45%) rotate(32deg) scale(.8); }
-.fx-fly-l, .fx-fly-r { transition-duration: 1s, 1.3s, 1s, 1s; }
+.fx-fly-l, .fx-fly-r { transition-duration: .6s, .85s, .6s, .6s; }
 .in .fx, .fx.in { opacity: 1; transform: none; filter: none; clip-path: inset(-20% -10% -30% -10%); }
 /* dòng chữ đoạn Love Story được tách theo từng dòng để "viết" lần lượt */
 .lt-wline { display: block; }
@@ -246,7 +246,7 @@ html[data-template="letter"].lt-locked .lt-hearts { z-index: 76; }
 /* ---------- 3. announce (thiên nga + bao thư ren + bó hoa: ảnh gốc) ---------- */
 .lt-announce { padding: 18px 0 10px; }
 .lt-swans-wrap { display: flex; justify-content: center; margin-bottom: 26px; }
-.lt-swans-wrap img { width: 124px; height: auto; }
+.lt-swans-wrap img { width: 168px; height: auto; }
 .lt-ann {
   position: relative; width: 94%; margin-left: .6%;
   aspect-ratio: 540 / 582; container-type: inline-size;
@@ -343,7 +343,7 @@ html[data-template="letter"].lt-locked .lt-hearts { z-index: 76; }
 .lt-cal-cell { position: relative; height: 30px; display: grid; place-items: center; }
 .lt-cal-cell b { font-weight: 500; position: relative; z-index: 1; color: #F6ECE9; }
 .lt-cal-heart { position: absolute; width: 46px; height: 43px; color: #FFFFFF; left: 50%; top: 50%; transform: translate(-50%, -54%); overflow: visible; }
-.lt-cal-heart path { stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1.6s ease calc(var(--d, 0ms) + 900ms); }
+.lt-cal-heart path { stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1s ease calc(var(--d, 0ms) * var(--dk) + 350ms); }
 .in .lt-cal-heart path { stroke-dashoffset: 0; }
 .in .lt-cal-cell.is-marked .lt-cal-heart { animation: ltBeat 1.8s ease-in-out 3.4s infinite; }
 @keyframes ltBeat { 0%, 100% { transform: translate(-50%, -54%) scale(1); } 50% { transform: translate(-50%, -54%) scale(1.1); } }
@@ -352,7 +352,7 @@ html[data-template="letter"].lt-locked .lt-hearts { z-index: 76; }
 .lt-timeline { padding-top: 34px; }
 .lt-tl-stage { position: relative; width: 100%; max-width: 400px; margin: 0 auto; color: #6E4A4F; }
 .lt-tl-path { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.lt-tl-path path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--tl-dur, 3s) cubic-bezier(.4,.1,.3,1) .2s; }
+.lt-tl-path path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset calc(var(--tl-dur, 3s) * var(--dk)) cubic-bezier(.4,.1,.3,1) .2s; }
 .lt-tl-stage.in .lt-tl-path path { stroke-dashoffset: 0; }
 .lt-tl-dot {
   position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%;
