@@ -1,6 +1,38 @@
 {
   "version": 2,
-  "updatedAt": 1797225200000,
+  "updatedAt": 1797693715451,
+  "template": "letter",
+  "theme": "classic",
+  "letter": {
+    "sections": {
+      "cover": true,
+      "saveDate": true,
+      "announce": true,
+      "ceremony": true,
+      "widePhoto": true,
+      "families": true,
+      "party": true,
+      "calendar": true,
+      "timeline": true,
+      "loveStory": true,
+      "countdown": true,
+      "album": true,
+      "rsvp": true,
+      "gift": true,
+      "thanks": true,
+      "hearts": true
+    },
+    "texts": {
+      "coverTitle": "Thiệp mời",
+      "announceTitle": "Trân trọng báo tin\nLễ thành hôn",
+      "partyLead": "Tới dự bữa cơm thân mật\nchung vui cùng gia đình chúng tôi",
+      "loveStory": "Tình yêu của em và anh là một hành trình kỳ diệu, bắt đầu từ những điều rất đỗi bình thường.",
+      "albumIntro": "Từng tấm ảnh là một lát cắt thời gian đầy cảm xúc — tất cả hòa quyện tạo nên bản giao hưởng ngọt ngào của tình yêu, niềm vui và những kỷ niệm mà chúng mình sẽ mãi nâng niu suốt cuộc đời.",
+      "rsvpIntro": "Xác nhận sự có mặt của bạn để chúng mình đón tiếp một cách chu đáo nhất.\nChân thành cảm ơn!",
+      "thanks": "Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn chính là món quà ý nghĩa nhất, và chúng mình vô cùng hạnh phúc khi được cùng bạn chia sẻ niềm vui trong ngày đặc biệt này."
+    },
+    "timeline": []
+  },
   "groomName": "Nguyễn Văn Nam",
   "brideName": "Nguyễn Thị Kim Tiến",
   "sheetViewUrl": "https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit?gid=0#gid=0",
@@ -111,6 +143,9 @@
     "vinylLabel": "images/custom/photo-vinylLabel.webp?v=1796972401477",
     "rsvpThanks": "images/custom/photo-rsvpThanks.webp?v=1796972276833",
     "footerBg": "images/banner-rings.webp",
+    "letterCover": "",
+    "letterWide": "",
+    "letterThanks": "images/custom/photo-letterThanks.jpg?v=1797693715451",
     "album": [
       "images/custom/album-1-tl7j.webp?v=1796972150431",
       "images/custom/album-2-tl7j.webp?v=1796972150431",
