@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="../assets/admin.css?v=20261219a" />
+  <link rel="stylesheet" href="../assets/admin.css?v=20261219b" />
 </head>
 <body>
 
@@ -546,22 +546,47 @@
           </div>
         </div>
 
-        <!-- Chọn giao diện thiệp (dùng chung cho cả 3 link) -->
+        <!-- Chọn mẫu thiệp & tông màu (dùng chung cho cả 3 link) -->
         <div class="panel-card">
           <div class="panel-card-head">
             <div>
-              <h3>Giao diện thiệp</h3>
-              <p class="card-desc">Chọn tông màu &amp; phong cách cho thiệp. Áp dụng chung cho cả <strong>Bản chung</strong>, <strong>Nhà Trai</strong> và <strong>Nhà Gái</strong>. Khung điện thoại bên dưới đổi ngay để xem trước, bấm <strong>Lưu</strong> để xuất bản.</p>
+              <h3>Mẫu thiệp</h3>
+              <p class="card-desc">Chọn mẫu cho thiệp. Áp dụng chung cho cả <strong>Bản chung</strong>, <strong>Nhà Trai</strong> và <strong>Nhà Gái</strong>. Danh sách bật/tắt mục, ảnh nổi bật (tab Ảnh cưới) và phần nội dung bên dưới sẽ tự đổi theo mẫu đang chọn. Khung điện thoại xem trước đổi ngay, bấm <strong>Lưu</strong> để xuất bản.</p>
             </div>
           </div>
-          <div id="themePickerList" class="theme-picker-list"></div>
+          <div id="templatePickerList" class="template-picker-list"></div>
+          <div id="themeToneWrap" class="theme-tone-wrap">
+            <p class="field-label" style="margin:16px 0 8px;"><span>Tông màu cho Mẫu 1</span></p>
+            <div id="themePickerList" class="theme-picker-list"></div>
+          </div>
+        </div>
+
+        <!-- Nội dung riêng của Mẫu 2 -->
+        <div id="letterContentCard" class="panel-card hidden">
+          <div class="panel-card-head">
+            <div>
+              <h3>Nội dung Mẫu 2 · Thiệp Thư</h3>
+              <p class="card-desc">Tên, ngày giờ, địa chỉ, phụ huynh, ngân hàng lấy từ tab <strong>Nội dung 2 họ</strong>; ảnh lấy từ tab <strong>Ảnh cưới &amp; Album</strong>. Ở đây chỉnh lời văn và các mốc Timeline riêng của mẫu này. Xuống dòng trong ô chữ = xuống dòng trên thiệp.</p>
+            </div>
+            <button id="btnLetterTextsReset" type="button" class="btn btn-outline btn-xs">Khôi phục lời văn mặc định</button>
+          </div>
+          <div id="letterTextFields" class="letter-text-fields"></div>
+
+          <h3 class="sub-title" style="margin-top:18px;">Các mốc Timeline</h3>
+          <p id="letterTimelineAuto" class="card-desc">Đang <strong>tự tạo</strong> các mốc từ giờ tiệc &amp; giờ lễ của từng nhà (Đón khách, Khai tiệc, Lễ thành hôn / Vu quy). Bấm “Thêm mốc” hoặc “Dùng 3 mốc mẫu” để tự nhập.</p>
+          <div id="letterTimelineList" class="letter-tl-list"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button id="btnLetterTlAdd" type="button" class="btn btn-soft btn-xs">+ Thêm mốc</button>
+            <button id="btnLetterTlPreset" type="button" class="btn btn-outline btn-xs">Dùng 3 mốc mẫu</button>
+            <button id="btnLetterTlAutoReset" type="button" class="btn btn-outline btn-xs">Tự tạo theo giờ tiệc/lễ</button>
+          </div>
         </div>
 
         <div class="customizer-split">
           <div class="panel-card">
             <div class="panel-card-head">
               <div>
-                <h3>Bật / Tắt từng phần hiển thị trên thiệp</h3>
+                <h3 id="layoutSectionTitle">Bật / Tắt từng phần hiển thị trên thiệp</h3>
                 <p class="card-desc">Gạt công tắc để ẩn hoặc hiện bất kỳ mục nào (bao gồm cả <strong>Timeline</strong>, Lịch tháng, Dress code, Đĩa nhạc Vinyl, Album, RSVP, Hộp mừng cưới...). Thanh menu phía dưới thiệp sẽ tự động điều chỉnh theo.</p>
               </div>
               <span id="layoutActiveCountBadge" class="badge badge-green">13/13 mục đang hiện</span>
@@ -905,8 +930,8 @@
   <!-- TOAST -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="../assets/wedding-store.js?v=20261219a"></script>
+  <script src="../assets/wedding-store.js?v=20261219b"></script>
   <script src="../assets/supabase-auth.js?v=20261201b"></script>
-  <script src="../assets/admin.js?v=20261219a"></script>
+  <script src="../assets/admin.js?v=20261219b"></script>
 </body>
 </html>

@@ -20,17 +20,22 @@
   <!-- Luxury Editorial Vietnamese Google Fonts (Cormorant Garamond + Great Vibes accents + Be Vietnam Pro) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Roboto:ital,wght@0,400;0,500;0,700;1,400;1,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Roboto:ital,wght@0,400;0,500;0,700;1,400;1,500&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="./assets/style.css?v=20261216b" />
   <link rel="stylesheet" href="./assets/theme-sky.css?v=20261219a" />
+  <link rel="stylesheet" href="./assets/tpl-letter.css?v=20261219b" />
   <script>
-    /* Áp giao diện sớm để tránh nháy màu: ?theme=... hoặc lựa chọn đã lưu lần trước */
+    /* Áp mẫu thiệp & giao diện sớm để tránh nháy: ?mau=1|2, ?theme=... hoặc lựa chọn đã lưu lần trước */
     (function () {
       try {
-        var q = new URLSearchParams(location.search).get('theme');
-        var t = (q || localStorage.getItem('thiep_cuoi_theme_v1') || 'classic').toLowerCase();
-        if (t !== 'sky') t = 'classic';
+        var qs = new URLSearchParams(location.search);
+        var m = qs.get('mau');
+        var tpl = m === '2' || m === 'letter' ? 'letter' : (m === '1' || m === 'classic' ? 'classic' : (localStorage.getItem('thiep_cuoi_template_v1') || 'classic'));
+        if (tpl !== 'letter') tpl = 'classic';
+        var t = (qs.get('theme') || localStorage.getItem('thiep_cuoi_theme_v1') || 'classic').toLowerCase();
+        if (t !== 'sky' || tpl === 'letter') t = 'classic';
+        document.documentElement.setAttribute('data-template', tpl);
         document.documentElement.setAttribute('data-theme', t);
       } catch (e) {}
     })();
@@ -612,7 +617,8 @@
   <!-- TOAST -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./assets/wedding-store.js?v=20261219a"></script>
-  <script src="./assets/app.js?v=20261219a"></script>
+  <script src="./assets/wedding-store.js?v=20261219b"></script>
+  <script src="./assets/tpl-letter.js?v=20261219b"></script>
+  <script src="./assets/app.js?v=20261219b"></script>
 </body>
 </html>

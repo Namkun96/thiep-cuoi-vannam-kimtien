@@ -43,6 +43,50 @@
     { key: 'footer', title: 'Lời cảm ơn cuối trang (“Thank you!”)', desc: 'Khối cảm ơn nền ảnh điện ảnh và thanh tên cặp đôi cuối trang.', tag: 'Kết thúc' }
   ];
 
+  // Mẫu 2 · Thiệp Thư Ren Đỏ Đô — ảnh & các mục riêng
+  const LETTER_FEATURED_SLOTS = [
+    { key: 'letterCover', fallback: 'hero', label: 'Ảnh khung “Save the Date”', sub: 'Ảnh dọc trong khung viền đỏ đô đầu thiệp', scope: 'both' },
+    { key: 'letterWide', fallback: 'hero', label: 'Ảnh ngang giữa thiệp', sub: 'Ảnh tràn viền sau phần Hôn lễ cử hành', scope: 'both' },
+    { key: 'polaroidGroom', label: 'Ảnh Polaroid Chú Rể', sub: 'Khung Love Story “Chú Rể”', scope: 'groom' },
+    { key: 'polaroidBride', label: 'Ảnh Polaroid Cô Dâu', sub: 'Khung Love Story “Cô Dâu”', scope: 'bride' },
+    { key: 'letterThanks', fallback: 'rsvpThanks', label: 'Ảnh lời cảm ơn cuối thiệp', sub: 'Ảnh nền mục “Thank you!”', scope: 'both' }
+  ];
+
+  const LETTER_TOGGLE_DEFS = [
+    { key: 'cover', title: 'Phong bì ren & dấu sáp (Màn mở thiệp)', desc: 'Phong bì đỏ đô có ren, dấu sáp và tên khách mời — chạm để mở thiệp.', tag: 'Mở đầu' },
+    { key: 'saveDate', title: '“Save the Date” & ảnh khung', desc: 'Ảnh cưới trong khung viền, tên hai bạn và ngày cưới.', tag: 'Mở đầu' },
+    { key: 'announce', title: 'Thiệp báo tin lễ thành hôn', desc: 'Đôi thiên nga, phong bì đỏ, bó hoa và tấm thiệp ren ghi tên hai bạn.', tag: 'Chính' },
+    { key: 'ceremony', title: 'Hôn lễ cử hành (Lễ Thành Hôn / Vu Quy)', desc: 'Giờ, thứ, ngày dương & âm của lễ chính theo từng nhà.', tag: 'Lễ chính', highlight: true },
+    { key: 'widePhoto', title: 'Ảnh ngang tràn viền', desc: 'Một ảnh cưới lớn giữa thiệp.', tag: 'Ảnh' },
+    { key: 'families', title: 'Thông tin Nhà Trai & Nhà Gái', desc: 'Tên phụ huynh và địa chỉ hai gia đình.', tag: 'Chính' },
+    { key: 'party', title: 'Bữa cơm thân mật & Chỉ đường', desc: 'Giờ tiệc, ngày lớn, âm lịch, địa chỉ và nút “Xem chỉ đường”.', tag: 'Chính' },
+    { key: 'calendar', title: 'Lịch tháng viền ren', desc: 'Lịch tháng nền đỏ đô, trái tim đánh dấu ngày cưới.', tag: 'Lịch trình' },
+    { key: 'timeline', title: 'Timeline đường cong', desc: 'Các mốc thời gian trong ngày cưới — sửa ở mục “Nội dung Mẫu 2”.', tag: 'Timeline', highlight: true },
+    { key: 'loveStory', title: 'Love Story & ảnh Polaroid', desc: 'Nền đỏ đô, ảnh Chú Rể – Cô Dâu và đoạn câu chuyện tình yêu.', tag: 'Câu chuyện' },
+    { key: 'countdown', title: 'Đếm ngược thời gian', desc: 'Ô đếm ngày, giờ, phút, giây tới ngày cưới.', tag: 'Lịch trình' },
+    { key: 'album', title: 'Album hình cưới (2 cột)', desc: 'Dùng chung danh sách ảnh ở tab “Ảnh cưới & Album”.', tag: 'Album' },
+    { key: 'rsvp', title: 'Form gửi lời chúc & xác nhận', desc: 'Khách gửi lời chúc, xác nhận tham dự về Google Sheet.', tag: 'Google Sheet' },
+    { key: 'gift', title: 'Nút “Gửi mừng cưới” (Mã QR)', desc: 'Mở hộp QR chuyển khoản. Bật/tắt riêng từng nhà vẫn ở tab Nội dung 2 họ.', tag: 'Mừng cưới' },
+    { key: 'thanks', title: 'Lời cảm ơn “Thank you!”', desc: 'Ảnh cuối thiệp phủ lớp đỏ đô và lời cảm ơn.', tag: 'Kết thúc' },
+    { key: 'hearts', title: 'Hiệu ứng tim rơi', desc: 'Những trái tim đỏ nhỏ rơi nhẹ suốt thiệp.', tag: 'Hiệu ứng' }
+  ];
+
+  const LETTER_TEXT_FIELDS = [
+    { key: 'coverTitle', label: 'Chữ trên phong bì', rows: 1 },
+    { key: 'announceTitle', label: 'Tiêu đề thiệp báo tin', rows: 2 },
+    { key: 'partyLead', label: 'Lời mời bữa cơm thân mật', rows: 2 },
+    { key: 'loveStory', label: 'Câu chuyện tình yêu (Love Story)', rows: 6 },
+    { key: 'albumIntro', label: 'Lời dẫn Album', rows: 3 },
+    { key: 'rsvpIntro', label: 'Lời dẫn form xác nhận', rows: 2 },
+    { key: 'thanks', label: 'Lời cảm ơn cuối thiệp', rows: 3 }
+  ];
+
+  const isLetter = () => WS.normalizeTemplate(draft.template) === 'letter';
+  function ensureLetter() {
+    draft.letter = WS.normalizeLetter(draft.letter);
+    return draft.letter;
+  }
+
   const ALBUM_COUNT_PRESETS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 0];
 
   let vnUnits = [];
@@ -59,6 +103,7 @@
     coupleNames: false,
     sections: false,
     theme: false,
+    letter: false,
     albumConfig: false,
     sheet: false,
     supabase: false,
@@ -95,6 +140,7 @@
       coupleNames: false,
       sections: false,
       theme: false,
+      letter: false,
       albumConfig: false,
       sheet: false,
       supabase: false,
@@ -112,6 +158,7 @@
       dirty.coupleNames ||
       dirty.sections ||
       dirty.theme ||
+      dirty.letter ||
       dirty.albumConfig ||
       dirty.sheet ||
       dirty.supabase ||
@@ -805,7 +852,8 @@
   function renderFeaturedSlots() {
     const featGrid = $('featuredPhotosGrid');
     if (!featGrid) return;
-    const visibleFeatured = FEATURED_SLOTS.filter((s) => {
+    const slotDefs = isLetter() ? LETTER_FEATURED_SLOTS : FEATURED_SLOTS;
+    const visibleFeatured = slotDefs.filter((s) => {
       if (authState.role === 'groom' && s.scope === 'bride') return false;
       if (authState.role === 'bride' && s.scope === 'groom') return false;
       return true;
@@ -814,8 +862,9 @@
     featGrid.innerHTML = visibleFeatured.map((s) => {
       const cur = draft.photos[s.key];
       const def = WS.DEFAULT_CONFIG.photos[s.key];
-      const isCustom = cur !== def;
-      const resolved = WS.resolveAsset(cur, BASE);
+      const isCustom = Boolean(cur) && cur !== def;
+      const shown = cur || (s.fallback ? draft.photos[s.fallback] : '') || def;
+      const resolved = WS.resolveAsset(shown, BASE);
       return `
         <div class="feat-card">
           <div class="feat-meta">
@@ -1290,7 +1339,155 @@
     } catch (_) {}
   }
 
+  function renderTemplatePicker() {
+    const container = $('templatePickerList');
+    if (!container) return;
+    const current = WS.normalizeTemplate(draft.template);
+    container.innerHTML = '';
+    WS.TEMPLATES.forEach((tpl) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `template-option template-option--${tpl.id}` + (tpl.id === current ? ' active' : '');
+      btn.setAttribute('aria-pressed', tpl.id === current ? 'true' : 'false');
+      btn.innerHTML = `<span class="template-thumb" aria-hidden="true"><i></i><b></b></span>
+        <span class="theme-option-text"><strong></strong><em></em><small>${tpl.id === current ? 'Đang dùng' : 'Bấm để chọn mẫu này'}</small></span>`;
+      btn.querySelector('strong').textContent = tpl.label;
+      btn.querySelector('em').textContent = tpl.desc;
+      btn.addEventListener('click', () => {
+        if (WS.normalizeTemplate(draft.template) === tpl.id) return;
+        draft.template = tpl.id;
+        if (tpl.id === 'letter') ensureLetter();
+        dirty.theme = true;
+        renderSectionToggles();
+        renderFeaturedSlots();
+        markDraftChanged();
+        showToast(`Đã chọn “${tpl.label}” — các mục cấu hình đã đổi theo mẫu. Bấm Lưu để áp dụng cho cả 3 link thiệp`);
+      });
+      container.appendChild(btn);
+    });
+    $('themeToneWrap')?.classList.toggle('hidden', current !== 'classic');
+    $('letterContentCard')?.classList.toggle('hidden', current !== 'letter');
+    $('btnPresetNoTimeline')?.classList.toggle('hidden', current !== 'classic');
+    if ($('layoutSectionTitle')) {
+      $('layoutSectionTitle').textContent = current === 'letter'
+        ? 'Bật / Tắt từng phần của Mẫu 2 · Thiệp Thư'
+        : 'Bật / Tắt từng phần hiển thị trên thiệp';
+    }
+    if (current === 'letter') renderLetterContentEditor();
+  }
+
+  function renderLetterContentEditor() {
+    const wrap = $('letterTextFields');
+    const tlWrap = $('letterTimelineList');
+    if (!wrap || !tlWrap) return;
+    const L = ensureLetter();
+    if (!wrap.dataset.ready) {
+      wrap.innerHTML = LETTER_TEXT_FIELDS.map((f) => `
+        <div class="field-group">
+          <label class="field-label" for="letterText_${f.key}"><span>${escHtml(f.label)}</span></label>
+          ${f.rows > 1
+            ? `<textarea id="letterText_${f.key}" class="input" rows="${f.rows}" data-letter-text="${f.key}"></textarea>`
+            : `<input id="letterText_${f.key}" type="text" class="input" data-letter-text="${f.key}" />`}
+        </div>`).join('');
+      wrap.dataset.ready = '1';
+    }
+    wrap.querySelectorAll('[data-letter-text]').forEach((el) => {
+      const v = L.texts[el.dataset.letterText] || '';
+      if (document.activeElement !== el && el.value !== v) el.value = v;
+    });
+
+    const auto = !L.timeline.length;
+    if ($('letterTimelineAuto')) $('letterTimelineAuto').classList.toggle('hidden', !auto);
+    const iconOpts = (sel) => WS.LETTER_TIMELINE_ICONS.map((ic) => `<option value="${ic.id}" ${ic.id === sel ? 'selected' : ''}>${escHtml(ic.label)}</option>`).join('');
+    tlWrap.innerHTML = L.timeline.map((it, idx) => `
+      <div class="letter-tl-row">
+        <input type="text" class="input" placeholder="VD: 11h30" value="${escHtml(it.time)}" data-letter-tl="${idx}:time" />
+        <input type="text" class="input" placeholder="VD: Đón khách" value="${escHtml(it.label)}" data-letter-tl="${idx}:label" />
+        <select class="select" data-letter-tl="${idx}:icon">${iconOpts(it.icon)}</select>
+        <button type="button" class="btn btn-outline btn-xs" data-letter-tl-del="${idx}" title="Xóa mốc">✕</button>
+      </div>`).join('');
+  }
+
+  function initLetterContentEditor() {
+    const card = $('letterContentCard');
+    if (!card) return;
+    const touch = (scrollKey) => {
+      dirty.letter = true;
+      markDraftChanged(scrollKey);
+    };
+    card.addEventListener('input', (e) => {
+      const t = e.target.closest('[data-letter-text]');
+      if (t) {
+        ensureLetter().texts[t.dataset.letterText] = t.value;
+        touch();
+        return;
+      }
+      const tl = e.target.closest('[data-letter-tl]');
+      if (tl) {
+        const [idx, field] = tl.dataset.letterTl.split(':');
+        const L = ensureLetter();
+        if (L.timeline[idx]) {
+          L.timeline[idx][field] = tl.value;
+          touch('timeline');
+        }
+      }
+    });
+    card.addEventListener('change', (e) => {
+      if (e.target.matches('select[data-letter-tl]')) {
+        const [idx, field] = e.target.dataset.letterTl.split(':');
+        const L = ensureLetter();
+        if (L.timeline[idx]) {
+          L.timeline[idx][field] = e.target.value;
+          touch('timeline');
+        }
+      }
+    });
+    card.addEventListener('click', (e) => {
+      const del = e.target.closest('[data-letter-tl-del]');
+      if (del) {
+        ensureLetter().timeline.splice(parseInt(del.dataset.letterTlDel, 10), 1);
+        renderLetterContentEditor();
+        touch('timeline');
+        return;
+      }
+      if (e.target.closest('#btnLetterTlAdd')) {
+        const L = ensureLetter();
+        if (L.timeline.length >= 12) { showToast('Tối đa 12 mốc thời gian'); return; }
+        L.timeline.push({ time: '', label: '', icon: 'heart' });
+        renderLetterContentEditor();
+        touch('timeline');
+        return;
+      }
+      if (e.target.closest('#btnLetterTlPreset')) {
+        const L = ensureLetter();
+        L.timeline = [
+          { time: '11h30', label: 'Đón khách', icon: 'arch' },
+          { time: '12h00', label: 'Làm lễ', icon: 'rings' },
+          { time: '12h30', label: 'Khai tiệc', icon: 'glasses' }
+        ];
+        renderLetterContentEditor();
+        touch('timeline');
+        showToast('Đã tạo 3 mốc mẫu — hãy sửa giờ cho đúng ngày cưới của bạn');
+        return;
+      }
+      if (e.target.closest('#btnLetterTlAutoReset')) {
+        ensureLetter().timeline = [];
+        renderLetterContentEditor();
+        touch('timeline');
+        showToast('Timeline sẽ tự tạo theo giờ tiệc & giờ lễ của từng nhà');
+        return;
+      }
+      if (e.target.closest('#btnLetterTextsReset')) {
+        ensureLetter().texts = { ...WS.DEFAULT_LETTER.texts };
+        renderLetterContentEditor();
+        touch();
+        showToast('Đã khôi phục lời văn mặc định của Mẫu 2');
+      }
+    });
+  }
+
   function renderThemePicker() {
+    renderTemplatePicker();
     const container = $('themePickerList');
     if (!container) return;
     const current = WS.normalizeTheme(draft.theme);
@@ -1315,10 +1512,42 @@
     });
   }
 
+  function renderLetterSectionToggles(container) {
+    const L = ensureLetter();
+    const enabledCount = LETTER_TOGGLE_DEFS.filter((d) => L.sections[d.key] !== false).length;
+    if ($('layoutActiveCountBadge')) {
+      $('layoutActiveCountBadge').textContent = `${enabledCount}/${LETTER_TOGGLE_DEFS.length} mục đang hiện`;
+    }
+    container.innerHTML = LETTER_TOGGLE_DEFS.map((item) => {
+      const isOn = L.sections[item.key] !== false;
+      const cls = `${isOn ? '' : 'is-off'} ${item.highlight ? 'highlight-timeline' : ''}`.trim();
+      const canScroll = !['cover', 'hearts'].includes(item.key);
+      return `
+        <div class="section-toggle-row ${cls}">
+          <div class="st-info">
+            <div class="st-title">
+              <span>${escHtml(item.title)}</span>
+              <span class="badge ${item.highlight ? 'badge-burgundy' : 'badge-slate'}">${escHtml(item.tag)}</span>
+            </div>
+            <div class="st-desc">${escHtml(item.desc)}</div>
+          </div>
+          <div class="st-controls">
+            ${canScroll ? `<button type="button" class="btn btn-soft btn-xs" data-scroll-preview="${escHtml(item.key)}" ${isOn ? '' : 'disabled'}>Xem</button>` : ''}
+            <button type="button" class="switch-btn ${isOn ? 'on' : ''}" data-toggle-letter-section="${escHtml(item.key)}" aria-pressed="${isOn ? 'true' : 'false'}" aria-label="Bật tắt ${escHtml(item.title)}"></button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
   function renderSectionToggles() {
     renderThemePicker();
     const container = $('sectionToggleList');
     if (!container) return;
+    if (isLetter()) {
+      renderLetterSectionToggles(container);
+      return;
+    }
     const sec = { ...WS.DEFAULT_SECTIONS, ...(draft.sections || {}) };
     const allowGroom = authState.role !== 'bride';
     const allowBride = authState.role !== 'groom';
@@ -1453,6 +1682,19 @@
         return;
       }
 
+      const lsw = e.target.closest('[data-toggle-letter-section]');
+      if (lsw) {
+        const key = lsw.dataset.toggleLetterSection;
+        const L = ensureLetter();
+        L.sections[key] = L.sections[key] === false;
+        dirty.letter = true;
+        renderSectionToggles();
+        markDraftChanged(L.sections[key] ? key : null);
+        const def = LETTER_TOGGLE_DEFS.find((d) => d.key === key);
+        showToast(`${L.sections[key] ? 'Đã hiện' : 'Đã ẩn'}: ${def ? def.title : key}`);
+        return;
+      }
+
       const sw = e.target.closest('[data-toggle-section]');
       if (sw) {
         const key = sw.dataset.toggleSection;
@@ -1476,6 +1718,15 @@
     });
 
     $('btnEnableAllSections')?.addEventListener('click', () => {
+      if (isLetter()) {
+        const L = ensureLetter();
+        Object.keys(L.sections).forEach((k) => { L.sections[k] = true; });
+        dirty.letter = true;
+        renderSectionToggles();
+        markDraftChanged();
+        showToast('Đã bật hiển thị tất cả mục của Mẫu 2!');
+        return;
+      }
       draft.sections = Object.fromEntries(Object.keys(WS.DEFAULT_SECTIONS).map((k) => [k, true]));
       draft.groom.showAlbum = true;
       draft.groom.showGift = true;
@@ -1712,6 +1963,7 @@
             dirty.coupleNames ||
             dirty.sections ||
             dirty.theme ||
+            dirty.letter ||
             dirty.albumConfig ||
             dirtySheet ||
             dirtySupabase ||
@@ -1725,6 +1977,7 @@
                 coupleNames: isAdmin && dirty.coupleNames,
                 sections: dirty.sections,
                 theme: dirty.theme,
+                letter: dirty.letter,
                 albumConfig: dirty.albumConfig,
                 sheet: dirtySheet,
                 supabase: dirtySupabase,
@@ -2698,6 +2951,7 @@
     bindConfigFormEvents();
     initPhotoUploader();
     initLayoutCustomizer();
+    initLetterContentEditor();
     initSaveAndSync();
     initSupabaseAndAuth();
 

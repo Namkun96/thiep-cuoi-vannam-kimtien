@@ -52,10 +52,98 @@
     return THEME_IDS.includes(v) ? v : 'classic';
   }
 
+  // Invitation templates (mẫu thiệp). Each template has its own layout & admin settings.
+  const TEMPLATES = [
+    { id: 'classic', label: 'Mẫu 1 · Cổ điển Đông Dương', desc: 'Cửa mở dấu sáp 囍, phong bì tự mở, đĩa nhạc Vinyl. Có 2 tông màu.' },
+    { id: 'letter', label: 'Mẫu 2 · Thiệp Thư Ren Đỏ Đô', desc: 'Phong bì ren & dấu sáp, Save the Date, timeline uốn lượn, Love Story, tim rơi.' }
+  ];
+  const TEMPLATE_IDS = TEMPLATES.map((t) => t.id);
+  const TEMPLATE_CACHE_KEY = 'thiep_cuoi_template_v1';
+
+  function normalizeTemplate(value) {
+    const v = String(value || '').trim().toLowerCase();
+    return TEMPLATE_IDS.includes(v) ? v : 'classic';
+  }
+
+  // Settings that only apply to template "letter" (Mẫu 2)
+  const LETTER_SECTIONS = {
+    cover: true,
+    saveDate: true,
+    announce: true,
+    ceremony: true,
+    widePhoto: true,
+    families: true,
+    party: true,
+    calendar: true,
+    timeline: true,
+    loveStory: true,
+    countdown: true,
+    album: true,
+    rsvp: true,
+    gift: true,
+    thanks: true,
+    hearts: true
+  };
+
+  const LETTER_TIMELINE_ICONS = [
+    { id: 'arch', label: 'Cổng hoa' },
+    { id: 'rings', label: 'Nhẫn cưới' },
+    { id: 'glasses', label: 'Ly chúc mừng' },
+    { id: 'feast', label: 'Mâm tiệc' },
+    { id: 'camera', label: 'Máy ảnh' },
+    { id: 'car', label: 'Xe hoa' },
+    { id: 'music', label: 'Âm nhạc' },
+    { id: 'heart', label: 'Trái tim' }
+  ];
+
+  const DEFAULT_LETTER = {
+    sections: { ...LETTER_SECTIONS },
+    texts: {
+      coverTitle: 'Thiệp mời',
+      announceTitle: 'Trân trọng báo tin\nLễ thành hôn',
+      partyLead: 'Tới dự bữa cơm thân mật\nchung vui cùng gia đình chúng tôi',
+      loveStory: 'Tình yêu của em và anh là một hành trình kỳ diệu, bắt đầu từ những điều rất đỗi bình thường. Chúng ta gặp nhau như một sự tình cờ của số phận, nhưng càng đi cùng nhau, em càng tin rằng đó là sự sắp đặt thật đẹp của cuộc đời. Từ những tin nhắn hỏi han mỗi ngày, những lần cùng nhau cười đùa, cho đến những lúc khó khăn vẫn nắm chặt tay nhau bước qua — tất cả đã dệt nên một câu chuyện yêu thương rất riêng của chúng mình.',
+      albumIntro: 'Từng tấm ảnh là một lát cắt thời gian đầy cảm xúc — tất cả hòa quyện tạo nên bản giao hưởng ngọt ngào của tình yêu, niềm vui và những kỷ niệm mà chúng mình sẽ mãi nâng niu suốt cuộc đời.',
+      rsvpIntro: 'Xác nhận sự có mặt của bạn để chúng mình đón tiếp một cách chu đáo nhất.\nChân thành cảm ơn!',
+      thanks: 'Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn chính là món quà ý nghĩa nhất, và chúng mình vô cùng hạnh phúc khi được cùng bạn chia sẻ niềm vui trong ngày đặc biệt này.'
+    },
+    // Empty list = tự tạo các mốc từ giờ tiệc / giờ lễ của từng nhà
+    timeline: []
+  };
+
+  function normalizeLetter(raw) {
+    const out = JSON.parse(JSON.stringify(DEFAULT_LETTER));
+    if (!raw || typeof raw !== 'object') return out;
+    if (raw.sections && typeof raw.sections === 'object') {
+      Object.keys(LETTER_SECTIONS).forEach((k) => {
+        if (typeof raw.sections[k] === 'boolean') out.sections[k] = raw.sections[k];
+      });
+    }
+    if (raw.texts && typeof raw.texts === 'object') {
+      Object.keys(out.texts).forEach((k) => {
+        if (typeof raw.texts[k] === 'string') out.texts[k] = raw.texts[k];
+      });
+    }
+    if (Array.isArray(raw.timeline)) {
+      const iconIds = LETTER_TIMELINE_ICONS.map((i) => i.id);
+      out.timeline = raw.timeline
+        .filter((it) => it && typeof it === 'object')
+        .slice(0, 12)
+        .map((it) => ({
+          time: String(it.time || '').slice(0, 40),
+          label: String(it.label || '').slice(0, 60),
+          icon: iconIds.includes(it.icon) ? it.icon : 'heart'
+        }));
+    }
+    return out;
+  }
+
   const DEFAULT_CONFIG = {
     version: 2,
     updatedAt: 0,
+    template: 'classic',
     theme: 'classic',
+    letter: JSON.parse(JSON.stringify(DEFAULT_LETTER)),
     groomName: 'Nguyễn Văn Nam',
     brideName: 'Nguyễn Thị Kim Tiến',
     sheetViewUrl: 'https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit?gid=0#gid=0',
@@ -110,6 +198,10 @@
       vinylLabel: 'images/arch-closeup.webp',
       rsvpThanks: 'images/aodai-closeup.webp',
       footerBg: 'images/banner-rings.webp',
+      // Mẫu 2 (letter) — để trống = dùng ảnh tương ứng của Mẫu 1
+      letterCover: '',
+      letterWide: '',
+      letterThanks: '',
       album: DEFAULT_ALBUM_ITEMS.map((item) => item.src)
     }
   };
@@ -141,6 +233,8 @@
     if (!incoming || typeof incoming !== 'object') return base;
     if (typeof incoming.updatedAt === 'number') base.updatedAt = incoming.updatedAt;
     if (typeof incoming.theme === 'string') base.theme = normalizeTheme(incoming.theme);
+    if (typeof incoming.template === 'string') base.template = normalizeTemplate(incoming.template);
+    if (incoming.letter && typeof incoming.letter === 'object') base.letter = normalizeLetter(incoming.letter);
     if (incoming.groomName) base.groomName = String(incoming.groomName);
     if (incoming.brideName) base.brideName = String(incoming.brideName);
     if (typeof incoming.sheetViewUrl === 'string' && incoming.sheetViewUrl.trim()) {
@@ -724,6 +818,10 @@
         }
         if (dirty.theme) {
           published.theme = localCandidate.theme;
+          published.template = localCandidate.template;
+        }
+        if (dirty.letter) {
+          published.letter = clone(localCandidate.letter);
         }
         if (dirty.sheet) {
           published.sheetApiUrl = localCandidate.sheetApiUrl;
@@ -776,7 +874,7 @@
       published.bride.qrImage = await uploadImageSlot('qr-bride', published.bride.qrImage);
     }
 
-    for (const key of ['hero', 'interlude', 'storyBg', 'polaroidGroom', 'polaroidBride', 'vinylLabel', 'rsvpThanks', 'footerBg']) {
+    for (const key of ['hero', 'interlude', 'storyBg', 'polaroidGroom', 'polaroidBride', 'vinylLabel', 'rsvpThanks', 'footerBg', 'letterCover', 'letterWide', 'letterThanks']) {
       if (published.photos[key] && published.photos[key].startsWith('data:')) {
         published.photos[key] = await uploadImageSlot(`photo-${key}`, published.photos[key]);
       }
@@ -1252,6 +1350,13 @@
     THEMES,
     THEME_CACHE_KEY,
     normalizeTheme,
+    TEMPLATES,
+    TEMPLATE_CACHE_KEY,
+    normalizeTemplate,
+    LETTER_SECTIONS,
+    LETTER_TIMELINE_ICONS,
+    DEFAULT_LETTER,
+    normalizeLetter,
     DEFAULT_ALBUM_ITEMS,
     clone,
     mergeConfig,

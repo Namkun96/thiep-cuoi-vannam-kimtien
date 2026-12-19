@@ -380,25 +380,74 @@
     } catch (_) { return ''; }
   })();
 
+  const templateOverride = (() => {
+    try {
+      const v = new URLSearchParams(window.location.search).get('mau');
+      if (!v) return '';
+      if (v === '1') return 'classic';
+      if (v === '2') return 'letter';
+      return WS.normalizeTemplate(v);
+    } catch (_) { return ''; }
+  })();
+  let activeTemplate = 'classic';
+
+  function applyTemplate(data) {
+    let cached = '';
+    try { cached = localStorage.getItem(WS.TEMPLATE_CACHE_KEY) || ''; } catch (_) {}
+    const fromData = data && (data.updatedAt || isPreviewMode) ? data.template : (cached || (data && data.template));
+    const tpl = templateOverride || WS.normalizeTemplate(fromData);
+    activeTemplate = tpl;
+    document.documentElement.setAttribute('data-template', tpl);
+    if (!templateOverride && !isPreviewMode && data && data.updatedAt) {
+      try { localStorage.setItem(WS.TEMPLATE_CACHE_KEY, tpl); } catch (_) {}
+    }
+    return tpl;
+  }
+
   function applyTheme(data) {
     let cached = '';
     try { cached = localStorage.getItem(WS.THEME_CACHE_KEY) || ''; } catch (_) {}
     // Before the real config arrives (updatedAt 0) keep the last known theme to avoid a colour flash
-    const fromData = data && data.updatedAt ? data.theme : (cached || (data && data.theme));
+    const fromData = data && (data.updatedAt || isPreviewMode) ? data.theme : (cached || (data && data.theme));
     const theme = themeOverride || WS.normalizeTheme(fromData);
-    document.documentElement.setAttribute('data-theme', theme);
+    // Tông màu chỉ áp dụng cho Mẫu 1 — Mẫu 2 luôn giữ tông đỏ đô của riêng nó
+    document.documentElement.setAttribute('data-theme', activeTemplate === 'letter' ? 'classic' : theme);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'sky' ? '#1E4E8C' : '#6E0C17');
+    if (meta) meta.setAttribute('content', theme === 'sky' && activeTemplate === 'classic' ? '#1E4E8C' : '#6E0C17');
     if (!themeOverride && !isPreviewMode && data && data.updatedAt) {
       try { localStorage.setItem(WS.THEME_CACHE_KEY, theme); } catch (_) {}
     }
   }
 
+  function buildTemplateContext(data, vm) {
+    return {
+      data,
+      vm,
+      mode,
+      base,
+      guestDisplay,
+      customGuest,
+      isNamedGuest,
+      isPreviewMode,
+      albumItems: WS.getVisibleAlbumItems(data).map((it) => ({ ...it, url: WS.resolveAsset(it.src, base) }))
+    };
+  }
+
   function hydrate(data) {
     activeData = data;
+    const tpl = applyTemplate(data);
     applyTheme(data);
     const vm = buildViewModel(data);
     countdownTargetIso = vm.countdownTarget;
+    try {
+      if (tpl === 'letter' && window.LetterTemplate) {
+        window.LetterTemplate.render(buildTemplateContext(data, vm));
+      } else if (window.LetterTemplate) {
+        window.LetterTemplate.destroy();
+      }
+    } catch (err) {
+      console.error('Letter template render failed', err);
+    }
 
     const first = vm.isBrideFirst ? data.brideName : data.groomName;
     const second = vm.isBrideFirst ? data.groomName : data.brideName;
@@ -1290,20 +1339,11 @@
     renderWishesMarquee();
   }
 
-  $('rsvpForm')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const name = $('rsvpName').value.trim();
-    if (!name) return;
-    const status = $('rsvpStatus').value;
-    const count = $('rsvpCount').value;
+  async function submitRsvp({ name, status, count, side: rawSide, wish: rawWish }) {
     const showSide = mode === 'both';
-    const rawSide = showSide ? $('rsvpSide').value : modeSideLabel;
-    const side = rawSide.includes('Gái') ? 'Nhà Gái' : (rawSide.includes('Trai') ? 'Nhà Trai' : modeSideLabel);
-    const wish = $('rsvpWish').value.trim() || `Chúc ${activeData.groomName} & ${activeData.brideName} trăm năm hạnh phúc!`;
-    const submitBtn = $('rsvpSubmitBtn');
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Đang gửi...';
+    const sideSrc = showSide ? String(rawSide || '') : modeSideLabel;
+    const side = sideSrc.includes('Gái') ? 'Nhà Gái' : (sideSrc.includes('Trai') ? 'Nhà Trai' : modeSideLabel);
+    const wish = String(rawWish || '').trim() || `Chúc ${activeData.groomName} & ${activeData.brideName} trăm năm hạnh phúc!`;
     try {
       await WS.sheetPost(activeData.sheetApiUrl || RSVP_ENDPOINT, {
         action: 'submit_rsvp',
@@ -1318,13 +1358,29 @@
         link: window.location.href
       });
     } catch (_) {}
+    appendWish(name, `${status} · ${count}`, wish);
+    thanksModal?.classList.remove('hidden');
+  }
+
+  $('rsvpForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('rsvpName').value.trim();
+    if (!name) return;
+    const submitBtn = $('rsvpSubmitBtn');
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Đang gửi...';
+    await submitRsvp({
+      name,
+      status: $('rsvpStatus').value,
+      count: $('rsvpCount').value,
+      side: mode === 'both' ? $('rsvpSide').value : modeSideLabel,
+      wish: $('rsvpWish').value
+    });
     submitBtn.disabled = false;
     submitBtn.textContent = 'Send · Xác Nhận';
-
-    appendWish(name, `${status} · ${count}`, wish);
     $('rsvpForm').reset();
     if (customGuest && $('rsvpName')) $('rsvpName').value = customGuest;
-    thanksModal?.classList.remove('hidden');
   });
 
   function trackVisitAndSyncWishes(config) {
@@ -1574,7 +1630,9 @@
             gift: '#secGift',
             footer: '[data-section="footer"]'
           };
-          const target = document.querySelector(map[msg.scrollTo] || '');
+          const target = activeTemplate === 'letter'
+            ? document.querySelector(`[data-lsec="${msg.scrollTo}"]`)
+            : document.querySelector(map[msg.scrollTo] || '');
           if (target && !target.classList.contains('section-hidden')) {
             target.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }
@@ -1582,6 +1640,25 @@
       }
     });
   }
+
+  /* ===== 13. SHARED ENGINE API FOR ALTERNATIVE TEMPLATES (assets/tpl-letter.js) ===== */
+  window.WeddingApp = {
+    open: openDoors,
+    openGift(tab) {
+      const targetTab = mode === 'nha-trai' ? 'groom' : (mode === 'nha-gai' ? 'bride' : (tab || 'both'));
+      setQrTab(targetTab);
+      qrModal?.classList.remove('hidden');
+    },
+    openLightbox(idx, src) { openLb(idx || 0, src); },
+    submitRsvp,
+    toggleMusic,
+    showToast,
+    getCountdownTarget: () => countdownTargetIso,
+    isGiftOn(side) {
+      const secCfg = { ...WS.DEFAULT_SECTIONS, ...(activeData.sections || {}) };
+      return secCfg.gift !== false && activeData[side]?.showGift !== false;
+    }
+  };
 
   /* ===== INIT (SYNCHRONOUS DEFAULT RENDER + ASYNC DYNAMIC CONFIG SYNC) ===== */
   hydrate(WS.clone(WS.DEFAULT_CONFIG));
