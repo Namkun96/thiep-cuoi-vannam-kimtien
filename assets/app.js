@@ -380,25 +380,17 @@
     } catch (_) { return ''; }
   })();
 
-  const templateOverride = (() => {
-    try {
-      const v = new URLSearchParams(window.location.search).get('mau');
-      if (!v) return '';
-      if (v === '1') return 'classic';
-      if (v === '2') return 'letter';
-      return WS.normalizeTemplate(v);
-    } catch (_) { return ''; }
-  })();
   let activeTemplate = 'classic';
 
   function applyTemplate(data) {
     let cached = '';
     try { cached = localStorage.getItem(WS.TEMPLATE_CACHE_KEY) || ''; } catch (_) {}
     const fromData = data && (data.updatedAt || isPreviewMode) ? data.template : (cached || (data && data.template));
-    const tpl = templateOverride || WS.normalizeTemplate(fromData);
+    // Mẫu thiệp luôn theo cấu hình (data/config.json) — không có tham số đổi mẫu trên link
+    const tpl = WS.normalizeTemplate(fromData);
     activeTemplate = tpl;
     document.documentElement.setAttribute('data-template', tpl);
-    if (!templateOverride && !isPreviewMode && data && data.updatedAt) {
+    if (!isPreviewMode && data && data.updatedAt) {
       try { localStorage.setItem(WS.TEMPLATE_CACHE_KEY, tpl); } catch (_) {}
     }
     return tpl;

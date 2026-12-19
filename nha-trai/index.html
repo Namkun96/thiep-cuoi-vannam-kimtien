@@ -26,12 +26,11 @@
   <link rel="stylesheet" href="../assets/theme-sky.css?v=20261219a" />
   <link rel="stylesheet" href="../assets/tpl-letter.css?v=20261219b" />
   <script>
-    /* Áp mẫu thiệp & giao diện sớm để tránh nháy: ?mau=1|2, ?theme=... hoặc lựa chọn đã lưu lần trước */
+    /* Áp mẫu thiệp & giao diện đã lưu lần trước để tránh nháy (mẫu thật luôn lấy từ cấu hình) */
     (function () {
       try {
         var qs = new URLSearchParams(location.search);
-        var m = qs.get('mau');
-        var tpl = m === '2' || m === 'letter' ? 'letter' : (m === '1' || m === 'classic' ? 'classic' : (localStorage.getItem('thiep_cuoi_template_v1') || 'classic'));
+        var tpl = localStorage.getItem('thiep_cuoi_template_v1') || 'classic';
         if (tpl !== 'letter') tpl = 'classic';
         var t = (qs.get('theme') || localStorage.getItem('thiep_cuoi_theme_v1') || 'classic').toLowerCase();
         if (t !== 'sky' || tpl === 'letter') t = 'classic';
@@ -619,6 +618,6 @@
 
   <script src="../assets/wedding-store.js?v=20261219b"></script>
   <script src="../assets/tpl-letter.js?v=20261219b"></script>
-  <script src="../assets/app.js?v=20261219b"></script>
+  <script src="../assets/app.js?v=20261219c"></script>
 </body>
 </html>
