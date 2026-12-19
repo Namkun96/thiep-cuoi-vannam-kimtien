@@ -123,6 +123,7 @@
 
   const DB_PAGE_SIZE = 10;
   let dbState = {
+    selected: new Set(),
     side: 'all',
     type: 'all',
     viewed: 'all',
@@ -2134,6 +2135,49 @@
     return '/ (Bản chung)';
   }
 
+  /* ---------- Xoá khách mời: admin (mọi nhóm) & cô dâu (chỉ Nhà Gái) ---------- */
+  function canDeleteGuests() { return authState.role === 'admin' || authState.role === 'bride'; }
+  function canDeleteGuest(item) {
+    if (authState.role === 'admin') return true;
+    return authState.role === 'bride' && item.side === 'Nhà Gái';
+  }
+  function currentPageItems() {
+    return (dbState.lastResult && Array.isArray(dbState.lastResult.items) ? dbState.lastResult.items : []).filter((it) => it.id && canDeleteGuest(it));
+  }
+  function sideGroupLabel(side) {
+    return ({ all: 'TẤT CẢ khách mời', groom: 'khách Nhà Trai', bride: 'khách Nhà Gái', both: 'khách Bản chung', groom_both: 'khách Nhà Trai & Bản chung' })[side] || 'khách mời';
+  }
+  function syncBulkBar() {
+    const bar = $('dbBulkBar');
+    if (!bar) return;
+    const show = canDeleteGuests() && authState.mode !== 'login_required';
+    bar.classList.toggle('hidden', !show);
+    if (!show) return;
+    const n = dbState.selected.size;
+    const delSel = $('btnDbDeleteSelected');
+    if (delSel) { delSel.disabled = !n; delSel.textContent = `Xoá đã chọn (${n})`; }
+    const pageIds = currentPageItems().map((it) => String(it.id));
+    const all = $('dbSelectAll');
+    if (all) {
+      all.checked = pageIds.length > 0 && pageIds.every((id) => dbState.selected.has(id));
+      all.indeterminate = !all.checked && pageIds.some((id) => dbState.selected.has(id));
+    }
+    const delAll = $('btnDbDeleteAll');
+    if (delAll) delAll.textContent = authState.role === 'bride' ? 'Xoá tất cả khách Nhà Gái' : `Xoá tất cả (${dbState.side === 'all' ? 'mọi nhóm' : sideGroupLabel(dbState.side).replace('khách ', '')})`;
+  }
+  async function deleteGuests({ ids, all }) {
+    const apiUrl = String(draft.sheetApiUrl || '').trim();
+    let accessToken = '';
+    if (SB && SB.isConfigured(draft)) {
+      try { const sess = await SB.ensureValidSession(draft); accessToken = sess?.access_token || authState.session?.access_token || ''; } catch (_) {}
+    }
+    const side = authState.role === 'bride' ? 'bride' : dbState.side;
+    const res = await WS.deleteSheetGuests(apiUrl, { accessToken, ids, all, side });
+    dbState.selected.clear();
+    await loadGuestDb(dbState.page);
+    showToast(res.localOnly ? 'Đã xoá trên máy này.' : `Đã xoá ${res.deleted || 0} khách mời khỏi Google Sheet.`);
+  }
+
   function renderGuestDbResult(res, fallbackErrorMsg = '') {
     renderGuestStats(res.stats);
 
@@ -2170,6 +2214,7 @@
         : '<div class="guest-db-empty">Chưa có bản ghi khách mời nào. Hãy tạo link khách mời ở khung bên trên hoặc mở thử link thiệp!</div>';
       pagerEl?.classList.add('hidden');
       if (rangeEl) rangeEl.textContent = '';
+      syncBulkBar();
       return;
     }
 
@@ -2192,11 +2237,20 @@
         rsvpLabel = 'Rất tiếc bận';
       }
 
-      const actionsHtml = item.link
+      const canDel = canDeleteGuest(item);
+      const delBtn = canDel && item.id
+        ? `<button type="button" class="mini-icon-btn is-danger" data-db-del="${escHtml(item.id)}" data-db-del-name="${escHtml(item.name || 'Khách vãng lai')}" title="Xoá khách mời này">${TRASH_SVG}</button>`
+        : '';
+      const actionsHtml = (item.link || delBtn)
         ? `<div class="grc-actions">
-             <button type="button" class="mini-icon-btn" data-db-copy="${escHtml(item.link)}" title="Copy link thiệp">${COPY_SVG}</button>
-             <a href="${escHtml(item.link)}" target="_blank" rel="noopener" class="mini-icon-btn" title="Mở link thiệp">${EXT_SVG}</a>
+             ${item.link ? `<button type="button" class="mini-icon-btn" data-db-copy="${escHtml(item.link)}" title="Copy link thiệp">${COPY_SVG}</button>
+             <a href="${escHtml(item.link)}" target="_blank" rel="noopener" class="mini-icon-btn" title="Mở link thiệp">${EXT_SVG}</a>` : ''}
+             ${delBtn}
            </div>`
+        : '';
+      const isSel = dbState.selected.has(String(item.id));
+      const selHtml = canDel && item.id
+        ? `<label class="grc-select"><input type="checkbox" data-db-sel="${escHtml(item.id)}" ${isSel ? 'checked' : ''} aria-label="Chọn để xoá" /></label>`
         : '';
 
       const metaParts = [`<span>Nguồn: <strong>${escHtml(formatSourcePathLabel(item.sourceMode))}</strong></span>`];
@@ -2207,10 +2261,10 @@
       const wishHtml = item.wish ? `<p class="grc-wish">“${escHtml(item.wish)}”</p>` : '';
 
       return `
-        <article class="guest-row-card" data-guest-id="${escHtml(item.id)}">
+        <article class="guest-row-card${isSel ? ' is-selected' : ''}" data-guest-id="${escHtml(item.id)}">
           <div class="grc-top">
             <div class="grc-title-wrap">
-              <div class="grc-name"><span class="grc-stt">#${stt}</span>${escHtml(item.name || 'Khách vãng lai')}</div>
+              <div class="grc-name">${selHtml}<span class="grc-stt">#${stt}</span>${escHtml(item.name || 'Khách vãng lai')}</div>
               <div class="grc-badges">
                 <span class="g-badge ${isNamed ? 'named' : 'walkin'}">${isNamed ? 'Link riêng' : 'Vãng lai'}</span>
                 <span class="g-badge ${sideCls}">${escHtml(item.side || 'Bản chung')}</span>
@@ -2226,6 +2280,7 @@
       `;
     }).join('');
 
+    syncBulkBar();
     const fromIdx = startOffset + 1;
     const toIdx = startOffset + items.length;
     if (rangeEl) {
@@ -2294,6 +2349,7 @@
       $('dbSideTabs').querySelectorAll('[data-db-side]').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       dbState.side = btn.dataset.dbSide || 'all';
+      dbState.selected.clear();
       loadGuestDb(1);
     });
 
@@ -2321,7 +2377,50 @@
       if (p && p !== dbState.page) loadGuestDb(p);
     });
 
+    $('guestDbList')?.addEventListener('change', (e) => {
+      const cb = e.target.closest('[data-db-sel]');
+      if (!cb) return;
+      const id = String(cb.dataset.dbSel);
+      if (cb.checked) dbState.selected.add(id); else dbState.selected.delete(id);
+      cb.closest('.guest-row-card')?.classList.toggle('is-selected', cb.checked);
+      syncBulkBar();
+    });
+    $('dbSelectAll')?.addEventListener('change', (e) => {
+      currentPageItems().forEach((it) => { if (e.target.checked) dbState.selected.add(String(it.id)); else dbState.selected.delete(String(it.id)); });
+      $('guestDbList').querySelectorAll('[data-db-sel]').forEach((cb) => {
+        cb.checked = dbState.selected.has(String(cb.dataset.dbSel));
+        cb.closest('.guest-row-card')?.classList.toggle('is-selected', cb.checked);
+      });
+      syncBulkBar();
+    });
+    const runDelete = async (btn, opts) => {
+      if (btn) btn.disabled = true;
+      try { await deleteGuests(opts); } catch (err) { alert(`⚠️ Không xoá được: ${err.message}`); } finally { if (btn) btn.disabled = false; syncBulkBar(); }
+    };
+    $('btnDbDeleteSelected')?.addEventListener('click', (e) => {
+      if (!canDeleteGuests()) return;
+      const ids = [...dbState.selected];
+      if (!ids.length) return;
+      if (!confirm(`Xoá ${ids.length} khách mời đã chọn?\nDữ liệu sẽ bị xoá khỏi Google Sheet và không thể khôi phục.`)) return;
+      runDelete(e.currentTarget, { ids });
+    });
+    $('btnDbDeleteAll')?.addEventListener('click', (e) => {
+      if (!canDeleteGuests()) return;
+      const label = authState.role === 'bride' ? 'khách Nhà Gái' : sideGroupLabel(dbState.side);
+      if (!confirm(`Xoá ${label}?\nToàn bộ bản ghi sẽ bị xoá khỏi Google Sheet và không thể khôi phục.`)) return;
+      const typed = prompt('Để xác nhận, hãy gõ chữ XOA (viết hoa):');
+      if (String(typed || '').trim().toUpperCase() !== 'XOA') { showToast('Đã huỷ xoá.'); return; }
+      runDelete(e.currentTarget, { all: true });
+    });
+
     $('guestDbList')?.addEventListener('click', (e) => {
+      const del = e.target.closest('[data-db-del]');
+      if (del) {
+        if (!canDeleteGuests()) return;
+        if (!confirm(`Xoá khách mời "${del.dataset.dbDelName}"?\nKhông thể khôi phục sau khi xoá.`)) return;
+        runDelete(null, { ids: [del.dataset.dbDel] });
+        return;
+      }
       const btn = e.target.closest('[data-db-copy]');
       if (!btn) return;
       const link = btn.dataset.dbCopy;

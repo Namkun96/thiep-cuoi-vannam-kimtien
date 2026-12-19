@@ -1796,3 +1796,16 @@ code {
 .letter-tl-list { display: flex; flex-direction: column; gap: 8px; }
 .letter-tl-row { display: grid; grid-template-columns: 110px 1fr 140px auto; gap: 8px; align-items: center; }
 @media (max-width: 560px) { .letter-tl-row { grid-template-columns: 1fr 1fr; } }
+
+/* Xoá khách mời (admin & cô dâu) */
+.db-bulk-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 10px; padding: 8px 10px; border: 1px dashed var(--border); border-radius: 10px; background: var(--bg-ivory); }
+.db-bulk-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.db-bulk-check input, .grc-select input { width: 18px; height: 18px; accent-color: var(--burgundy); cursor: pointer; }
+.db-bulk-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn-danger { background: #B3261E; color: #fff; border: 1px solid #B3261E; }
+.btn-danger:hover { background: #8C1D18; }
+.btn-danger-soft { background: #FCE8E6; color: #B3261E; border: 1px solid #F3C2BE; }
+.btn-danger-soft:disabled { opacity: .5; cursor: not-allowed; }
+.grc-select { display: inline-flex; align-items: center; margin-right: 8px; vertical-align: middle; }
+.guest-row-card.is-selected { border-color: #B3261E; background: #FFF6F5; }
+.mini-icon-btn.is-danger { color: #B3261E; }

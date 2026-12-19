@@ -64,7 +64,7 @@
   /* ---------- decorative assets ---------- */
   const r1 = (n) => Math.round(n * 10) / 10;
   // Ảnh cắt từ mẫu gốc (đã tách nền): assets/letter/*.webp
-  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220k`, (lastCtx && lastCtx.base) || '.');
+  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220l`, (lastCtx && lastCtx.base) || '.');
   const IMG_ICONS = { arch: 'tl-arch', rings: 'tl-rings', glasses: 'tl-glasses' };
 
   /* ---------- icon timeline nét chì xám, vẽ chi tiết ---------- */

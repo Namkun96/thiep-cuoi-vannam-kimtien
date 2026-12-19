@@ -1393,9 +1393,12 @@
     }
 
     if (config.sheetApiUrl) {
-      WS.listSheetWishes(config.sheetApiUrl).then((res) => {
+      const wishSide = mode === 'nha-trai' ? 'groom' : (mode === 'nha-gai' ? 'bride' : 'all');
+      WS.listSheetWishes(config.sheetApiUrl, wishSide).then((res) => {
         if (res && res.ok && Array.isArray(res.wishes)) {
-          wishesItems = res.wishes.map((w) => ({
+          // thiệp nhà nào chỉ hiện lời chúc của khách nhà đó
+          const sideName = wishSide === 'groom' ? 'Nhà Trai' : (wishSide === 'bride' ? 'Nhà Gái' : '');
+          wishesItems = res.wishes.filter((w) => !sideName || !w.side || w.side === sideName).map((w) => ({
             name: String(w.name || 'Khách mời'),
             tag: String(w.tag || ''),
             msg: String(w.wish || '')

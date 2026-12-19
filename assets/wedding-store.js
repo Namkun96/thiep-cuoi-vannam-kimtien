@@ -998,6 +998,43 @@
     } catch (_) {}
   }
 
+  // Xoá khách trong bộ nhớ dự phòng trên máy: theo ID hoặc tất cả trong nhóm (side)
+  function deleteLocalGuests({ ids, all, side } = {}) {
+    const list = readLocalGuests();
+    const want = new Set((ids || []).map(String));
+    const sideOk = (g) => {
+      if (side === 'groom') return g.side === 'Nhà Trai';
+      if (side === 'bride') return g.side === 'Nhà Gái';
+      if (side === 'both') return g.side === 'Bản chung';
+      if (side === 'groom_both') return g.side === 'Nhà Trai' || g.side === 'Bản chung';
+      return true;
+    };
+    const keep = list.filter((g) => (all ? !sideOk(g) : !want.has(String(g.id))));
+    writeLocalGuests(keep);
+    return { ok: true, deleted: list.length - keep.length };
+  }
+
+  // Xoá khách mời trên Google Sheet (cần phiên đăng nhập trang quản lý: admin hoặc cô dâu)
+  async function deleteSheetGuests(apiUrl, { accessToken, ids, all, side } = {}) {
+    const clean = String(apiUrl || '').trim();
+    deleteLocalGuests({ ids, all, side });
+    if (!clean) return { ok: true, localOnly: true, deleted: 0 };
+    const res = await fetch(clean, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'delete_guests', accessToken: accessToken || '', ids: ids || [], all: Boolean(all), side: side || 'all' })
+    });
+    const data = await res.json().catch(() => null);
+    if (!data) throw new Error('Google Sheet không phản hồi. Hãy cập nhật mã Apps Script mới.');
+    if (data.ok === false) {
+      const msg = String(data.error || '');
+      if (/không hợp lệ: delete_guests|không được hỗ trợ/i.test(msg)) throw new Error('Mã Apps Script đang dùng là bản cũ, chưa có chức năng xoá. Hãy cập nhật mã Apps Script mới (tab Hệ thống & Đồng bộ).');
+      throw new Error(msg || 'Xoá không thành công');
+    }
+    return data;
+  }
+
   function upsertLocalGuest(payload) {
     const list = readLocalGuests();
     const action = String(payload.action || '');
@@ -1334,11 +1371,12 @@
     };
   }
 
-  async function listSheetWishes(apiUrl) {
+  // side: 'groom' (thiệp nhà trai) | 'bride' (thiệp nhà gái) | 'all' (thiệp chung)
+  async function listSheetWishes(apiUrl, side = 'all') {
     const clean = String(apiUrl || '').trim();
     if (!clean) return { ok: true, wishes: [] };
     try {
-      return await sheetGet(clean, { action: 'list_wishes', t: String(Date.now()) });
+      return await sheetGet(clean, { action: 'list_wishes', side: String(side || 'all'), t: String(Date.now()) });
     } catch (_) {
       return { ok: false, wishes: [] };
     }
@@ -1383,6 +1421,8 @@
     sheetPost,
     pingSheet,
     listSheetGuests,
-    listSheetWishes
+    listSheetWishes,
+    deleteSheetGuests,
+    deleteLocalGuests
   };
 })();

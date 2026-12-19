@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="../assets/admin.css?v=20261219b" />
+  <link rel="stylesheet" href="../assets/admin.css?v=20261220l" />
 </head>
 <body>
 
@@ -753,6 +753,14 @@
             <input id="dbSearchInput" type="search" class="input" placeholder="Tìm theo tên khách mời, lời chúc, mã khách..." autocomplete="off" />
           </div>
 
+          <div id="dbBulkBar" class="db-bulk-bar hidden">
+            <label class="db-bulk-check"><input id="dbSelectAll" type="checkbox" /> Chọn tất cả trang này</label>
+            <div class="db-bulk-actions">
+              <button id="btnDbDeleteSelected" type="button" class="btn btn-sm btn-danger-soft" disabled>Xoá đã chọn (0)</button>
+              <button id="btnDbDeleteAll" type="button" class="btn btn-sm btn-danger">Xoá tất cả</button>
+            </div>
+          </div>
+
           <div id="guestDbList" class="guest-db-list"></div>
 
           <div id="guestDbPager" class="db-pager hidden">
@@ -930,8 +938,8 @@
   <!-- TOAST -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="../assets/wedding-store.js?v=20261219b"></script>
+  <script src="../assets/wedding-store.js?v=20261220l"></script>
   <script src="../assets/supabase-auth.js?v=20261201b"></script>
-  <script src="../assets/admin.js?v=20261219b"></script>
+  <script src="../assets/admin.js?v=20261220l"></script>
 </body>
 </html>

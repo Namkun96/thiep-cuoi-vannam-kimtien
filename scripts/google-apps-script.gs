@@ -12,28 +12,93 @@
  *    - Người có quyền truy cập (Who has access): Bất kỳ ai (Anyone)
  * 4. Bấm Triển khai -> Cấp quyền -> Copy URL (https://script.google.com/macros/s/.../exec)
  *    rồi dán vào mục "Kết nối Google Sheet" trên trang https://thiepcuoi-vannam-kimtien.com/quan-ly/
+ *
+ * CẬP NHẬT MÃ MÀ VẪN GIỮ NGUYÊN LINK /exec:
+ *    Dán mã mới -> Lưu -> Triển khai -> Quản lý các bản triển khai (Manage deployments)
+ *    -> bấm biểu tượng bút chì -> Phiên bản (Version): "Phiên bản mới" -> Triển khai.
+ *
+ * CẤU TRÚC SHEET (tự tạo):
+ *    - Tab "Nhà Trai": khách của nhà trai (link /nha-trai/ hoặc chọn Nhà Trai ở link chung)
+ *    - Tab "Nhà Gái" : khách của nhà gái (link /nha-gai/ hoặc chọn Nhà Gái ở link chung)
+ *    - Tab "Bản chung": chỉ dùng cho khách mở link chung mà chưa chọn bên nào (tự tạo khi cần)
+ *    Dữ liệu cũ ở tab "KhachMoi" được tự động chuyển sang các tab trên ở lần chạy đầu tiên.
  */
 
 var SHEET_ID = '1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY';
-var TAB_GUESTS = 'KhachMoi';
+var TAB_LEGACY = 'KhachMoi';
+var TAB_GROOM = 'Nhà Trai';
+var TAB_BRIDE = 'Nhà Gái';
+var TAB_BOTH = 'Bản chung';
+var ALL_TABS = [TAB_GROOM, TAB_BRIDE, TAB_BOTH];
+
+// Xác thực quyền xoá khách mời qua tài khoản đăng nhập trang quản lý (Supabase)
+var SUPABASE_URL = 'https://olifxshrpxadfuxesgow.supabase.co';
+var SUPABASE_ANON_KEY = 'sb_publishable_U92f2Yjuy8oBaKOAMBbNuw_K8N_0f2c';
+
 var HEADERS = [
   'ID', 'PhanLoai', 'Nha', 'TenKhach', 'LinkThiep',
   'DaXem', 'SoLanMo', 'LanMoCuoi', 'TrangThaiRSVP',
   'SoNguoi', 'LoiChuc', 'NguonLink', 'CapNhatCuoi'
 ];
 
-function getGuestSheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SHEET_ID);
-  var sh = ss.getSheetByName(TAB_GUESTS);
-  if (!sh) {
-    sh = ss.insertSheet(TAB_GUESTS);
+function getSpreadsheet_() {
+  return SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SHEET_ID);
+}
+
+function ensureHeaders_(sh) {
+  if (sh.getLastRow() === 0) {
     sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
-    sh.setFrozenRows(1);
-  } else if (sh.getLastRow() === 0) {
-    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+    sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
     sh.setFrozenRows(1);
   }
   return sh;
+}
+
+// create=false: trả về null nếu tab chưa có (tránh tạo tab "Bản chung" khi không cần)
+function getTab_(name, create) {
+  var ss = getSpreadsheet_();
+  var sh = ss.getSheetByName(name);
+  if (!sh) {
+    if (create === false) return null;
+    sh = ss.insertSheet(name);
+  }
+  return ensureHeaders_(sh);
+}
+
+function tabForSide_(side) {
+  if (side === 'Nhà Trai') return TAB_GROOM;
+  if (side === 'Nhà Gái') return TAB_BRIDE;
+  return TAB_BOTH;
+}
+
+// Chuyển dữ liệu từ tab cũ "KhachMoi" sang 2 tab Nhà Trai / Nhà Gái (chạy 1 lần)
+function migrateLegacy_() {
+  var ss = getSpreadsheet_();
+  var old = ss.getSheetByName(TAB_LEGACY);
+  getTab_(TAB_GROOM);
+  getTab_(TAB_BRIDE);
+  if (!old) return;
+  var last = old.getLastRow();
+  if (last >= 2) {
+    var values = old.getRange(2, 1, last - 1, HEADERS.length).getValues();
+    var buckets = {};
+    for (var i = 0; i < values.length; i++) {
+      var r = values[i];
+      if (!r[0] && !r[3]) continue;
+      var tab = tabForSide_(String(r[2] || 'Bản chung'));
+      (buckets[tab] = buckets[tab] || []).push(r);
+    }
+    for (var t in buckets) {
+      var sh = getTab_(t);
+      sh.getRange(sh.getLastRow() + 1, 1, buckets[t].length, HEADERS.length).setValues(buckets[t]);
+    }
+  }
+  old.setName(TAB_LEGACY + ' (cũ - đã chuyển)');
+}
+
+function getGuestSheet_() {
+  migrateLegacy_();
+  return getTab_(TAB_GROOM);
 }
 
 function nowVn_() {
@@ -72,7 +137,9 @@ function jsonOut_(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function readAllRows_(sh) {
+function readTabRows_(tabName) {
+  var sh = getTab_(tabName, false);
+  if (!sh) return [];
   var lastRow = sh.getLastRow();
   if (lastRow < 2) return [];
   var values = sh.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
@@ -81,7 +148,9 @@ function readAllRows_(sh) {
     var r = values[i];
     if (!r[0] && !r[3]) continue;
     out.push({
+      tab: tabName,
       rowIndex: i + 2,
+      seq: i,
       id: String(r[0] || ''),
       type: String(r[1] || 'Vãng lai'),
       side: String(r[2] || 'Bản chung'),
@@ -98,6 +167,37 @@ function readAllRows_(sh) {
     });
   }
   return out;
+}
+
+// "dd/MM/yyyy HH:mm" -> số để sắp xếp mới nhất lên đầu
+function timeKey_(str) {
+  var m = /(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})/.exec(String(str || ''));
+  if (!m) return 0;
+  return Number(m[3]) * 1e8 + Number(m[2]) * 1e6 + Number(m[1]) * 1e4 + Number(m[4]) * 100 + Number(m[5]);
+}
+
+// Đọc các tab (mặc định tất cả), mới nhất lên đầu
+function readAllRows_(tabs) {
+  migrateLegacy_();
+  var list = tabs || ALL_TABS;
+  var out = [];
+  for (var i = 0; i < list.length; i++) out = out.concat(readTabRows_(list[i]));
+  out.sort(function(a, b) {
+    var d = timeKey_(b.updatedAt) - timeKey_(a.updatedAt);
+    return d !== 0 ? d : (b.seq - a.seq);
+  });
+  return out;
+}
+
+function writeRow_(o) {
+  var wantTab = tabForSide_(o.side);
+  if (o.tab && o.rowIndex && o.tab === wantTab) {
+    getTab_(o.tab).getRange(o.rowIndex, 1, 1, HEADERS.length).setValues([rowObjToArray_(o)]);
+    return;
+  }
+  // khách đổi bên (VD: mở link chung rồi chọn Nhà Gái) -> chuyển sang đúng tab
+  if (o.tab && o.rowIndex) getTab_(o.tab).deleteRow(o.rowIndex);
+  getTab_(wantTab).appendRow(rowObjToArray_(o));
 }
 
 function rowObjToArray_(o) {
@@ -133,9 +233,9 @@ function handleWriteAction_(payload) {
   var lock = LockService.getScriptLock();
   lock.waitLock(12000);
   try {
-    var sh = getGuestSheet_();
-    var rows = readAllRows_(sh);
+    var rows = readAllRows_();
     var action = String(payload.action || '');
+    if (action === 'delete_guests') return handleDeleteGuests_(payload, rows);
     var ts = nowVn_();
 
     if (action === 'register_guest') {
@@ -151,7 +251,7 @@ function handleWriteAction_(payload) {
         existing.link = link || existing.link;
         existing.sourceMode = sourceMode || existing.sourceMode;
         existing.updatedAt = ts;
-        sh.getRange(existing.rowIndex, 1, 1, HEADERS.length).setValues([rowObjToArray_(existing)]);
+        writeRow_(existing);
         return { ok: true, id: existing.id, created: false };
       }
 
@@ -170,7 +270,7 @@ function handleWriteAction_(payload) {
         sourceMode: sourceMode,
         updatedAt: ts
       };
-      sh.appendRow(rowObjToArray_(newRow));
+      writeRow_(newRow);
       return { ok: true, id: id, created: true };
     }
 
@@ -195,7 +295,7 @@ function handleWriteAction_(payload) {
           match.name = openName;
           match.type = 'Link riêng';
         }
-        sh.getRange(match.rowIndex, 1, 1, HEADERS.length).setValues([rowObjToArray_(match)]);
+        writeRow_(match);
         return { ok: true, id: match.id, openCount: match.openCount };
       }
 
@@ -215,7 +315,7 @@ function handleWriteAction_(payload) {
         sourceMode: mode,
         updatedAt: ts
       };
-      sh.appendRow(rowObjToArray_(insertRow));
+      writeRow_(insertRow);
       return { ok: true, id: createdId, openCount: 1 };
     }
 
@@ -247,7 +347,7 @@ function handleWriteAction_(payload) {
         target.wish = rWish;
         target.sourceMode = rMode || target.sourceMode;
         target.updatedAt = ts;
-        sh.getRange(target.rowIndex, 1, 1, HEADERS.length).setValues([rowObjToArray_(target)]);
+        writeRow_(target);
         return { ok: true, id: target.id, updated: true };
       }
 
@@ -267,7 +367,7 @@ function handleWriteAction_(payload) {
         sourceMode: rMode,
         updatedAt: ts
       };
-      sh.appendRow(rowObjToArray_(rsvpRow));
+      writeRow_(rsvpRow);
       return { ok: true, id: newRsvpId, updated: false };
     }
 
@@ -278,8 +378,7 @@ function handleWriteAction_(payload) {
 }
 
 function handleListGuests_(params) {
-  var sh = getGuestSheet_();
-  var rawRows = readAllRows_(sh).reverse(); // Mới nhất lên đầu
+  var rawRows = readAllRows_(); // Mới nhất lên đầu
   var roleScope = String(params.scope || 'all');
 
   var allRows = rawRows.filter(function(item) {
@@ -375,21 +474,76 @@ function handleListGuests_(params) {
   };
 }
 
-function handleListWishes_() {
-  var sh = getGuestSheet_();
-  var rows = readAllRows_(sh).reverse();
+// side: groom -> chỉ tab Nhà Trai, bride -> chỉ tab Nhà Gái, còn lại -> tất cả
+function handleListWishes_(params) {
+  var side = String((params && params.side) || 'all');
+  var tabs = side === 'groom' ? [TAB_GROOM] : (side === 'bride' ? [TAB_BRIDE] : null);
+  var rows = readAllRows_(tabs);
   var wishes = [];
   for (var i = 0; i < rows.length && wishes.length < 20; i++) {
     var r = rows[i];
     if (r.wish && r.name && r.name.indexOf('Khách vãng lai') !== 0) {
       wishes.push({
         name: r.name,
+        side: r.side,
         tag: r.rsvpStatus + (r.guestCount ? ' · ' + r.guestCount : ''),
         wish: r.wish
       });
     }
   }
   return { ok: true, wishes: wishes };
+}
+
+// Lấy quyền của người đang đăng nhập trang quản lý từ Supabase (admin | groom | bride)
+function getCallerRole_(accessToken) {
+  var tok = String(accessToken || '').trim();
+  if (!tok) return '';
+  var headers = { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + tok };
+  var u = UrlFetchApp.fetch(SUPABASE_URL + '/auth/v1/user', { headers: headers, muteHttpExceptions: true });
+  if (u.getResponseCode() !== 200) return '';
+  var uid = JSON.parse(u.getContentText()).id;
+  if (!uid) return '';
+  var p = UrlFetchApp.fetch(SUPABASE_URL + '/rest/v1/user_profiles?id=eq.' + encodeURIComponent(uid) + '&select=role,is_active', { headers: headers, muteHttpExceptions: true });
+  if (p.getResponseCode() !== 200) return '';
+  var arr = JSON.parse(p.getContentText());
+  if (!arr.length || arr[0].is_active === false) return '';
+  return String(arr[0].role || '');
+}
+
+// Xoá khách mời: theo danh sách ID, hoặc xoá tất cả trong 1 nhóm (side)
+// Admin: xoá mọi nhóm · Cô dâu: chỉ xoá khách Nhà Gái · Chú rể: không có quyền xoá
+function handleDeleteGuests_(payload, rows) {
+  var role = getCallerRole_(payload.accessToken);
+  if (role !== 'admin' && role !== 'bride') {
+    return { ok: false, error: role ? 'Tài khoản của bạn không có quyền xoá khách mời.' : 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Hãy đăng nhập lại trang quản lý.' };
+  }
+  var allowed = function(r) { return role === 'admin' || r.side === 'Nhà Gái'; };
+  var targets = [];
+  if (payload.all === true || payload.all === 'true') {
+    var side = String(payload.side || 'all');
+    targets = rows.filter(function(r) {
+      if (side === 'groom' && r.side !== 'Nhà Trai') return false;
+      if (side === 'bride' && r.side !== 'Nhà Gái') return false;
+      if (side === 'both' && r.side !== 'Bản chung') return false;
+      if (side === 'groom_both' && r.side !== 'Nhà Trai' && r.side !== 'Bản chung') return false;
+      return allowed(r);
+    });
+  } else {
+    var ids = payload.ids;
+    if (typeof ids === 'string') ids = ids.split(',');
+    var want = {};
+    (ids || []).forEach(function(id) { if (id) want[String(id)] = true; });
+    targets = rows.filter(function(r) { return want[r.id] && allowed(r); });
+  }
+  // xoá từ dưới lên để chỉ số dòng không bị lệch
+  var byTab = {};
+  targets.forEach(function(r) { (byTab[r.tab] = byTab[r.tab] || []).push(r.rowIndex); });
+  for (var t in byTab) {
+    var sh = getTab_(t);
+    var idx = byTab[t].sort(function(a, b) { return b - a; });
+    for (var i = 0; i < idx.length; i++) sh.deleteRow(idx[i]);
+  }
+  return { ok: true, deleted: targets.length };
 }
 
 function doGet(e) {
@@ -401,15 +555,16 @@ function doGet(e) {
       var sh = getGuestSheet_();
       return jsonOut_({
         ok: true,
+        version: 2,
         sheetTitle: sh.getParent().getName(),
-        rowCount: Math.max(0, sh.getLastRow() - 1)
+        rowCount: readAllRows_().length
       });
     }
     if (action === 'list_guests') {
       return jsonOut_(handleListGuests_(params));
     }
     if (action === 'list_wishes') {
-      return jsonOut_(handleListWishes_());
+      return jsonOut_(handleListWishes_(params));
     }
     if (action === 'track_open' || action === 'register_guest' || action === 'submit_rsvp') {
       return jsonOut_(handleWriteAction_(params));
