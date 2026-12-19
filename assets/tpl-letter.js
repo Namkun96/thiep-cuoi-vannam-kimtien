@@ -64,7 +64,7 @@
   /* ---------- decorative assets ---------- */
   const r1 = (n) => Math.round(n * 10) / 10;
   // Ảnh cắt từ mẫu gốc (đã tách nền): assets/letter/*.webp
-  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220e`, (lastCtx && lastCtx.base) || '.');
+  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220f`, (lastCtx && lastCtx.base) || '.');
   const IMG_ICONS = { arch: 'tl-arch', rings: 'tl-rings', glasses: 'tl-glasses' };
 
   /* ---------- icon timeline nét chì xám, vẽ chi tiết ---------- */
@@ -173,14 +173,6 @@
 
   const HEART_FILL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.7 1.2 5.4 3.1 1.7-1.9 3.3-3.1 5.4-3.1 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>';
 
-  function butterfly(c1, c2, i) {
-    const id = `ltBf${i}`;
-    const wing = `<path d="M16 15C12 6 4 2 2.2 5.2 0.8 7.8 4 13.5 9.5 15.2 4.8 16.4 3.2 21.6 6 23.6 8.8 25.6 13.4 21.2 16 17z" fill="url(#${id})" stroke="${c1}" stroke-width=".7"/>`;
-    return `<svg viewBox="0 0 32 28" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>`
-      + `<g class="lt-bf-w l">${wing}</g><g class="lt-bf-w r"><g transform="matrix(-1 0 0 1 32 0)">${wing}</g></g>`
-      + `<path d="M16 8.5v13" stroke="#5A1018" stroke-width="1.6" stroke-linecap="round"/><path d="M16 9c-.8-2.6-2.2-4-3.4-4.6M16 9c.8-2.6 2.2-4 3.4-4.6" stroke="#5A1018" stroke-width=".7" fill="none" stroke-linecap="round"/></svg>`;
-  }
-
   const PEARL = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#ltPearl)"/>`;
   const PEARL_DEFS = '<defs><radialGradient id="ltPearl" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#E9E1D8"/><stop offset="1" stop-color="#A99C92"/></radialGradient></defs>';
 
@@ -276,11 +268,12 @@
     // Calendar marks (party dates + ceremony dates, same month as main date)
     const main = WS.parseDateParts(mainDate);
     const marks = new Set();
-    const addMark = (iso) => {
+    const partyMarks = new Set();
+    const addMark = (iso, set) => {
       const p = WS.parseDateParts(iso);
-      if (p.month === main.month && p.year === main.year) marks.add(p.day);
+      if (p.month === main.month && p.year === main.year) { marks.add(p.day); if (set) set.add(p.day); }
     };
-    sides.forEach((side) => addMark((side === 'groom' ? g : b).partyDate));
+    sides.forEach((side) => addMark((side === 'groom' ? g : b).partyDate, partyMarks));
     if (L.sections.ceremony) ceremonySides.forEach((side) => addMark((side === 'groom' ? g : b).ceremonyDate));
 
     const sideAlbumOn = mode === 'nha-trai' ? g.showAlbum !== false : (mode === 'nha-gai' ? b.showAlbum !== false : (g.showAlbum !== false || b.showAlbum !== false));
@@ -313,6 +306,7 @@
       parties: sides.map(partyOf),
       timeline,
       marks,
+      partyMarks,
       album: sideAlbumOn ? album : [],
       giftSides,
       countdownTarget: vm.countdownTarget,
@@ -463,7 +457,7 @@
     for (let i = 0; i < offset; i++) cells.push('<span class="lt-cal-cell is-empty"></span>');
     for (let d = 1; d <= days; d++) {
       const marked = m.marks.has(d);
-      cells.push(`<span class="lt-cal-cell fx fx-pop ${marked ? 'is-marked' : ''}" style="--d:${500 + (d + offset) * 22}ms">${marked ? HAND_HEART : ''}<b>${d}</b></span>`);
+      cells.push(`<span class="lt-cal-cell fx fx-pop ${marked ? 'is-marked' : ''} ${m.partyMarks.has(d) ? 'is-party' : ''}" style="--d:${500 + (d + offset) * 22}ms">${marked ? HAND_HEART : ''}<b>${d}</b></span>`);
     }
     return sectionWrap('calendar', m.sec.calendar, 'lt-calendar', `
       <img class="lt-roof fx fx-rise fx-solo" src="${artSrc('cal-roof')}" alt="" />
@@ -829,28 +823,17 @@
       document.body.appendChild(hearts);
     }
     if (hearts.childElementCount) return;
-    const n = 16;
+    const n = 20;
     let html = '';
     for (let i = 0; i < n; i++) {
       const left = Math.round(Math.random() * 100);
-      const size = 8 + Math.round(Math.random() * 9);
+      // to nhỏ đan xen: phần lớn tim nhỏ, xen vài tim to
+      const size = i % 4 === 0 ? 18 + Math.round(Math.random() * 10) : 7 + Math.round(Math.random() * 8);
       const dur = (8 + Math.random() * 8).toFixed(1);
       const delay = (-Math.random() * 16).toFixed(1);
       const sway = (Math.random() * 60 - 30).toFixed(0);
       const op = (0.55 + Math.random() * 0.4).toFixed(2);
       html += `<span style="left:${left}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;--sway:${sway}px;opacity:${op};">${HEART_FILL}</span>`;
-    }
-    // bướm (hồ điệp) bay đan xen giữa các trái tim
-    const BF_COLORS = [['#C8102E', '#F2A7B4'], ['#8E1B2C', '#E8B7A6'], ['#D64B66', '#FFE3E8']];
-    for (let i = 0; i < 7; i++) {
-      const left = Math.round(5 + Math.random() * 90);
-      const size = 20 + Math.round(Math.random() * 10);
-      const dur = (13 + Math.random() * 8).toFixed(1);
-      const delay = (-Math.random() * 20).toFixed(1);
-      const sway = (Math.random() * 120 - 60).toFixed(0);
-      const flap = (0.28 + Math.random() * 0.14).toFixed(2);
-      const [c1, c2] = BF_COLORS[i % BF_COLORS.length];
-      html += `<span class="lt-bf" style="left:${left}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;--sway:${sway}px;--flap:${flap}s">${butterfly(c1, c2, i)}</span>`;
     }
     hearts.innerHTML = html;
   }
