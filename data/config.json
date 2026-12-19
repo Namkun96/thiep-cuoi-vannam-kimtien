@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1797693715451,
+  "updatedAt": 1797701244580,
   "template": "letter",
   "theme": "classic",
   "letter": {
@@ -90,7 +90,7 @@
     "footer": true
   },
   "albumConfig": {
-    "maxCount": 8,
+    "maxCount": 12,
     "items": [
       {
         "src": "images/custom/album-1-tl7j.webp?v=1796972150431",
@@ -98,9 +98,9 @@
         "caption": "HUY02192 (2)"
       },
       {
-        "src": "images/custom/album-2-tl7j.webp?v=1796972150431",
+        "src": "images/custom/album-2-wlus.jpg?v=1797701244580",
         "visible": true,
-        "caption": "HUY03156"
+        "caption": "HUY03567"
       },
       {
         "src": "images/custom/album-3-tl7j.webp?v=1796972150431",
@@ -108,9 +108,19 @@
         "caption": "HUY03309"
       },
       {
+        "src": "images/custom/album-4-wlus.jpg?v=1797701244580",
+        "visible": true,
+        "caption": "HUY02345 (2)"
+      },
+      {
         "src": "images/custom/album-4-tl7j.webp?v=1796972150431",
         "visible": true,
         "caption": "HUY03089"
+      },
+      {
+        "src": "images/custom/album-6-wlus.jpg?v=1797701244580",
+        "visible": true,
+        "caption": "HUY03620"
       },
       {
         "src": "images/custom/album-5-tl7j.webp?v=1796972150431",
@@ -131,6 +141,16 @@
         "src": "images/custom/album-8-tl7j.webp?v=1796972150431",
         "visible": true,
         "caption": "HUY03712"
+      },
+      {
+        "src": "images/custom/album-11-wlus.jpg?v=1797701244580",
+        "visible": true,
+        "caption": "HUY03214"
+      },
+      {
+        "src": "images/custom/album-12-wlus.jpg?v=1797701244580",
+        "visible": true,
+        "caption": "HUY03668"
       }
     ]
   },
@@ -148,13 +168,17 @@
     "letterThanks": "images/custom/photo-letterThanks.jpg?v=1797693715451",
     "album": [
       "images/custom/album-1-tl7j.webp?v=1796972150431",
-      "images/custom/album-2-tl7j.webp?v=1796972150431",
+      "images/custom/album-2-wlus.jpg?v=1797701244580",
       "images/custom/album-3-tl7j.webp?v=1796972150431",
+      "images/custom/album-4-wlus.jpg?v=1797701244580",
       "images/custom/album-4-tl7j.webp?v=1796972150431",
+      "images/custom/album-6-wlus.jpg?v=1797701244580",
       "images/custom/album-5-tl7j.webp?v=1796972150431",
       "images/custom/album-6-tl7j.webp?v=1796972150431",
       "images/custom/album-7-tl7j.webp?v=1796972150431",
-      "images/custom/album-8-tl7j.webp?v=1796972150431"
+      "images/custom/album-8-tl7j.webp?v=1796972150431",
+      "images/custom/album-11-wlus.jpg?v=1797701244580",
+      "images/custom/album-12-wlus.jpg?v=1797701244580"
     ]
   }
 }
