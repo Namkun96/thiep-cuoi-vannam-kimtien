@@ -64,7 +64,7 @@
   /* ---------- decorative assets ---------- */
   const r1 = (n) => Math.round(n * 10) / 10;
   // Ảnh cắt từ mẫu gốc (đã tách nền): assets/letter/*.webp
-  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220h`, (lastCtx && lastCtx.base) || '.');
+  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220i`, (lastCtx && lastCtx.base) || '.');
   const IMG_ICONS = { arch: 'tl-arch', rings: 'tl-rings', glasses: 'tl-glasses' };
 
   /* ---------- icon timeline nét chì xám, vẽ chi tiết ---------- */
@@ -587,6 +587,15 @@
         </select>`
       : '';
     return sectionWrap('rsvp', true, 'lt-rsvp', `
+      <div class="lt-wishes" data-lt-wishes hidden>
+        <p class="lt-wishes-title">Lời chúc gần đây <span data-lt-wish-count></span></p>
+        <div class="lt-wish-stage" data-lt-wish-stage aria-live="polite"></div>
+        <div class="lt-wish-nav">
+          <button type="button" class="lt-wish-arrow" data-lt-wish-prev aria-label="Lời chúc trước">‹</button>
+          <span class="lt-wish-pos" data-lt-wish-pos></span>
+          <button type="button" class="lt-wish-arrow" data-lt-wish-next aria-label="Lời chúc sau">›</button>
+        </div>
+      </div>
       <p class="lt-rsvp-intro lt-reveal">${nl2br(m.texts.rsvpIntro)}</p>
       <form class="lt-rsvp-form lt-reveal" data-lt-rsvp novalidate>
         <input class="lt-input" name="name" type="text" required placeholder="Tên của bạn là gì?" value="${esc(ctx.customGuest || '')}" />
@@ -1084,6 +1093,7 @@
 
     startHearts(m.sec.hearts);
     initAlbum3d();
+    initWishes();
     splitWriteLines();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(splitWriteLines);
     window.removeEventListener('resize', onSplitResize);
@@ -1202,7 +1212,69 @@
     schedule(2200);
   }
 
+  /* ---------- lời chúc gần đây: tự động hiện & chuyển lần lượt ---------- */
+  let wishCtl = null;
+  function stopWishes() {
+    if (!wishCtl) return;
+    clearInterval(wishCtl.timer);
+    window.removeEventListener('wedding:wishes', wishCtl.onData);
+    wishCtl = null;
+  }
+  function initWishes() {
+    stopWishes();
+    const box = root && root.querySelector('[data-lt-wishes]');
+    if (!box) return;
+    const stage = box.querySelector('[data-lt-wish-stage]');
+    const pos = box.querySelector('[data-lt-wish-pos]');
+    const count = box.querySelector('[data-lt-wish-count]');
+    const st = wishCtl = { list: [], i: 0, timer: 0, onData: null, paused: false };
+    const show = (dir) => {
+      const n = st.list.length;
+      if (!n) { box.hidden = true; return; }
+      box.hidden = false;
+      st.i = ((st.i % n) + n) % n;
+      const w = st.list[st.i];
+      const card = document.createElement('div');
+      card.className = `lt-wish-card ${dir < 0 ? 'from-left' : 'from-right'}`;
+      card.innerHTML = `<p class="lt-wish-msg">“${esc(w.msg)}”</p><p class="lt-wish-from"><b>${esc(w.name)}</b>${w.tag ? `<span>${esc(w.tag)}</span>` : ''}</p>`;
+      stage.querySelectorAll('.lt-wish-card').forEach((old) => {
+        old.classList.add(dir < 0 ? 'out-right' : 'out-left');
+        setTimeout(() => old.remove(), 600);
+      });
+      stage.appendChild(card);
+      requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add('is-in')));
+      stage.style.minHeight = `${Math.max(card.offsetHeight, 96)}px`;
+      pos.textContent = `${st.i + 1} / ${n}`;
+      count.textContent = `(${n})`;
+    };
+    const restart = () => {
+      clearInterval(st.timer);
+      st.timer = setInterval(() => { if (!st.paused && !document.hidden && st.list.length > 1) { st.i += 1; show(1); } }, 5000);
+    };
+    const setList = (items) => {
+      const list = (items || []).filter((w) => w && String(w.msg || '').trim()).slice(0, 30);
+      const firstLoad = !st.list.length || list.length !== st.list.length;
+      st.list = list;
+      if (firstLoad) st.i = 0;
+      show(1);
+      restart();
+    };
+    st.onData = (e) => setList(e.detail);
+    window.addEventListener('wedding:wishes', st.onData);
+    box.querySelector('[data-lt-wish-prev]').addEventListener('click', () => { st.i -= 1; show(-1); restart(); });
+    box.querySelector('[data-lt-wish-next]').addEventListener('click', () => { st.i += 1; show(1); restart(); });
+    let tx = 0;
+    stage.addEventListener('touchstart', (e) => { tx = e.changedTouches[0].clientX; st.paused = true; }, { passive: true });
+    stage.addEventListener('touchend', (e) => {
+      st.paused = false;
+      const dx = e.changedTouches[0].clientX - tx;
+      if (Math.abs(dx) > 40) { st.i += dx < 0 ? 1 : -1; show(dx < 0 ? 1 : -1); restart(); }
+    }, { passive: true });
+    setList(window.WeddingApp?.getWishes ? window.WeddingApp.getWishes() : []);
+  }
+
   function destroy() {
+    stopWishes();
     stopAlbum3d();
     if (root) { root.remove(); root = null; }
     if (cover) { cover.remove(); cover = null; }

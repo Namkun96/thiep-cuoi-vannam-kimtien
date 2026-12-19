@@ -1251,6 +1251,7 @@
   }
 
   function renderWishesMarquee() {
+    try { window.dispatchEvent(new CustomEvent('wedding:wishes', { detail: wishesItems.slice() })); } catch (_) {}
     const listEl = $('wishesList');
     const drawerEl = listEl?.closest('.wishes-drawer');
     if (!listEl) return;
@@ -1646,6 +1647,7 @@
     toggleMusic,
     showToast,
     getCountdownTarget: () => countdownTargetIso,
+    getWishes: () => wishesItems.slice(),
     isGiftOn(side) {
       const secCfg = { ...WS.DEFAULT_SECTIONS, ...(activeData.sections || {}) };
       return secCfg.gift !== false && activeData[side]?.showGift !== false;

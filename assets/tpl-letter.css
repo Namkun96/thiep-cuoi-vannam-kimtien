@@ -331,7 +331,7 @@ html[data-template="letter"].lt-locked .lt-hearts { z-index: 76; }
 .lt-party { padding-top: 8px; }
 .lt-couple-img { width: 138px; height: auto; margin: 0 auto; display: block; }
 .lt-party-invite { font-weight: 600; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--lt-wine); margin-top: 14px !important; }
-.lt-party-guest { font-family: var(--lt-name); font-size: 38px; line-height: 1.25; color: var(--lt-wine); margin: 2px 12px 2px !important; overflow-wrap: anywhere; }
+.lt-party-guest { font-family: var(--lt-hand); font-weight: 700; font-size: 30px; line-height: 1.3; color: var(--lt-wine); margin: 2px 12px 2px !important; overflow-wrap: anywhere; }
 .lt-party-lead { font-weight: 600; font-size: 15.5px; letter-spacing: .01em; text-transform: uppercase; color: var(--lt-wine); line-height: 1.45; margin: 4px 0 12px !important; }
 .lt-party-tag { display: inline-block; font-weight: 700; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: #fff; background: var(--lt-wine); padding: 4px 14px; border-radius: 999px; margin-bottom: 8px !important; }
 .lt-party-time { font-size: 17px; font-weight: 700; letter-spacing: .03em; color: var(--lt-wine); margin-top: 4px !important; }
@@ -478,13 +478,31 @@ html[data-template="letter"].lt-locked .lt-hearts { z-index: 76; }
 .lt-rsvp-form { display: flex; flex-direction: column; gap: 12px; }
 .lt-input {
   width: 100%; height: 44px; border-radius: 999px; border: 1.5px solid rgba(106, 15, 26, .55);
-  background: rgba(255,255,255,.75); padding: 0 18px; font-family: var(--lt-serif); font-weight: 500; font-size: 15px; color: var(--lt-ink);
+  background: rgba(255,255,255,.75); padding: 0 18px; font-family: var(--lt-serif); font-weight: 500; font-size: 16px; color: var(--lt-ink);
   appearance: none; -webkit-appearance: none; outline: none;
 }
 select.lt-input {
   background-image: linear-gradient(45deg, transparent 50%, var(--lt-wine) 50%), linear-gradient(135deg, var(--lt-wine) 50%, transparent 50%);
   background-position: calc(100% - 22px) 19px, calc(100% - 16px) 19px; background-size: 6px 6px; background-repeat: no-repeat;
 }
+.lt-wishes { margin: 0 0 22px; padding: 14px 14px 10px; border-radius: 16px; background: rgba(255,255,255,.6); border: 1px solid rgba(106,15,26,.18); box-shadow: 0 8px 20px rgba(60,10,18,.08); text-align: center; }
+.lt-wishes[hidden] { display: none; }
+.lt-wishes-title { font-weight: 600; font-size: 13.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--lt-wine); margin-bottom: 8px !important; }
+.lt-wishes-title span { font-weight: 500; opacity: .7; letter-spacing: 0; }
+.lt-wish-stage { position: relative; overflow: hidden; transition: min-height .4s ease; }
+.lt-wish-card { position: absolute; left: 0; right: 0; top: 0; opacity: 0; transition: opacity .55s ease, transform .55s cubic-bezier(.2,.7,.2,1); }
+.lt-wish-card.from-right { transform: translateX(40px); }
+.lt-wish-card.from-left { transform: translateX(-40px); }
+.lt-wish-card.is-in { opacity: 1; transform: none; }
+.lt-wish-card.out-left { opacity: 0; transform: translateX(-40px); }
+.lt-wish-card.out-right { opacity: 0; transform: translateX(40px); }
+.lt-wish-msg { font-family: var(--lt-hand); font-size: 18px; line-height: 1.5; color: #4A1A20; overflow-wrap: anywhere; }
+.lt-wish-from { margin-top: 6px !important; font-size: 13.5px; color: var(--lt-wine); }
+.lt-wish-from b { font-weight: 700; }
+.lt-wish-from span { display: block; font-size: 12px; color: #8A6A6F; margin-top: 1px; }
+.lt-wish-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 8px; }
+.lt-wish-arrow { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(106,15,26,.35); background: #fff; color: var(--lt-wine); font-size: 20px; line-height: 1; cursor: pointer; padding: 0 0 2px; }
+.lt-wish-pos { font-size: 12.5px; color: #7A5A5F; min-width: 44px; }
 .lt-input:focus { border-color: var(--lt-wine); box-shadow: 0 0 0 3px rgba(106,15,26,.12); }
 .lt-solid-btn {
   height: 46px; border-radius: 999px; border: 0; cursor: pointer;
