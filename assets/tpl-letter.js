@@ -64,7 +64,7 @@
   /* ---------- decorative assets ---------- */
   const r1 = (n) => Math.round(n * 10) / 10;
   // Ảnh cắt từ mẫu gốc (đã tách nền): assets/letter/*.webp
-  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220d`, (lastCtx && lastCtx.base) || '.');
+  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220e`, (lastCtx && lastCtx.base) || '.');
   const IMG_ICONS = { arch: 'tl-arch', rings: 'tl-rings', glasses: 'tl-glasses' };
 
   /* ---------- icon timeline nét chì xám, vẽ chi tiết ---------- */
@@ -172,6 +172,14 @@
   const ORNAMENT = '<svg class="lt-ornament" viewBox="0 0 240 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M8 12h78M154 12h78"/><circle cx="6" cy="12" r="2.4" fill="currentColor"/><circle cx="234" cy="12" r="2.4" fill="currentColor"/><path d="M86 12c8-8 16-8 20 0-4 8-12 8-20 0zM154 12c-8-8-16-8-20 0 4 8 12 8 20 0z" fill="currentColor"/><path d="M120 1l7 11-7 11-7-11z" fill="currentColor"/><path d="M104 12h4M132 12h4"/><circle cx="111" cy="12" r="1.6" fill="currentColor"/><circle cx="129" cy="12" r="1.6" fill="currentColor"/></svg>';
 
   const HEART_FILL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.7 1.2 5.4 3.1 1.7-1.9 3.3-3.1 5.4-3.1 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+
+  function butterfly(c1, c2, i) {
+    const id = `ltBf${i}`;
+    const wing = `<path d="M16 15C12 6 4 2 2.2 5.2 0.8 7.8 4 13.5 9.5 15.2 4.8 16.4 3.2 21.6 6 23.6 8.8 25.6 13.4 21.2 16 17z" fill="url(#${id})" stroke="${c1}" stroke-width=".7"/>`;
+    return `<svg viewBox="0 0 32 28" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>`
+      + `<g class="lt-bf-w l">${wing}</g><g class="lt-bf-w r"><g transform="matrix(-1 0 0 1 32 0)">${wing}</g></g>`
+      + `<path d="M16 8.5v13" stroke="#5A1018" stroke-width="1.6" stroke-linecap="round"/><path d="M16 9c-.8-2.6-2.2-4-3.4-4.6M16 9c.8-2.6 2.2-4 3.4-4.6" stroke="#5A1018" stroke-width=".7" fill="none" stroke-linecap="round"/></svg>`;
+  }
 
   const PEARL = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#ltPearl)"/>`;
   const PEARL_DEFS = '<defs><radialGradient id="ltPearl" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#E9E1D8"/><stop offset="1" stop-color="#A99C92"/></radialGradient></defs>';
@@ -286,6 +294,10 @@
       L,
       sec: L.sections,
       texts: L.texts,
+      announceTitle: mode === 'nha-gai'
+        ? String(L.texts.announceTitle || '').replace(/l[ễe]\s+th[àa]nh\s+h[ôo]n/i, 'Lễ Vu Quy')
+        : L.texts.announceTitle,
+      guest: ctx.guestDisplay || 'Quý Khách & Gia Đình',
       firstFull,
       secondFull,
       firstGiven: givenName(firstFull),
@@ -315,9 +327,13 @@
   }
 
   /* ---------- section renderers ---------- */
+  const ANIMATED_SECTIONS = new Set(['announce', 'loveStory']);
+
   function sectionWrap(key, on, cls, inner) {
     if (!on) return '';
-    return `<section class="lt-sec ${cls}" data-lsec="${key}">${inner}</section>`;
+    // Chỉ bao thư + Love Story có hiệu ứng viết chữ; giờ/ngày bữa cơm + trái tim lịch có hiệu ứng gây chú ý; còn lại hiện ngay
+    const live = ANIMATED_SECTIONS.has(key);
+    return `<section class="lt-sec ${cls}${live ? '' : ' lt-static'}" data-lsec="${key}">${inner}</section>`;
   }
 
   function renderSaveDate(m) {
@@ -338,7 +354,7 @@
       <div class="lt-ann lt-group">
         <img class="lt-ann-bg fx fx-rise" src="${artSrc('announce')}" alt="" />
         <div class="lt-ann-card">
-          <p class="lt-ann-kicker fx fx-blur" style="--d:700ms">${nl2br(m.texts.announceTitle)}</p>
+          <p class="lt-ann-kicker fx fx-write" style="--d:700ms">${nl2br(m.announceTitle)}</p>
           <p class="lt-ann-name is-first fx fx-write" style="--d:1150ms">${esc(m.firstGiven)}</p>
           <div class="lt-ann-rings fx fx-zoom" style="--d:1900ms">${CARD_RINGS}</div>
           <p class="lt-ann-name is-second fx fx-write" style="--d:2300ms">${esc(m.secondGiven)}</p>
@@ -412,8 +428,8 @@
       <div class="lt-party-block lt-group">
         ${m.parties.length > 1 ? `<p class="lt-party-tag fx fx-zoom">${esc(p.tag)}</p>` : ''}
         <p class="lt-caps-small fx fx-blur" style="--d:150ms">Vào lúc</p>
-        <p class="lt-party-time fx fx-blur" style="--d:350ms">${esc(p.timeLine)}</p>
-        <div class="lt-date-triad">
+        <p class="lt-party-time fx fx-keep fx-attn" style="--d:250ms">${esc(p.timeLine)}</p>
+        <div class="lt-date-triad fx fx-keep fx-attn" style="--d:650ms">
           <span class="fx fx-left" style="--d:900ms"><b class="lt-hline is-top fx fx-line" style="--d:600ms"></b>${esc(p.month)}<b class="lt-hline is-bottom fx fx-line" style="--d:600ms"></b></span>
           <strong class="fx fx-bigblur" style="--d:550ms">${esc(p.day)}</strong>
           <span class="fx fx-right" style="--d:900ms"><b class="lt-hline is-top fx fx-line" style="--d:600ms"></b>${esc(p.year)}<b class="lt-hline is-bottom fx fx-line" style="--d:600ms"></b></span>
@@ -430,7 +446,9 @@
     return sectionWrap('party', m.sec.party, 'lt-party', `
       <div class="lt-group">
         <img class="lt-couple-img fx fx-draw" src="${artSrc('couple')}" alt="" />
-        <p class="lt-party-lead fx fx-blur" style="--d:900ms">${nl2br(m.texts.partyLead)}</p>
+        <p class="lt-party-invite">Trân trọng kính mời</p>
+        <p class="lt-party-guest">${esc(m.guest)}</p>
+        <p class="lt-party-lead">${nl2br(m.texts.partyLead)}</p>
       </div>
       ${blocks}
     `);
@@ -822,6 +840,18 @@
       const op = (0.55 + Math.random() * 0.4).toFixed(2);
       html += `<span style="left:${left}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;--sway:${sway}px;opacity:${op};">${HEART_FILL}</span>`;
     }
+    // bướm (hồ điệp) bay đan xen giữa các trái tim
+    const BF_COLORS = [['#C8102E', '#F2A7B4'], ['#8E1B2C', '#E8B7A6'], ['#D64B66', '#FFE3E8']];
+    for (let i = 0; i < 7; i++) {
+      const left = Math.round(5 + Math.random() * 90);
+      const size = 20 + Math.round(Math.random() * 10);
+      const dur = (13 + Math.random() * 8).toFixed(1);
+      const delay = (-Math.random() * 20).toFixed(1);
+      const sway = (Math.random() * 120 - 60).toFixed(0);
+      const flap = (0.28 + Math.random() * 0.14).toFixed(2);
+      const [c1, c2] = BF_COLORS[i % BF_COLORS.length];
+      html += `<span class="lt-bf" style="left:${left}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;--sway:${sway}px;--flap:${flap}s">${butterfly(c1, c2, i)}</span>`;
+    }
     hearts.innerHTML = html;
   }
 
@@ -861,7 +891,7 @@
         if (top === null || Math.abs(w.offsetTop - top) > 4) { lines.push([]); top = w.offsetTop; }
         lines[lines.length - 1].push(w.innerHTML);
       });
-      el.innerHTML = lines.map((ws, i) => `<span class="lt-wline fx fx-write" style="--d:${150 + i * 1900}ms">${ws.join(' ')}</span>`).join('');
+      el.innerHTML = lines.map((ws, i) => `<span class="lt-wline fx fx-write" style="--d:${150 + i * 2400}ms">${ws.join(' ')}</span>`).join('');
     });
   }
   let splitTimer = null;
