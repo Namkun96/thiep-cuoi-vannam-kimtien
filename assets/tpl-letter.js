@@ -61,80 +61,124 @@
     return `(Tức ${text.replace(/^Ngày/, 'Ngày')})`;
   }
 
-  /* ---------- decorative SVG ---------- */
-  const ICONS = {
-    arch: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 44V18a14 14 0 0 1 28 0v26"/><path d="M6 44h36"/><path d="M10 20c4 2 6 7 6 13M38 20c-4 2-6 7-6 13"/><circle cx="13" cy="14" r="2.2"/><circle cx="18" cy="9" r="2"/><circle cx="24" cy="7" r="2.4"/><circle cx="30" cy="9" r="2"/><circle cx="35" cy="14" r="2.2"/><path d="M22 40h4"/></svg>',
-    rings: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="29" r="10"/><circle cx="30" cy="29" r="10"/><path d="M18 19l-3-4h6z"/><path d="M33 12l1.5 2.5M36 14l-2 1M30 13l1.5 1"/></svg>',
-    glasses: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8h9l-1 11a3.5 3.5 0 0 1-7 0z"/><path d="M16.5 22.5V38M12 38h9"/><path d="M27 8h9l-1 11a3.5 3.5 0 0 1-7 0z"/><path d="M31.5 22.5V38M27 38h9"/><path d="M13 13h7M28 13h7"/><path d="M24 4v3M21 5l1.5 2M27 5l-1.5 2"/></svg>',
-    feast: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 31h32"/><path d="M11 31a13 13 0 0 1 26 0"/><path d="M24 18v-3"/><circle cx="24" cy="13.5" r="1.6"/><path d="M5 35h38"/></svg>',
-    camera: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16h6l3-4h14l3 4h6a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V19a3 3 0 0 1 3-3z"/><circle cx="24" cy="27" r="7"/></svg>',
-    car: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 29h28l-3-9a2.5 2.5 0 0 0-2.4-1.8H15.4A2.5 2.5 0 0 0 13 20z"/><path d="M8 29h32v5a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z"/><circle cx="15" cy="33" r="1.6"/><circle cx="33" cy="33" r="1.6"/><path d="M24 13.5s3-3 5-1.2c1.7 1.5 0 4-5 5.4-5-1.4-6.7-3.9-5-5.4 2-1.8 5 1.2 5 1.2z"/></svg>',
-    music: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 34V14l17-3v19"/><circle cx="15" cy="34" r="4"/><circle cx="32" cy="30" r="4"/></svg>',
-    heart: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 40S7 29.5 7 18a8.5 8.5 0 0 1 17-2 8.5 8.5 0 0 1 17 2c0 11.5-17 22-17 22z"/></svg>'
+  /* ---------- decorative assets ---------- */
+  const r1 = (n) => Math.round(n * 10) / 10;
+  // Ảnh cắt từ mẫu gốc (đã tách nền): assets/letter/*.webp
+  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220a`, (lastCtx && lastCtx.base) || '.');
+  const IMG_ICONS = { arch: 'tl-arch', rings: 'tl-rings', glasses: 'tl-glasses' };
+
+  /* ---------- icon timeline nét chì xám, vẽ chi tiết ---------- */
+  const S = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
+  const rose = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><circle r="3.4" fill="#fff"/><path d="M-1.6 .4a1.8 1.8 0 1 1 2.6 1.2M-.4-1a1 1 0 1 1 .2 1.6M-3.2 1.2C-2 3.4 2 3.6 3.3 1" stroke-width=".7"/></g>`;
+  const leaf = (x, y, r) => `<path d="M${x} ${y}c2-3 6-3 8 0c-2 3-6 3-8 0z" transform="rotate(${r} ${x} ${y})" stroke-width=".7"/>`;
+  const spark = (x, y, s = 1) => `<path d="M${x} ${y - 3 * s}v${6 * s}M${x - 3 * s} ${y}h${6 * s}M${x - 1.5 * s} ${y - 1.5 * s}l${3 * s} ${3 * s}M${x + 1.5 * s} ${y - 1.5 * s}l${-3 * s} ${3 * s}" stroke-width=".6"/>`;
+
+  // elliptical band (outer + inner ellipse, rotated) for perspective rings
+  const ell = (cx, cy, rx, ry, rot) => {
+    const a = rot * Math.PI / 180;
+    const pt = (t) => [cx + rx * Math.cos(t) * Math.cos(a) - ry * Math.sin(t) * Math.sin(a), cy + rx * Math.cos(t) * Math.sin(a) + ry * Math.sin(t) * Math.cos(a)];
+    const p0 = pt(0);
+    const p1 = pt(Math.PI);
+    return `M${r1(p0[0])} ${r1(p0[1])}A${rx} ${ry} ${rot} 1 1 ${r1(p1[0])} ${r1(p1[1])}A${rx} ${ry} ${rot} 1 1 ${r1(p0[0])} ${r1(p0[1])}Z`;
+  };
+  const ring = (cx, cy, rx, ry, rot, w) => ell(cx, cy, rx, ry, rot) + ell(cx, cy, rx - w, ry - w, rot);
+  const arcOf = (cx, cy, rx, ry, rot, t0, t1) => {
+    const a = rot * Math.PI / 180;
+    const pt = (t) => [cx + rx * Math.cos(t) * Math.cos(a) - ry * Math.sin(t) * Math.sin(a), cy + rx * Math.cos(t) * Math.sin(a) + ry * Math.sin(t) * Math.cos(a)];
+    const p0 = pt(t0);
+    const p1 = pt(t1);
+    return `M${r1(p0[0])} ${r1(p0[1])}A${rx} ${ry} ${rot} 0 1 ${r1(p1[0])} ${r1(p1[1])}`;
   };
 
-  const ORNAMENT = '<svg class="lt-ornament" viewBox="0 0 240 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M8 12h78M154 12h78"/><circle cx="6" cy="12" r="2.2" fill="currentColor"/><circle cx="234" cy="12" r="2.2" fill="currentColor"/><path d="M86 12c8-8 16-8 20 0-4 8-12 8-20 0zM154 12c-8-8-16-8-20 0 4 8 12 8 20 0z"/><path d="M120 2l7 10-7 10-7-10z" fill="currentColor"/><path d="M104 12h4M132 12h4"/><circle cx="111" cy="12" r="1.4" fill="currentColor"/><circle cx="129" cy="12" r="1.4" fill="currentColor"/></svg>';
+  const ICONS = {
+    arch: `<svg viewBox="0 0 64 64" ${S} stroke-width=".95">
+      <path d="M4 59h56"/><path d="M11 12v47M13.5 12v47M50.5 12v47M53 12v47"/>
+      <path d="M8 9h48M8 12h48M8 9v3M56 9v3"/>
+      <path d="M13.5 12c4 6 7 12 6.5 18-.3 4-3 6-6.5 7"/><path d="M13.5 12c6 3 10 8 10.5 14 .4 4-1.5 8-5 10"/>
+      <path d="M50.5 12c-4 6-7 12-6.5 18 .3 4 3 6 6.5 7"/><path d="M50.5 12c-6 3-10 8-10.5 14-.4 4 1.5 8 5 10"/>
+      <path d="M13.5 12c6 8 13 10 18.5 10s12.5-2 18.5-10"/><path d="M18 15c4 4 9 5 14 5s10-1 14-5" stroke-width=".6"/>
+      <path d="M16 37c1 5 0 12-2.5 22M19 36c2 6 2 14 1 23M48 37c-1 5 0 12 2.5 22M45 36c-2 6-2 14-1 23" stroke-width=".7"/>
+      <ellipse cx="16.5" cy="36.5" rx="2.6" ry="1.4"/><ellipse cx="47.5" cy="36.5" rx="2.6" ry="1.4"/>
+      ${rose(10, 9, 1)}${rose(15, 6.5, .8)}${rose(6, 13, .75)}${rose(54, 9, 1)}${rose(49, 6.5, .8)}${rose(58, 13, .75)}
+      ${leaf(17, 9, -20)}${leaf(2, 16, 30)}${leaf(46, 9, 200)}${leaf(60, 17, 150)}
+      ${rose(52, 55, .85)}${rose(56, 52, .7)}${leaf(46, 56, 200)}${rose(12, 56, .75)}${leaf(16, 57, -10)}
+    </svg>`,
+    rings: `<svg viewBox="0 0 64 64" ${S} stroke-width=".95">
+      <path fill-rule="evenodd" fill="#fff" d="${ring(41, 33, 11.5, 15.5, 22, 3.2)}"/>
+      <path fill-rule="evenodd" fill="#fff" d="${ring(23, 42, 17, 9.5, -8, 3.4)}"/>
+      <path d="${arcOf(41, 33, 11.5, 15.5, 22, 1.95, 2.75)}" stroke-width="3.6" stroke="#fff"/>
+      <path d="${arcOf(41, 33, 11.5, 15.5, 22, 1.95, 2.75)}"/>
+      <path d="${arcOf(41, 33, 8.3, 12.3, 22, 1.95, 2.75)}"/>
+      <path d="M38 37.5c1.6 3 4.6 5 8 5.2M16 40c3-2.6 8-3.6 13-3" stroke-width=".55" opacity=".7"/>
+      <path d="M41.4 14.2l2.4-4h6.4l2.4 4-5.6 6.8z" fill="#fff"/>
+      <path d="M41.4 14.2h11.2M43.8 10.2l1.5 4 1.7 6.8M50.2 10.2l-1.5 4-1.7 6.8M45.3 14.2l1.7-4 1.7 4" stroke-width=".55"/>
+      <path d="M44 19.4l-.8 1.8M50 19.4l.8 1.8" stroke-width=".6"/>
+      ${spark(58, 9, 1.1)}${spark(10, 26, .8)}${spark(60, 24, .6)}
+    </svg>`,
+    glasses: `<svg viewBox="0 0 64 64" ${S} stroke-width=".95">
+      <g transform="rotate(-9 22 34)">
+        <path d="M15 6h12l-.8 21c-.2 4-3 6.4-5.2 6.4S16 31 15.8 27z" fill="#fff"/>
+        <path d="M15.4 13h11.2" stroke-width=".7"/><circle cx="20" cy="18" r=".8"/><circle cx="23" cy="22" r=".7"/><circle cx="19.5" cy="25" r=".6"/><circle cx="22.4" cy="16" r=".5"/>
+        <path d="M21 33.4V52"/><ellipse cx="21" cy="54" rx="6.4" ry="1.8" fill="#fff"/>
+        <path d="M21 40c-4-3-8-2-7.4 1 .5 2.4 4.6 1.6 7.4-1zM21 40c4-3 8-2 7.4 1-.5 2.4-4.6 1.6-7.4-1zM21 40l-3.5 6.5M21 40l3.6 6.2" stroke-width=".8"/>
+      </g>
+      <g transform="rotate(9 42 34)">
+        <path d="M37 6h12l-.8 21c-.2 4-3 6.4-5.2 6.4S38 31 37.8 27z" fill="#fff"/>
+        <path d="M37.4 13h11.2" stroke-width=".7"/><circle cx="42" cy="19" r=".8"/><circle cx="45" cy="23" r=".7"/><circle cx="41.5" cy="26" r=".6"/><circle cx="44.6" cy="16" r=".5"/>
+        <path d="M43 33.4V52"/><ellipse cx="43" cy="54" rx="6.4" ry="1.8" fill="#fff"/>
+        <path d="M43 40c-4-3-8-2-7.4 1 .5 2.4 4.6 1.6 7.4-1zM43 40c4-3 8-2 7.4 1-.5 2.4-4.6 1.6-7.4-1zM43 40l-3.5 6.5M43 40l3.6 6.2" stroke-width=".8"/>
+      </g>
+      ${spark(32, 4, 1.1)}${spark(56, 10, .8)}${spark(8, 12, .7)}
+    </svg>`,
+    feast: `<svg viewBox="0 0 64 64" ${S} stroke-width=".95">
+      <path d="M6 44h52M9 48h46"/><path d="M12 44a20 20 0 0 1 40 0" fill="#fff"/><path d="M18 40a14 14 0 0 1 10-12" stroke-width=".6"/>
+      <path d="M32 24v-4"/><circle cx="32" cy="17.6" r="2.6" fill="#fff"/>
+      ${spark(50, 18, .9)}${spark(14, 22, .7)}
+    </svg>`,
+    camera: `<svg viewBox="0 0 64 64" ${S} stroke-width=".95">
+      <path d="M10 22h9l4-6h18l4 6h9a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4z" fill="#fff"/>
+      <circle cx="32" cy="37" r="10"/><circle cx="32" cy="37" r="6.4"/><path d="M28.6 33.6a4.4 4.4 0 0 1 4-1.6" stroke-width=".7"/>
+      <rect x="46" y="26" width="6" height="3" rx="1"/>${spark(56, 14, .8)}
+    </svg>`,
+    car: `<svg viewBox="0 0 64 64" ${S} stroke-width=".95">
+      <path d="M12 40h40l-4-12a3 3 0 0 0-3-2H19a3 3 0 0 0-3 2z" fill="#fff"/>
+      <path d="M9 40h46v7a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z" fill="#fff"/>
+      <circle cx="19" cy="50" r="4.4" fill="#fff"/><circle cx="45" cy="50" r="4.4" fill="#fff"/>
+      <path d="M32 19s4-4 6.6-1.6c2.2 2-.2 5.2-6.6 7-6.4-1.8-8.8-5-6.6-7C28 15 32 19 32 19z"/>
+      <path d="M8 44c-3 1-4 4-2 6M56 44c3 1 4 4 2 6" stroke-width=".7"/>
+    </svg>`,
+    music: `<svg viewBox="0 0 64 64" ${S} stroke-width=".95">
+      <path d="M25 46V18l24-5v27"/><path d="M25 24l24-5" stroke-width=".7"/>
+      <ellipse cx="20" cy="46" rx="5.4" ry="4.2" fill="#fff"/><ellipse cx="44" cy="40" rx="5.4" ry="4.2" fill="#fff"/>
+      ${spark(12, 18, .8)}${spark(56, 50, .7)}
+    </svg>`,
+    heart: `<svg viewBox="0 0 64 64" ${S} stroke-width=".95">
+      <path d="M32 54S10 40 10 24a11 11 0 0 1 22-3 11 11 0 0 1 22 3c0 16-22 30-22 30z" fill="#fff"/>
+      <path d="M18 22a6 6 0 0 1 6-5" stroke-width=".7"/>${spark(54, 12, .8)}
+    </svg>`
+  };
+
+  /* nhẫn cưới nét đỏ đô cho thẻ báo tin (giống mẫu: 2 nhẫn lồng + kim cương) */
+  const CARD_RINGS = `<svg viewBox="0 0 64 54" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="23" cy="34" r="15"/><circle cx="23" cy="34" r="11.6"/>
+    <circle cx="40" cy="34" r="15"/><circle cx="40" cy="34" r="11.6"/>
+    <path d="M35 15.5l2.6-4.4h6.8l2.6 4.4-6 6.2z"/><path d="M35 15.5h12M37.6 11.1l1.8 4.4 1.6 6.2M44.4 11.1l-1.8 4.4-1.6 6.2" stroke-width="1"/>
+  </svg>`;
+
+  /* trái tim vẽ tay khoanh ngày cưới (nét có đuôi chéo) */
+  const HAND_HEART = `<svg class="lt-cal-heart" viewBox="0 0 60 56" aria-hidden="true"><path pathLength="100" d="M31 13C28 4 14 1 8 10 1 21 13 35 30 50 44 37 56 25 53 13 50 3 37 2 32 11 31 14 30 17 27 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+
+  const ORNAMENT = '<svg class="lt-ornament" viewBox="0 0 240 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M8 12h78M154 12h78"/><circle cx="6" cy="12" r="2.4" fill="currentColor"/><circle cx="234" cy="12" r="2.4" fill="currentColor"/><path d="M86 12c8-8 16-8 20 0-4 8-12 8-20 0zM154 12c-8-8-16-8-20 0 4 8 12 8 20 0z" fill="currentColor"/><path d="M120 1l7 11-7 11-7-11z" fill="currentColor"/><path d="M104 12h4M132 12h4"/><circle cx="111" cy="12" r="1.6" fill="currentColor"/><circle cx="129" cy="12" r="1.6" fill="currentColor"/></svg>';
 
   const HEART_FILL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.7 1.2 5.4 3.1 1.7-1.9 3.3-3.1 5.4-3.1 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>';
 
-  const SWANS = `<svg class="lt-swans" viewBox="0 0 160 90" aria-hidden="true">
-    <defs><linearGradient id="ltSwanG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#E7DCCB"/></linearGradient></defs>
-    <g fill="url(#ltSwanG)" stroke="#9C8B76" stroke-width="1.1" stroke-linejoin="round">
-      <path d="M78 74c-12 6-40 6-52-2-6-4-3-11 5-12 7-1 15 2 22 1 8-1 12-6 13-13 1-9-4-17-11-20-6-3-12 0-13 5 0 3 3 3 4 1 1-2 4-3 6-1 5 4 6 12 2 18-4 6-12 6-20 5-11-1-21 1-23 9-2 10 14 18 37 18 13 0 22-3 30-9z"/>
-      <path d="M82 74c12 6 40 6 52-2 6-4 3-11-5-12-7-1-15 2-22 1-8-1-12-6-13-13-1-9 4-17 11-20 6-3 12 0 13 5 0 3-3 3-4 1-1-2-4-3-6-1-5 4-6 12-2 18 4 6 12 6 20 5 11-1 21 1 23 9 2 10-14 18-37 18-13 0-22-3-30-9z"/>
-    </g>
-    <path d="M54 25l-4-2M106 25l4-2" stroke="#7A5A3A" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="57" cy="27" r="1" fill="#3A2A22"/><circle cx="103" cy="27" r="1" fill="#3A2A22"/>
-    <path d="M40 70c8-4 18-4 26 0M120 70c-8-4-18-4-26 0" fill="none" stroke="#B7A790" stroke-width="0.9"/>
-  </svg>`;
+  const PEARL = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#ltPearl)"/>`;
+  const PEARL_DEFS = '<defs><radialGradient id="ltPearl" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#E9E1D8"/><stop offset="1" stop-color="#A99C92"/></radialGradient></defs>';
 
-  const FLOWERS = `<svg class="lt-flowers" viewBox="0 0 120 260" aria-hidden="true">
-    <g fill="none" stroke="#5C6B3C" stroke-width="1.6" stroke-linecap="round">
-      <path d="M60 250C58 200 56 150 52 110"/><path d="M58 200c-12-20-14-40-10-60"/><path d="M62 190c14-18 20-40 18-62"/>
-      <path d="M40 240c4-30 10-60 14-90" opacity=".7"/>
-    </g>
-    <g fill="#F7F3EA" stroke="#CFC5B3" stroke-width=".8">
-      <path d="M44 60c-10-18-6-40 8-48 10 10 10 34 0 50z"/><path d="M66 70c4-20 18-34 34-32 0 14-14 30-32 34z"/>
-      <path d="M30 120c-6-14-2-30 10-34 6 8 4 24-6 34z"/><ellipse cx="84" cy="108" rx="9" ry="13" transform="rotate(25 84 108)"/>
-      <circle cx="40" cy="150" r="6"/><circle cx="50" cy="160" r="5"/><circle cx="36" cy="164" r="5"/><circle cx="46" cy="172" r="4"/>
-    </g>
-    <g fill="#6E0C17" stroke="#4E0710" stroke-width=".8">
-      <path d="M60 104c-16-4-26-18-20-30 12-6 26 4 28 20 0 6-3 10-8 10z"/>
-      <path d="M70 128c14-6 30 0 32 14-8 10-24 8-32-4-2-4-2-8 0-10z"/>
-      <path d="M44 96c-14 2-26-6-26-18 10-8 24-4 30 8 2 4 0 9-4 10z"/>
-    </g>
-    <g fill="#F3D27A"><circle cx="58" cy="92" r="2.4"/><circle cx="86" cy="138" r="2.2"/><circle cx="34" cy="84" r="2"/></g>
-    <g fill="#EDE6D8" stroke="#C9BCA6" stroke-width=".6"><circle cx="72" cy="168" r="3"/><circle cx="76" cy="178" r="2.6"/><circle cx="70" cy="186" r="2.4"/><circle cx="74" cy="196" r="2.2"/><circle cx="68" cy="204" r="2"/></g>
-  </svg>`;
-
-  /** Scalloped "lace" polygon: a triangle whose two slanted edges carry scallops. */
-  function laceSvg({ width = 400, height = 120, pointing = 'down', color = '#5E0A15', holes = '#7E1424', cls = '' } = {}) {
-    const W = width;
-    const H = height;
-    const apexY = pointing === 'down' ? H - 8 : 8;
-    const baseY = pointing === 'down' ? 0 : H;
-    const pts = [[0, baseY], [W / 2, apexY], [W, baseY]];
-    const circles = [];
-    const holesArr = [];
-    const steps = 18;
-    [[pts[0], pts[1]], [pts[1], pts[2]]].forEach(([a, b]) => {
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        const x = a[0] + (b[0] - a[0]) * t;
-        const y = a[1] + (b[1] - a[1]) * t;
-        circles.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(W / steps / 3.1).toFixed(1)}"/>`);
-        if (i < steps) {
-          const dir = pointing === 'down' ? -1 : 1;
-          const ix = x + (b[0] - a[0]) / steps / 2;
-          const iy = y + (b[1] - a[1]) / steps / 2 + dir * 10;
-          holesArr.push(`<circle cx="${ix.toFixed(1)}" cy="${iy.toFixed(1)}" r="2.2"/>`);
-        }
-      }
-    });
-    return `<svg class="lt-lace ${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-      <g fill="${color}">${circles.join('')}<polygon points="${pts.map((p) => p.join(',')).join(' ')}"/></g>
-      <g fill="${holes}">${holesArr.join('')}</g>
-    </svg>`;
+  function iconHtml(key) {
+    if (IMG_ICONS[key]) return `<img src="${artSrc(IMG_ICONS[key])}" alt="" />`;
+    return ICONS[key] || ICONS.heart;
   }
 
   /* ---------- data shaping per link (/, /nha-trai/, /nha-gai/) ---------- */
@@ -278,27 +322,26 @@
 
   function renderSaveDate(m) {
     return sectionWrap('saveDate', m.sec.saveDate, 'lt-savedate', `
-      <h2 class="lt-script lt-savedate-title lt-reveal">Save the Date</h2>
-      <figure class="lt-frame lt-reveal"><img src="${esc(m.img.cover)}" alt="Ảnh cưới" /></figure>
-      <p class="lt-couple-caps lt-reveal">${esc(m.firstGiven)} &amp; ${esc(m.secondGiven)}</p>
-      <p class="lt-date-plain lt-reveal">${esc(m.mainDot)}</p>
-      <div class="lt-reveal">${ORNAMENT}</div>
+      <h2 class="lt-script lt-savedate-title fx fx-wipe fx-solo">Save the Date</h2>
+      <figure class="lt-frame"><img src="${esc(m.img.cover)}" alt="Ảnh cưới" /></figure>
+      <div class="lt-group">
+        <p class="lt-couple-caps fx fx-blur" style="--d:150ms">${esc(m.firstGiven)} &amp; ${esc(m.secondGiven)}</p>
+        <p class="lt-date-plain fx fx-blur" style="--d:450ms">${esc(m.mainDot)}</p>
+        <div class="fx fx-line" style="--d:750ms">${ORNAMENT}</div>
+      </div>
     `);
   }
 
   function renderAnnounce(m) {
     return sectionWrap('announce', m.sec.announce, 'lt-announce', `
-      <div class="lt-reveal lt-swans-wrap">${SWANS}</div>
-      <div class="lt-announce-stage lt-reveal">
-        <div class="lt-mini-envelope">${laceSvg({ width: 300, height: 70, pointing: 'down', cls: 'lt-mini-lace' })}</div>
-        ${FLOWERS}
-        <div class="lt-card-shadow">
-          <div class="lt-scallop-card">
-            <p class="lt-announce-kicker">${nl2br(m.texts.announceTitle)}</p>
-            <p class="lt-script lt-announce-name">${esc(m.firstGiven)}</p>
-            <div class="lt-announce-rings">${ICONS.rings}</div>
-            <p class="lt-script lt-announce-name">${esc(m.secondGiven)}</p>
-          </div>
+      <div class="lt-swans-wrap fx fx-swan fx-solo"><img src="${artSrc('swans')}" alt="" /></div>
+      <div class="lt-ann lt-group">
+        <img class="lt-ann-bg fx fx-rise" src="${artSrc('announce')}" alt="" />
+        <div class="lt-ann-card">
+          <p class="lt-ann-kicker fx fx-blur" style="--d:700ms">${nl2br(m.texts.announceTitle)}</p>
+          <p class="lt-script lt-ann-name is-first fx fx-blur" style="--d:1150ms">${esc(m.firstGiven)}</p>
+          <div class="lt-ann-rings fx fx-zoom" style="--d:1550ms">${CARD_RINGS}</div>
+          <p class="lt-script lt-ann-name is-second fx fx-blur" style="--d:1950ms">${esc(m.secondGiven)}</p>
         </div>
       </div>
     `);
@@ -306,56 +349,83 @@
 
   function renderCeremony(m) {
     const blocks = m.ceremonies.map((c, idx) => `
-      <div class="lt-ceremony-block lt-reveal">
-        <h3 class="lt-caps-title">${m.ceremonies.length > 1 ? esc(c.name) : 'Hôn lễ cử hành'}</h3>
-        ${m.ceremonies.length > 1 ? '' : `<p class="lt-caps-sub">${esc(c.name)}</p>`}
-        <p class="lt-caps-small">Vào lúc: ${esc(c.time)}</p>
-        <div class="lt-weekday-row"><span>${esc(c.weekday)}</span><i></i><span>${esc(c.date)}</span></div>
-        <p class="lt-lunar">${esc(c.lunar)}</p>
-        <p class="lt-caps-venue">Tại: ${esc(c.venue)}</p>
+      <div class="lt-ceremony-block lt-group">
+        <h3 class="lt-caps-title fx fx-blur">${m.ceremonies.length > 1 ? esc(c.name) : 'Hôn lễ cử hành'}</h3>
+        ${m.ceremonies.length > 1 ? '' : `<p class="lt-caps-sub fx fx-blur" style="--d:200ms">${esc(c.name)}</p>`}
+        <p class="lt-caps-small fx fx-blur" style="--d:350ms">Vào lúc: ${esc(c.time)}</p>
+        <div class="lt-weekday-row">
+          <b class="lt-hline is-top fx fx-line" style="--d:600ms"></b>
+          <span class="fx fx-left" style="--d:1100ms">${esc(c.weekday)}</span>
+          <i class="fx fx-vline" style="--d:800ms"></i>
+          <span class="fx fx-right" style="--d:1100ms">${esc(c.date)}</span>
+          <b class="lt-hline is-bottom fx fx-line" style="--d:600ms"></b>
+        </div>
+        <p class="lt-lunar fx fx-blur" style="--d:1450ms">${esc(c.lunar)}</p>
+        <p class="lt-caps-venue fx fx-blur" style="--d:1750ms">Tại: ${esc(c.venue)}</p>
       </div>
-      ${idx < m.ceremonies.length - 1 ? `<div class="lt-reveal">${ORNAMENT}</div>` : ''}
+      ${idx < m.ceremonies.length - 1 ? `<div class="fx fx-line fx-solo lt-sep">${ORNAMENT}</div>` : ''}
     `).join('');
     return sectionWrap('ceremony', m.sec.ceremony, 'lt-ceremony', blocks);
   }
 
+  function petals(n) {
+    let html = '';
+    for (let i = 0; i < n; i++) {
+      const left = (i * 97) % 100;
+      const size = 7 + ((i * 37) % 7);
+      const dur = 6 + ((i * 53) % 50) / 10;
+      const delay = -((i * 71) % 90) / 10;
+      const rot = (i * 47) % 360;
+      html += `<span style="left:${left}%;width:${size}px;height:${Math.round(size * 0.7)}px;animation-duration:${dur}s;animation-delay:${delay}s;--rot:${rot}deg"></span>`;
+    }
+    return `<div class="lt-petals" aria-hidden="true">${html}</div>`;
+  }
+
   function renderWide(m) {
     return sectionWrap('widePhoto', m.sec.widePhoto, 'lt-wide', `
-      <img class="lt-wide-img" src="${esc(m.img.wide)}" alt="Ảnh cưới" loading="lazy" data-lt-zoom />
+      <div class="lt-wide-box lt-group">
+        <img class="lt-wide-img fx fx-kenburns" src="${esc(m.img.wide)}" alt="Ảnh cưới" loading="lazy" data-lt-zoom />
+        ${petals(18)}
+      </div>
     `);
   }
 
   function renderFamilies(m) {
-    const cols = m.families.map((f) => `
+    const cols = m.families.map((f, i) => `
       <div class="lt-family-col">
-        <p class="lt-family-label">${esc(f.label)}</p>
-        <p class="lt-family-parent">${esc(f.parent)}</p>
-        <p class="lt-family-addr">${f.addrHtml}</p>
-      </div>`).join('<div class="lt-family-divider" aria-hidden="true"></div>');
-    return sectionWrap('families', m.sec.families, 'lt-families', `<div class="lt-family-grid lt-reveal">${cols}</div>`);
+        <p class="lt-family-label fx fx-blur" style="--d:${200 + i * 250}ms">${esc(f.label)}</p>
+        <p class="lt-family-parent fx fx-blur" style="--d:${450 + i * 250}ms">${nl2br(f.parent)}</p>
+        <b class="lt-family-rule fx fx-line" style="--d:${700 + i * 250}ms"></b>
+        <p class="lt-family-addr fx fx-blur" style="--d:${850 + i * 250}ms">${f.addrHtml}</p>
+      </div>`).join('<div class="lt-family-divider fx fx-vline" aria-hidden="true"></div>');
+    return sectionWrap('families', m.sec.families, 'lt-families', `<div class="lt-family-grid lt-group">${cols}</div>`);
   }
 
   function renderParty(m) {
     const blocks = m.parties.map((p, idx) => `
-      <div class="lt-party-block lt-reveal">
-        ${m.parties.length > 1 ? `<p class="lt-party-tag">${esc(p.tag)}</p>` : ''}
-        <p class="lt-caps-small">Vào lúc</p>
-        <p class="lt-party-time">${esc(p.timeLine)}</p>
+      <div class="lt-party-block lt-group">
+        ${m.parties.length > 1 ? `<p class="lt-party-tag fx fx-zoom">${esc(p.tag)}</p>` : ''}
+        <p class="lt-caps-small fx fx-blur" style="--d:150ms">Vào lúc</p>
+        <p class="lt-party-time fx fx-blur" style="--d:350ms">${esc(p.timeLine)}</p>
         <div class="lt-date-triad">
-          <span>${esc(p.month)}</span><strong>${esc(p.day)}</strong><span>${esc(p.year)}</span>
+          <span class="fx fx-left" style="--d:900ms"><b class="lt-hline is-top fx fx-line" style="--d:600ms"></b>${esc(p.month)}<b class="lt-hline is-bottom fx fx-line" style="--d:600ms"></b></span>
+          <strong class="fx fx-bigblur" style="--d:550ms">${esc(p.day)}</strong>
+          <span class="fx fx-right" style="--d:900ms"><b class="lt-hline is-top fx fx-line" style="--d:600ms"></b>${esc(p.year)}<b class="lt-hline is-bottom fx fx-line" style="--d:600ms"></b></span>
         </div>
-        <p class="lt-lunar">${esc(p.lunar)}</p>
-        <p class="lt-caps-venue">Tại ${esc(p.venue.title)}</p>
-        <p class="lt-venue-addr">${esc(p.venue.addr)}</p>
-        ${p.venue.note ? `<p class="lt-venue-note">${esc(p.venue.note)}</p>` : ''}
-        <div class="lt-pin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></div>
-        <a class="lt-pill-btn" href="${esc(p.venue.mapUrl)}" target="_blank" rel="noopener noreferrer">Xem chỉ đường</a>
+        <p class="lt-lunar fx fx-blur" style="--d:1200ms">${esc(p.lunar)}</p>
+        <p class="lt-caps-venue fx fx-blur" style="--d:1450ms">Tại ${esc(p.venue.title)}</p>
+        <p class="lt-venue-addr fx fx-blur" style="--d:1650ms">${esc(p.venue.addr)}</p>
+        ${p.venue.note ? `<p class="lt-venue-note fx fx-blur" style="--d:1750ms">${esc(p.venue.note)}</p>` : ''}
+        <div class="lt-pin fx fx-drop" style="--d:1900ms" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5a7 7 0 0 0-7 7c0 5.2 7 12.5 7 12.5s7-7.3 7-12.5a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z"/><path d="M6.5 19.5c-1.6.5-2.5 1.1-2.5 1.8C4 22.8 7.6 24 12 24s8-1.2 8-2.7c0-.7-.9-1.3-2.5-1.8l-.6 1c1 .3 1.6.6 1.6.9 0 .7-2.9 1.4-6.5 1.4s-6.5-.7-6.5-1.4c0-.3.6-.6 1.6-.9z"/></svg></div>
+        <a class="lt-pill-btn fx fx-zoom" style="--d:2050ms" href="${esc(p.venue.mapUrl)}" target="_blank" rel="noopener noreferrer">Xem Chỉ Đường</a>
       </div>
-      ${idx < m.parties.length - 1 ? `<div class="lt-reveal">${ORNAMENT}</div>` : ''}
+      ${idx < m.parties.length - 1 ? `<div class="fx fx-line fx-solo lt-sep">${ORNAMENT}</div>` : ''}
     `).join('');
     return sectionWrap('party', m.sec.party, 'lt-party', `
-      <div class="lt-party-icon lt-reveal">${ICONS.rings}${ICONS.heart}</div>
-      <p class="lt-party-lead lt-reveal">${nl2br(m.texts.partyLead)}</p>
+      <div class="lt-group">
+        <img class="lt-couple-img fx fx-draw" src="${artSrc('couple')}" alt="" />
+        <p class="lt-party-lead fx fx-blur" style="--d:900ms">${nl2br(m.texts.partyLead)}</p>
+      </div>
       ${blocks}
     `);
   }
@@ -369,17 +439,16 @@
     for (let i = 0; i < offset; i++) cells.push('<span class="lt-cal-cell is-empty"></span>');
     for (let d = 1; d <= days; d++) {
       const marked = m.marks.has(d);
-      cells.push(`<span class="lt-cal-cell ${marked ? 'is-marked' : ''}">${marked ? `<svg class="lt-cal-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.7 1.2 5.4 3.1 1.7-1.9 3.3-3.1 5.4-3.1 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>` : ''}<b>${d}</b></span>`);
+      cells.push(`<span class="lt-cal-cell fx fx-pop ${marked ? 'is-marked' : ''}" style="--d:${500 + (d + offset) * 22}ms">${marked ? HAND_HEART : ''}<b>${d}</b></span>`);
     }
     return sectionWrap('calendar', m.sec.calendar, 'lt-calendar', `
-      ${laceSvg({ width: 400, height: 110, pointing: 'up', cls: 'lt-roof-lace' })}
-      <div class="lt-cal-body">
-        <h3 class="lt-script lt-cal-month lt-reveal">${esc(main.monthEn)}</h3>
-        <div class="lt-cal-grid lt-reveal">
-          ${['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].map((w) => `<span class="lt-cal-head">${w}</span>`).join('')}
+      <img class="lt-roof fx fx-rise fx-solo" src="${artSrc('cal-roof')}" alt="" />
+      <div class="lt-cal-body lt-group">
+        <h3 class="lt-sig lt-cal-month fx fx-wipe">${esc(main.monthEn)}</h3>
+        <div class="lt-cal-grid">
+          ${['MON', 'TUE', 'WED', 'THUR', 'FRI', 'SAT', 'SUN'].map((w, i) => `<span class="lt-cal-head fx fx-blur" style="--d:${300 + i * 60}ms">${w}</span>`).join('')}
           ${cells.join('')}
         </div>
-        <p class="lt-cal-year lt-reveal">${esc(main.year)}</p>
       </div>
     `);
   }
@@ -388,75 +457,84 @@
     const items = m.timeline;
     if (!items.length) return '';
     const W = 300;
-    const step = 120;
-    const H = items.length * step + 50;
-    const pts = items.map((_, i) => [i % 2 === 0 ? W * 0.6 : W * 0.4, 50 + i * step]);
-    let d = `M ${W * 0.5} 0 C ${W * 0.5} 22, ${pts[0][0] - 40} ${pts[0][1] - 40}, ${pts[0][0]} ${pts[0][1]}`;
+    const step = 118;
+    const H = items.length * step + 60;
+    const pts = items.map((_, i) => [i % 2 === 0 ? W * 0.58 : W * 0.4, 62 + i * step]);
+    let d = `M ${W * 0.47} 0 C ${W * 0.5} 26, ${pts[0][0] + 6} ${pts[0][1] - 40}, ${pts[0][0]} ${pts[0][1]}`;
     for (let i = 1; i < pts.length; i++) {
       const [x0, y0] = pts[i - 1];
       const [x1, y1] = pts[i];
-      const swing = i % 2 === 1 ? -1 : 1;
-      d += ` C ${x0 + swing * -70} ${y0 + 50}, ${x1 + swing * 70} ${y1 - 50}, ${x1} ${y1}`;
+      // đường cong mềm dạng chữ S: lượn ra ngoài rồi vào chấm kế tiếp (giống mẫu)
+      const out = i % 2 === 1 ? 1 : -1;
+      d += ` C ${x0 + out * 70} ${y0 + step * 0.42}, ${x1 + out * 70} ${y1 - step * 0.62}, ${x1} ${y1}`;
     }
     const last = pts[pts.length - 1];
-    d += ` C ${last[0] + (items.length % 2 ? -60 : 60)} ${last[1] + 30}, ${W * 0.3} ${H - 10}, ${W * 0.22} ${H - 4}`;
+    const ld = items.length % 2 ? -1 : 1;
+    d += ` C ${last[0] - ld * 70} ${last[1] + 30}, ${W * 0.36} ${H - 34}, ${W * 0.3} ${H - 2}`;
 
     const rows = items.map((it, i) => {
       const [x, y] = pts[i];
       const top = (y / H) * 100;
       const left = (x / W) * 100;
       const even = i % 2 === 0;
+      const t = 500 + i * 700;
       return `
-        <span class="lt-tl-dot" style="top:${top}%;left:${left}%;"></span>
-        <div class="lt-tl-text ${even ? 'is-right' : 'is-left'} lt-reveal" style="top:${top}%;${even ? `left:${left + 5}%` : `right:${100 - left + 5}%`};">
+        <span class="lt-tl-dot fx fx-pop" style="top:${top}%;left:${left}%;--d:${t}ms"></span>
+        <div class="lt-tl-text ${even ? 'is-right' : 'is-left'} fx fx-blur" style="top:${top}%;${even ? `left:${left + 6}%` : `right:${100 - left + 6}%`};--d:${t + 200}ms">
           <p class="lt-tl-time">${esc(it.time)}</p>
           <p class="lt-tl-label">${esc(it.label)}</p>
         </div>
-        <div class="lt-tl-icon ${even ? 'is-left' : 'is-right'} lt-reveal" style="top:${top}%;">${ICONS[it.icon] || ICONS.heart}</div>
+        <div class="lt-tl-icon ${even ? 'is-left' : 'is-right'} fx fx-blur" style="top:${top}%;--d:${t + 350}ms">${iconHtml(it.icon)}</div>
       `;
     }).join('');
     return sectionWrap('timeline', m.sec.timeline, 'lt-timeline', `
-      <h3 class="lt-script lt-sec-script lt-reveal">Timeline</h3>
-      <div class="lt-tl-stage" style="aspect-ratio:${W}/${H};">
-        <svg class="lt-tl-path" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <h3 class="lt-sig lt-sec-sig fx fx-wipe fx-solo">Timeline</h3>
+      <div class="lt-tl-stage lt-group" style="aspect-ratio:${W}/${H};--tl-dur:${1200 + items.length * 700}ms">
+        <svg class="lt-tl-path" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path pathLength="1" d="${d}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
         ${rows}
       </div>
     `);
   }
 
   function renderLoveStory(m) {
-    const pearls = '<svg class="lt-pearls" viewBox="0 0 60 40" aria-hidden="true"><g fill="#F4EEE6">' +
-      [[50, 4, 2.6], [44, 8, 2.2], [52, 12, 2], [38, 13, 2.4], [46, 17, 1.8], [30, 18, 2], [40, 22, 1.6], [22, 23, 1.8], [33, 27, 1.4], [14, 28, 1.6], [25, 31, 1.2], [8, 33, 1.3]]
-        .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('') + '</g></svg>';
-    const pearlLine = `<div class="lt-pearl-line" aria-hidden="true">${'<i></i>'.repeat(22)}</div>`;
+    const pearlsTop = `<svg class="lt-pearls-top fx fx-blur" style="--d:600ms" viewBox="0 0 40 60" aria-hidden="true">${PEARL_DEFS}${[[22, 4, 2.6], [32, 6, 2.4], [14, 12, 2.6], [26, 14, 2.8], [36, 18, 2.4], [8, 22, 2.2], [20, 24, 2.6], [30, 28, 2.6], [12, 32, 2.2], [24, 36, 2.4], [34, 40, 2], [18, 44, 2], [28, 50, 1.8]].map(([x, y, r]) => PEARL(x, y, r)).join('')}</svg>`;
+    let strand = '';
+    for (let i = 0; i < 14; i++) {
+      const t = i / 13;
+      strand += PEARL(r1(8 + t * 92), r1(44 - t * 36 + Math.sin(t * 6) * 3), r1(4.2 - t * 2.4));
+      if (i % 2 === 0) strand += PEARL(r1(14 + t * 84), r1(50 - t * 34), r1(2.6 - t * 1.4));
+    }
+    const pearlLine = `<svg class="lt-pearl-line" viewBox="0 0 220 12" aria-hidden="true">${PEARL_DEFS}<path d="M4 6h212" stroke="#C9BDB2" stroke-width=".8"/>${Array.from({ length: 23 }, (_, i) => PEARL(10 + i * 9, 6, i % 2 ? 2.2 : 3.4)).join('')}</svg>`;
     return sectionWrap('loveStory', m.sec.loveStory, 'lt-love', `
-      <h3 class="lt-script lt-love-title lt-reveal">Love Story</h3>
-      <div class="lt-love-row lt-reveal">
-        <figure class="lt-polaroid tilt-left" data-lt-zoom-src="${esc(m.img.groom)}"><img src="${esc(m.img.groom)}" alt="Chú rể" loading="lazy" /></figure>
-        <div class="lt-love-caption"><p class="lt-script">Chú Rể</p><p class="lt-caps-light">${esc(m.ctxGroomGiven)}</p></div>
+      <div class="lt-love-head lt-group"><h3 class="lt-script lt-love-title fx fx-wipe">Love Story</h3>${pearlsTop}</div>
+      <div class="lt-love-row lt-group">
+        <div class="lt-polaroid-wrap fx fx-fly-l"><figure class="lt-polaroid tilt-left" data-lt-zoom-src="${esc(m.img.groom)}"><img src="${esc(m.img.groom)}" alt="Chú rể" loading="lazy" /></figure></div>
+        <div class="lt-love-caption is-right"><p class="lt-script fx fx-right" style="--d:500ms">Chú Rể</p><p class="lt-caps-light fx fx-blur" style="--d:800ms">${esc(m.ctxGroomGiven)}</p></div>
       </div>
-      ${pearls}
-      <div class="lt-love-row is-reverse lt-reveal">
-        <div class="lt-love-caption"><p class="lt-script">Cô Dâu</p><p class="lt-caps-light">${esc(m.ctxBrideGiven)}</p></div>
-        <figure class="lt-polaroid tilt-right" data-lt-zoom-src="${esc(m.img.bride)}"><img src="${esc(m.img.bride)}" alt="Cô dâu" loading="lazy" /></figure>
+      <div class="lt-love-row is-reverse lt-group">
+        <div class="lt-love-caption is-left"><p class="lt-script fx fx-left" style="--d:500ms">Cô Dâu</p><p class="lt-caps-light fx fx-blur" style="--d:800ms">${esc(m.ctxBrideGiven)}</p>
+          <svg class="lt-pearl-strand fx fx-blur" style="--d:1100ms" viewBox="0 0 110 56" aria-hidden="true">${PEARL_DEFS}${strand}</svg></div>
+        <div class="lt-polaroid-wrap fx fx-fly-r"><figure class="lt-polaroid tilt-right" data-lt-zoom-src="${esc(m.img.bride)}"><img src="${esc(m.img.bride)}" alt="Cô dâu" loading="lazy" /></figure></div>
       </div>
-      <p class="lt-love-text lt-reveal">${nl2br(m.texts.loveStory)}</p>
-      ${pearlLine}
+      <div class="lt-group"><p class="lt-love-text fx fx-blur fx-slow">${nl2br(m.texts.loveStory)}</p>
+      <div class="fx fx-line" style="--d:900ms">${pearlLine}</div></div>
     `);
   }
 
   function renderCountdown(m) {
     return sectionWrap('countdown', m.sec.countdown, 'lt-countdown', `
-      <p class="lt-caps-small lt-reveal">Cùng đếm ngược thời gian</p>
-      <h3 class="lt-caps-title lt-reveal">Save the date</h3>
-      <div class="lt-cd-heart lt-reveal">${ICONS.heart}</div>
-      <div class="lt-cd-grid lt-reveal">
-        <div class="lt-cd-box"><b data-cd="d">00</b><span>Ngày</span></div>
-        <div class="lt-cd-box"><b data-cd="h">00</b><span>Giờ</span></div>
-        <div class="lt-cd-box"><b data-cd="m">00</b><span>Phút</span></div>
-        <div class="lt-cd-box"><b data-cd="s">00</b><span>Giây</span></div>
+      <div class="lt-group">
+        <p class="lt-caps-small fx fx-blur">Cùng đếm ngược thời gian</p>
+        <h3 class="lt-caps-title is-spaced fx fx-blur" style="--d:250ms">Save the date</h3>
+        <div class="lt-cd-heart fx fx-zoom" style="--d:500ms"><svg viewBox="0 0 64 58" aria-hidden="true"><path d="M32 53S6 37 6 20A13 13 0 0 1 32 15a13 13 0 0 1 26 5c0 17-26 33-26 33z" fill="#fff" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/></svg></div>
+        <div class="lt-cd-grid">
+          <div class="lt-cd-box fx fx-pop" style="--d:700ms"><b data-cd="d">00</b><span>Ngày</span></div>
+          <div class="lt-cd-box fx fx-pop" style="--d:820ms"><b data-cd="h">00</b><span>Giờ</span></div>
+          <div class="lt-cd-box fx fx-pop" style="--d:940ms"><b data-cd="m">00</b><span>Phút</span></div>
+          <div class="lt-cd-box fx fx-pop" style="--d:1060ms"><b data-cd="s">00</b><span>Giây</span></div>
+        </div>
+        <div class="lt-cd-orn fx fx-line" style="--d:1250ms"><svg viewBox="0 0 200 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M30 12c-8-8-20-6-20 0s10 6 12 0M170 12c8-8 20-6 20 0s-10 6-12 0M30 12h52M118 12h52"/><path d="M100 18s-7-4.5-7-9a3.6 3.6 0 0 1 7-1 3.6 3.6 0 0 1 7 1c0 4.5-7 9-7 9z" fill="currentColor"/><path d="M88 13s-4-2.6-4-5.2a2 2 0 0 1 4-.6 2 2 0 0 1 4 .6c0 2.6-4 5.2-4 5.2zM112 13s-4-2.6-4-5.2a2 2 0 0 1 4-.6 2 2 0 0 1 4 .6c0 2.6-4 5.2-4 5.2z"/></svg></div>
       </div>
-      <div class="lt-reveal">${ORNAMENT}</div>
     `);
   }
 
@@ -466,7 +544,7 @@
       <figure class="lt-album-item lt-reveal" data-lt-album="${idx}"><img src="${esc(it.url)}" alt="${esc(it.caption || 'Ảnh cưới')}" loading="lazy" /></figure>
     `).join('');
     return sectionWrap('album', m.sec.album, 'lt-album', `
-      <div class="lt-album-head lt-reveal"><h3 class="lt-script">Album hình cưới</h3><i></i>${HEART_FILL}</div>
+      <div class="lt-album-head lt-group"><h3 class="lt-sig fx fx-wipe">Album hình cưới</h3><i class="fx fx-line" style="--d:500ms"></i><span class="fx fx-zoom" style="--d:900ms">${HEART_FILL}</span></div>
       <p class="lt-album-intro lt-reveal">${nl2br(m.texts.albumIntro)}</p>
       <div class="lt-album-grid">${items}</div>
     `);
@@ -755,20 +833,35 @@
 
   function observeReveals(isPreview) {
     if (revealIo) revealIo.disconnect();
-    const els = root.querySelectorAll('.lt-reveal');
+    const els = root.querySelectorAll('.lt-reveal, .lt-group, .fx-solo');
     if (isPreview || !('IntersectionObserver' in window)) {
       els.forEach((el) => el.classList.add('in'));
       return;
     }
+    // Phần tử đang bị clip-path che kín không "giao" với màn hình -> theo dõi qua phần tử cha
+    const targets = new Map();
+    els.forEach((el) => {
+      const watch = el.classList.contains('fx-solo') ? el.parentElement : el;
+      if (!targets.has(watch)) targets.set(watch, []);
+      targets.get(watch).push(el);
+    });
     revealIo = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
-        if (en.isIntersecting) {
-          en.target.classList.add('in');
-          revealIo.unobserve(en.target);
-        }
+        if (!en.isIntersecting) return;
+        (targets.get(en.target) || []).forEach((el) => el.classList.add('in'));
+        revealIo.unobserve(en.target);
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    els.forEach((el) => revealIo.observe(el));
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
+    targets.forEach((_, el) => revealIo.observe(el));
+  }
+
+
+  const FRAME_START = 0.64;
+  function startFrameZoom() {
+    if (!root || !root.classList.contains('lt-await-open')) return;
+    root.classList.remove('lt-await-open');
+    root.classList.add('lt-zooming');
+    setTimeout(() => { if (root) root.classList.remove('lt-zooming'); }, 3800);
   }
 
   function openCover() {
@@ -791,22 +884,28 @@
         }
         const pr = paper.getBoundingClientRect();
         const w = frame.offsetWidth;
+        const h = frame.offsetHeight;
+        const k = FRAME_START; // khung ảnh bắt đầu nhỏ rồi phóng to ra
         if (w && top < pr.height) {
-          photo.style.setProperty('--to-left', `${left - pr.left}px`);
-          photo.style.setProperty('--to-top', `${top - pr.top}px`);
-          photo.style.setProperty('--to-w', `${w}px`);
+          photo.style.setProperty('--to-left', `${left + w * (1 - k) / 2 - pr.left}px`);
+          photo.style.setProperty('--to-top', `${top + h * (1 - k) / 2 - pr.top}px`);
+          photo.style.setProperty('--to-w', `${w * k}px`);
           photo.classList.add('has-target');
         }
       }
       cover.classList.add('is-opening');
-      setTimeout(() => { if (cover) cover.classList.add('is-fading'); }, 1900);
+      setTimeout(() => {
+        if (cover) cover.classList.add('is-fading');
+        startFrameZoom();
+      }, 1900);
       setTimeout(() => {
         if (cover) cover.classList.add('is-gone');
         window.removeEventListener('resize', onCoverResize);
       }, 2700);
     }
     // Start music right away (needs the tap), start auto-scroll after the envelope animation
-    if (window.WeddingApp) window.WeddingApp.open(3200);
+    if (!cover) startFrameZoom();
+    if (window.WeddingApp) window.WeddingApp.open(4200);
   }
 
   function bindRoot(ctx) {
@@ -910,6 +1009,7 @@
       cover = tmp.firstChild;
       document.body.appendChild(cover);
       document.documentElement.classList.add('lt-locked');
+      root.classList.add('lt-await-open');
       layoutCover();
       requestAnimationFrame(layoutCover);
       window.addEventListener('resize', onCoverResize);
@@ -917,6 +1017,7 @@
       cover.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCover(); } });
     } else {
       if (cover && !coverOpened) { cover.remove(); cover = null; }
+      if (!coverOpened) root.classList.remove('lt-await-open');
       document.documentElement.classList.remove('lt-locked');
       if (!coverOpened && !ctx.isPreviewMode && ctx.data.updatedAt) {
         coverOpened = true;
