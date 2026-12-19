@@ -64,7 +64,7 @@
   /* ---------- decorative assets ---------- */
   const r1 = (n) => Math.round(n * 10) / 10;
   // Ảnh cắt từ mẫu gốc (đã tách nền): assets/letter/*.webp
-  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220g`, (lastCtx && lastCtx.base) || '.');
+  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220h`, (lastCtx && lastCtx.base) || '.');
   const IMG_ICONS = { arch: 'tl-arch', rings: 'tl-rings', glasses: 'tl-glasses' };
 
   /* ---------- icon timeline nét chì xám, vẽ chi tiết ---------- */
@@ -558,12 +558,18 @@
   function renderAlbum(m) {
     if (!m.album.length) return '';
     const items = m.album.map((it, idx) => `
-      <figure class="lt-album-item lt-reveal" data-lt-album="${idx}"><img src="${esc(it.url)}" alt="${esc(it.caption || 'Ảnh cưới')}" loading="lazy" /></figure>
+      <figure class="lt-a3d-item" data-lt-a3d-idx="${idx}"><img src="${esc(it.url)}" alt="${esc(it.caption || 'Ảnh cưới')}" loading="${idx < 4 || idx > m.album.length - 3 ? 'eager' : 'lazy'}" draggable="false" /></figure>
     `).join('');
+    const dots = m.album.length > 1 && m.album.length <= 24
+      ? `<div class="lt-a3d-dots">${m.album.map((_, i) => `<i data-lt-a3d-dot="${i}"></i>`).join('')}</div>` : '';
     return sectionWrap('album', m.sec.album, 'lt-album', `
       <div class="lt-album-head lt-group"><h3 class="lt-sig fx fx-write">Album hình cưới</h3><i class="fx fx-line" style="--d:500ms"></i><span class="fx fx-zoom" style="--d:900ms">${HEART_FILL}</span></div>
       <p class="lt-album-intro lt-reveal">${nl2br(m.texts.albumIntro)}</p>
-      <div class="lt-album-grid">${items}</div>
+      <div class="lt-a3d" data-lt-a3d>
+        <div class="lt-a3d-stage">${items}</div>
+        ${dots}
+        <p class="lt-a3d-hint">Vuốt ngang để xem ảnh · Chạm để phóng to</p>
+      </div>
     `);
   }
 
@@ -877,7 +883,7 @@
     });
   }
   let splitTimer = null;
-  function onSplitResize() { clearTimeout(splitTimer); splitTimer = setTimeout(splitWriteLines, 150); }
+  function onSplitResize() { clearTimeout(splitTimer); splitTimer = setTimeout(() => { splitWriteLines(); if (a3d && a3d.onResize) a3d.onResize(); }, 150); }
 
   function observeReveals(isPreview) {
     if (revealIo) revealIo.disconnect();
@@ -1077,6 +1083,7 @@
     }
 
     startHearts(m.sec.hearts);
+    initAlbum3d();
     splitWriteLines();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(splitWriteLines);
     window.removeEventListener('resize', onSplitResize);
@@ -1088,7 +1095,115 @@
     if (!countdownTimer) countdownTimer = setInterval(tickCountdown, 1000);
   }
 
+  /* ---------- album 3D: ảnh xếp vòng cung, tự xoay, vuốt ngang để chuyển, chạm để phóng to ---------- */
+  let a3d = null;
+  function stopAlbum3d() {
+    if (!a3d) return;
+    cancelAnimationFrame(a3d.raf); clearTimeout(a3d.autoT); clearTimeout(a3d.resumeT);
+    if (a3d.io) a3d.io.disconnect();
+    a3d = null;
+  }
+  function initAlbum3d() {
+    stopAlbum3d();
+    const box = root && root.querySelector('[data-lt-a3d]');
+    if (!box) return;
+    const stage = box.querySelector('.lt-a3d-stage');
+    const items = [...stage.querySelectorAll('.lt-a3d-item')];
+    const dots = [...box.querySelectorAll('[data-lt-a3d-dot]')];
+    const N = items.length;
+    if (!N) return;
+    const st = a3d = { pos: 0, target: 0, raf: 0, autoT: 0, resumeT: 0, visible: false, drag: null, io: null, lastDot: -1 };
+    const wrap = (v) => { v %= N; if (v > N / 2) v -= N; if (v < -N / 2) v += N; return v; };
+    const draw = () => {
+      const w = stage.clientWidth;
+      const spread = Math.min(w * 0.36, 170);
+      items.forEach((el, i) => {
+        const o = N > 1 ? wrap(i - st.pos) : 0;
+        const a = Math.abs(o);
+        if (a > 3.2) { el.style.visibility = 'hidden'; return; }
+        el.style.visibility = '';
+        const x = Math.sign(o) * (a < 1 ? a * spread : spread + (a - 1) * spread * 0.42);
+        const rot = Math.max(-62, Math.min(62, -o * 42));
+        const z = -Math.min(a, 3) * 140;
+        el.style.transform = `translate(-50%, 0) translate3d(${x.toFixed(1)}px, 0, ${z.toFixed(1)}px) rotateY(${rot.toFixed(1)}deg)`;
+        el.style.zIndex = String(100 - Math.round(a * 10));
+        el.style.opacity = String(Math.max(0, Math.min(1, 1.35 - a * 0.38)));
+        el.style.filter = a > 0.5 ? `brightness(${(1 - Math.min(a, 3) * 0.12).toFixed(2)})` : '';
+      });
+      const cur = ((Math.round(st.pos) % N) + N) % N;
+      if (cur !== st.lastDot) { dots.forEach((d, i) => d.classList.toggle('is-on', i === cur)); st.lastDot = cur; }
+    };
+    const loop = () => {
+      st.raf = 0;
+      if (st.drag) return;
+      const d = st.target - st.pos;
+      if (Math.abs(d) < 0.002) { st.pos = st.target; draw(); return; }
+      st.pos += d * 0.09;
+      draw();
+      st.raf = requestAnimationFrame(loop);
+    };
+    const kick = () => { if (!st.raf) st.raf = requestAnimationFrame(loop); };
+    const schedule = (ms) => {
+      clearTimeout(st.autoT);
+      if (N < 2) return;
+      st.autoT = setTimeout(() => {
+        if (st.visible && !st.drag && !document.hidden) { st.target = Math.round(st.target) + 1; kick(); }
+        schedule(2800);
+      }, ms);
+    };
+    const pauseAuto = () => { clearTimeout(st.autoT); clearTimeout(st.resumeT); st.resumeT = setTimeout(() => schedule(600), 4500); };
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      cancelAnimationFrame(st.raf); st.raf = 0;
+      st.drag = { x: e.clientX, y: e.clientY, p0: st.pos, moved: 0, t: performance.now(), lastX: e.clientX, v: 0, id: e.pointerId };
+      pauseAuto();
+    });
+    stage.addEventListener('pointermove', (e) => {
+      const dg = st.drag; if (!dg || dg.id !== e.pointerId) return;
+      const dx = e.clientX - dg.x;
+      dg.moved = Math.max(dg.moved, Math.abs(dx), Math.abs(e.clientY - dg.y));
+      const now = performance.now();
+      dg.v = (e.clientX - dg.lastX) / Math.max(1, now - dg.t); dg.lastX = e.clientX; dg.t = now;
+      if (Math.abs(dx) > 6) {
+        if (!dg.captured) { try { stage.setPointerCapture(e.pointerId); } catch (_) {} dg.captured = true; }
+        st.pos = dg.p0 - dx / Math.max(120, stage.clientWidth * 0.42);
+        draw();
+      }
+    });
+    const end = (e, cancelled) => {
+      const dg = st.drag; if (!dg || dg.id !== e.pointerId) return;
+      st.drag = null;
+      if (!cancelled && dg.moved < 8) {
+        const el = e.target.closest('.lt-a3d-item');
+        if (el) {
+          const idx = parseInt(el.dataset.ltA3dIdx, 10) || 0;
+          if (Math.abs(wrap(idx - st.pos)) < 0.5) window.WeddingApp?.openLightbox(idx);
+          else st.target = st.pos + wrap(idx - st.pos);
+        }
+      } else {
+        const fling = Math.max(-2, Math.min(2, -dg.v * 2.2));
+        st.target = Math.round(st.pos + fling);
+      }
+      kick();
+    };
+    stage.addEventListener('pointerup', (e) => end(e, false));
+    stage.addEventListener('pointercancel', (e) => end(e, true));
+    dots.forEach((d) => d.addEventListener('click', () => {
+      const i = parseInt(d.dataset.ltA3dDot, 10) || 0;
+      st.target = st.pos + wrap(i - st.pos); pauseAuto(); kick();
+    }));
+    if ('IntersectionObserver' in window) {
+      st.io = new IntersectionObserver((en) => { st.visible = en[0].isIntersecting; }, { threshold: 0.25 });
+      st.io.observe(box);
+    } else st.visible = true;
+    st.onResize = draw;
+    draw();
+    schedule(2200);
+  }
+
   function destroy() {
+    stopAlbum3d();
     if (root) { root.remove(); root = null; }
     if (cover) { cover.remove(); cover = null; }
     if (hearts) { hearts.remove(); hearts = null; }

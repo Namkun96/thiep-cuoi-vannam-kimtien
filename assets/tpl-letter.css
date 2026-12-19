@@ -453,10 +453,24 @@ html[data-template="letter"].lt-locked .lt-hearts { z-index: 76; }
 .lt-album-head span { display: block; width: 16px; height: 16px; color: var(--lt-wine); }
 .lt-album-head svg { width: 16px; height: 16px; display: block; }
 .lt-album-intro { font-size: 15px; line-height: 1.6; color: var(--lt-ink); margin: 12px 0 22px !important; }
-.lt-album-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; }
-.lt-album-item { margin: 0; overflow: hidden; box-shadow: 0 8px 18px rgba(60, 10, 18, .14); cursor: zoom-in; }
-.lt-album-item img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; transition: transform .6s ease; }
-.lt-album-item:hover img { transform: scale(1.04); }
+/* album 3D (coverflow) */
+.lt-a3d { position: relative; margin: 4px -18px 0; }
+.lt-a3d-stage {
+  position: relative; height: clamp(290px, 84vw, 400px); perspective: 900px; perspective-origin: 50% 40%;
+  transform-style: preserve-3d; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; overflow: hidden;
+}
+.lt-a3d-stage:active { cursor: grabbing; }
+.lt-a3d-item {
+  position: absolute; left: 50%; top: 14px; width: min(54%, 250px); margin: 0; padding: 6px; background: #fff;
+  border-radius: 4px; box-shadow: 0 14px 28px rgba(60, 10, 18, .28); will-change: transform, opacity;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  -webkit-box-reflect: below 6px linear-gradient(transparent 72%, rgba(255, 255, 255, .22));
+}
+.lt-a3d-item img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+.lt-a3d-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 6px 24px 0; }
+.lt-a3d-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(106, 15, 26, .25); cursor: pointer; transition: background .3s, transform .3s; }
+.lt-a3d-dots i.is-on { background: var(--lt-wine); transform: scale(1.3); }
+.lt-a3d-hint { text-align: center; font-size: 12.5px; font-style: italic; color: #7A5A5F; margin-top: 10px !important; }
 
 /* ---------- 13. rsvp ---------- */
 .lt-rsvp { padding-top: 30px; }
