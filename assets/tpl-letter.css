@@ -65,15 +65,15 @@ html[data-template="letter"] .autoscroll-fab { bottom: 70px; }
 .fx {
   opacity: 0;
   transition:
-    opacity 1s ease var(--d, 0ms),
-    transform 1.15s cubic-bezier(.2,.7,.2,1) var(--d, 0ms),
-    filter 1.1s ease var(--d, 0ms),
-    clip-path 1.6s cubic-bezier(.45,.1,.25,1) var(--d, 0ms);
+    opacity 1.5s ease var(--d, 0ms),
+    transform 1.6s cubic-bezier(.2,.7,.2,1) var(--d, 0ms),
+    filter 1.6s ease var(--d, 0ms),
+    clip-path 2s cubic-bezier(.45,.1,.25,1) var(--d, 0ms);
   will-change: opacity, transform;
 }
-.fx-blur { filter: blur(8px); transform: translateY(10px) scale(1.06); }
+.fx-blur { filter: blur(10px); transform: translateY(14px) scale(1.08); }
 .fx-bigblur { filter: blur(12px); transform: scale(1.35); }
-.fx-slow { transition-duration: 1.8s, 1.8s, 1.8s, 1.6s; }
+.fx-slow { transition-duration: 2.4s, 2.4s, 2.4s, 2s; }
 .fx-rise { transform: translateY(46px); }
 .fx-swan { transform: translateY(18px) scale(.86); filter: blur(4px); }
 .fx-left { transform: translateX(-34px); filter: blur(3px); }
@@ -84,14 +84,15 @@ html[data-template="letter"] .autoscroll-fab { bottom: 70px; }
 .fx-line { opacity: 1; transform: scaleX(0); }
 .fx-vline { opacity: 1; transform: scaleY(0); transform-origin: top; }
 .fx-wipe { opacity: 1; clip-path: inset(-20% 100% -30% 0); }
-.fx-draw { opacity: 1; clip-path: inset(0 0 100% 0); transition-duration: 1s, 1s, 1s, 2.2s; }
+.fx-draw { opacity: 1; clip-path: inset(0 0 100% 0); transition-duration: 1s, 1s, 1s, 2.6s; }
 .fx-kenburns { opacity: 1; transform: scale(1.12); transition-duration: 1s, 6s, 1s, 1s; }
 .fx-fly-l { transform: translate(-60%, 45%) rotate(-32deg) scale(.8); }
 .fx-fly-r { transform: translate(60%, 45%) rotate(32deg) scale(.8); }
-.fx-fly-l, .fx-fly-r { transition-duration: 1.2s, 1.6s, 1s, 1s; }
+.fx-fly-l, .fx-fly-r { transition-duration: 1.4s, 2s, 1.2s, 1s; }
 .in .fx, .fx.in { opacity: 1; transform: none; filter: none; clip-path: inset(-20% -10% -30% -10%); }
+/* iPhone bật "Giảm chuyển động": vẫn giữ hiệu ứng hiện mờ dần, chỉ bỏ phần di chuyển */
 @media (prefers-reduced-motion: reduce) {
-  .lt-reveal, .fx { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; transition: none !important; }
+  .lt-reveal, .fx:not(.fx-line):not(.fx-vline) { transform: none !important; }
 }
 
 /* ---------- shared type ---------- */
@@ -240,9 +241,10 @@ html[data-template="letter"].lt-locked .lt-hearts { z-index: 76; }
 .lt-ceremony { padding-top: 26px; }
 .lt-weekday-row {
   position: relative; display: flex; align-items: center; justify-content: center; gap: 14px;
-  margin: 10px auto 0; padding: 8px 0; width: 74%;
+  margin: 10px auto 0; padding: 8px 0; width: 84%;
   font-weight: 600; font-size: 21px; letter-spacing: .03em; color: var(--lt-wine);
 }
+.lt-weekday-row span { white-space: nowrap; }
 .lt-weekday-row i { width: 1.6px; height: 24px; background: var(--lt-wine); }
 
 /* ---------- 5. wide photo (cánh hoa rơi) ---------- */
@@ -264,13 +266,14 @@ html[data-template="letter"].lt-locked .lt-hearts { z-index: 76; }
 .lt-wide-box .lt-wide-img { position: absolute; inset: 0; height: 100%; }
 
 /* ---------- 6. families ---------- */
-.lt-families { padding-top: 34px; padding-bottom: 20px; }
+.lt-families { padding: 34px 12px 20px; }
+.lt-nowrap { white-space: nowrap; }
 .lt-family-grid { display: grid; grid-template-columns: 1fr 1.6px 1fr; gap: 12px; align-items: stretch; }
 .lt-family-divider { background: var(--lt-wine); opacity: .85; }
 .lt-family-label { font-weight: 700; font-size: 15.5px; letter-spacing: .02em; text-transform: uppercase; color: var(--lt-wine); }
-.lt-family-parent { font-size: 14px; font-weight: 500; text-transform: uppercase; color: var(--lt-ink); margin-top: 6px !important; line-height: 1.55; }
+.lt-family-parent { text-wrap: balance; font-size: 13px; font-weight: 500; text-transform: uppercase; color: var(--lt-ink); margin-top: 6px !important; line-height: 1.55; }
 .lt-family-rule { display: block; height: 1.4px; width: 84%; margin: 6px auto 0; background: var(--lt-wine); opacity: .75; }
-.lt-family-addr { font-size: 13.5px; font-weight: 500; color: var(--lt-ink); margin-top: 8px !important; line-height: 1.45; }
+.lt-family-addr { font-size: 13px; font-weight: 500; color: var(--lt-ink); margin-top: 8px !important; line-height: 1.45; }
 
 /* ---------- 7. party ---------- */
 .lt-party { padding-top: 8px; }

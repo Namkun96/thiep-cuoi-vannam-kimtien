@@ -390,13 +390,19 @@
     `);
   }
 
+  // Chỉ cho xuống dòng ở dấu phẩy: "Thôn Cát Động, / Xã Thanh Oai" chứ không tách "Oai" ra riêng
+  function keepParts(html) {
+    return String(html).split('<br/>').map((line) => line.split(', ')
+      .map((part) => `<span class="lt-nowrap">${part}</span>`).join(', ')).join('<br/>');
+  }
+
   function renderFamilies(m) {
     const cols = m.families.map((f, i) => `
       <div class="lt-family-col">
         <p class="lt-family-label fx fx-blur" style="--d:${200 + i * 250}ms">${esc(f.label)}</p>
         <p class="lt-family-parent fx fx-blur" style="--d:${450 + i * 250}ms">${nl2br(f.parent)}</p>
         <b class="lt-family-rule fx fx-line" style="--d:${700 + i * 250}ms"></b>
-        <p class="lt-family-addr fx fx-blur" style="--d:${850 + i * 250}ms">${f.addrHtml}</p>
+        <p class="lt-family-addr fx fx-blur" style="--d:${850 + i * 250}ms">${keepParts(f.addrHtml)}</p>
       </div>`).join('<div class="lt-family-divider fx fx-vline" aria-hidden="true"></div>');
     return sectionWrap('families', m.sec.families, 'lt-families', `<div class="lt-family-grid lt-group">${cols}</div>`);
   }
@@ -831,8 +837,18 @@
     set('d', d); set('h', h); set('m', mi); set('s', s);
   }
 
+  let revealPending = false;
+  let bottomBound = false;
+  function revealAll() {
+    if (!root) return;
+    root.querySelectorAll('.lt-reveal, .lt-group, .fx-solo').forEach((el) => el.classList.add('in'));
+  }
+  function onScrollBottom() {
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 6) revealAll();
+  }
   function observeReveals(isPreview) {
     if (revealIo) revealIo.disconnect();
+    if (!bottomBound) { bottomBound = true; window.addEventListener('scroll', onScrollBottom, { passive: true }); }
     const els = root.querySelectorAll('.lt-reveal, .lt-group, .fx-solo');
     if (isPreview || !('IntersectionObserver' in window)) {
       els.forEach((el) => el.classList.add('in'));
@@ -851,7 +867,8 @@
         (targets.get(en.target) || []).forEach((el) => el.classList.add('in'));
         revealIo.unobserve(en.target);
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
+    // chỉ chạy hiệu ứng khi phần tử đã lên tới ~70% chiều cao màn hình (người xem đang nhìn tới)
+    }, { rootMargin: '0px 0px -30% 0px', threshold: 0 });
     targets.forEach((_, el) => revealIo.observe(el));
   }
 
@@ -897,6 +914,7 @@
       setTimeout(() => {
         if (cover) cover.classList.add('is-fading');
         startFrameZoom();
+        if (revealPending) { revealPending = false; observeReveals(false); }
       }, 1900);
       setTimeout(() => {
         if (cover) cover.classList.add('is-gone');
@@ -1026,7 +1044,9 @@
     }
 
     startHearts(m.sec.hearts);
-    observeReveals(ctx.isPreviewMode);
+    // Có bìa thiệp: chờ mở thiệp xong mới bắt đầu hiệu ứng chữ/ảnh (giống mẫu gốc)
+    if (wantCover) revealPending = true;
+    else { revealPending = false; observeReveals(ctx.isPreviewMode); }
     tickCountdown();
     if (!countdownTimer) countdownTimer = setInterval(tickCountdown, 1000);
   }
