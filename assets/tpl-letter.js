@@ -64,7 +64,7 @@
   /* ---------- decorative assets ---------- */
   const r1 = (n) => Math.round(n * 10) / 10;
   // Ảnh cắt từ mẫu gốc (đã tách nền): assets/letter/*.webp
-  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220a`, (lastCtx && lastCtx.base) || '.');
+  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220c`, (lastCtx && lastCtx.base) || '.');
   const IMG_ICONS = { arch: 'tl-arch', rings: 'tl-rings', glasses: 'tl-glasses' };
 
   /* ---------- icon timeline nét chì xám, vẽ chi tiết ---------- */
@@ -159,10 +159,10 @@
   };
 
   /* nhẫn cưới nét đỏ đô cho thẻ báo tin (giống mẫu: 2 nhẫn lồng + kim cương) */
-  const CARD_RINGS = `<svg viewBox="0 0 64 54" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <circle cx="23" cy="34" r="15"/><circle cx="23" cy="34" r="11.6"/>
-    <circle cx="40" cy="34" r="15"/><circle cx="40" cy="34" r="11.6"/>
-    <path d="M35 15.5l2.6-4.4h6.8l2.6 4.4-6 6.2z"/><path d="M35 15.5h12M37.6 11.1l1.8 4.4 1.6 6.2M44.4 11.1l-1.8 4.4-1.6 6.2" stroke-width="1"/>
+  const CARD_RINGS = `<svg viewBox="0 0 64 56" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="23.5" cy="36" r="15"/><circle cx="23.5" cy="36" r="11.8"/>
+    <circle cx="40.5" cy="36" r="15"/><circle cx="40.5" cy="36" r="11.8"/>
+    <path d="M34.6 16.6l2.6-4.4h6.6l2.6 4.4-5.9 5.8z"/><path d="M34.6 16.6h11.8M37.2 12.2l1.7 4.4 1.6 5.8M43.8 12.2l-1.7 4.4-1.6 5.8" stroke-width="1"/>
   </svg>`;
 
   /* trái tim vẽ tay khoanh ngày cưới (nét có đuôi chéo) */
@@ -322,7 +322,7 @@
 
   function renderSaveDate(m) {
     return sectionWrap('saveDate', m.sec.saveDate, 'lt-savedate', `
-      <h2 class="lt-script lt-savedate-title fx fx-wipe fx-solo">Save the Date</h2>
+      <h2 class="lt-script lt-savedate-title fx fx-write fx-solo">Save the Date</h2>
       <figure class="lt-frame"><img src="${esc(m.img.cover)}" alt="Ảnh cưới" /></figure>
       <div class="lt-group">
         <p class="lt-couple-caps fx fx-blur" style="--d:150ms">${esc(m.firstGiven)} &amp; ${esc(m.secondGiven)}</p>
@@ -339,9 +339,9 @@
         <img class="lt-ann-bg fx fx-rise" src="${artSrc('announce')}" alt="" />
         <div class="lt-ann-card">
           <p class="lt-ann-kicker fx fx-blur" style="--d:700ms">${nl2br(m.texts.announceTitle)}</p>
-          <p class="lt-script lt-ann-name is-first fx fx-blur" style="--d:1150ms">${esc(m.firstGiven)}</p>
-          <div class="lt-ann-rings fx fx-zoom" style="--d:1550ms">${CARD_RINGS}</div>
-          <p class="lt-script lt-ann-name is-second fx fx-blur" style="--d:1950ms">${esc(m.secondGiven)}</p>
+          <p class="lt-ann-name is-first fx fx-write" style="--d:1150ms">${esc(m.firstGiven)}</p>
+          <div class="lt-ann-rings fx fx-zoom" style="--d:1900ms">${CARD_RINGS}</div>
+          <p class="lt-ann-name is-second fx fx-write" style="--d:2300ms">${esc(m.secondGiven)}</p>
         </div>
       </div>
     `);
@@ -450,7 +450,7 @@
     return sectionWrap('calendar', m.sec.calendar, 'lt-calendar', `
       <img class="lt-roof fx fx-rise fx-solo" src="${artSrc('cal-roof')}" alt="" />
       <div class="lt-cal-body lt-group">
-        <h3 class="lt-sig lt-cal-month fx fx-wipe">${esc(main.monthEn)}</h3>
+        <h3 class="lt-sig lt-cal-month fx fx-write">${esc(main.monthEn)}</h3>
         <div class="lt-cal-grid">
           ${['MON', 'TUE', 'WED', 'THUR', 'FRI', 'SAT', 'SUN'].map((w, i) => `<span class="lt-cal-head fx fx-blur" style="--d:${300 + i * 60}ms">${w}</span>`).join('')}
           ${cells.join('')}
@@ -494,7 +494,7 @@
       `;
     }).join('');
     return sectionWrap('timeline', m.sec.timeline, 'lt-timeline', `
-      <h3 class="lt-sig lt-sec-sig fx fx-wipe fx-solo">Timeline</h3>
+      <h3 class="lt-sig lt-sec-sig fx fx-write fx-solo">Timeline</h3>
       <div class="lt-tl-stage lt-group" style="aspect-ratio:${W}/${H};--tl-dur:${1200 + items.length * 700}ms">
         <svg class="lt-tl-path" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path pathLength="1" d="${d}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
         ${rows}
@@ -512,17 +512,17 @@
     }
     const pearlLine = `<svg class="lt-pearl-line" viewBox="0 0 220 12" aria-hidden="true">${PEARL_DEFS}<path d="M4 6h212" stroke="#C9BDB2" stroke-width=".8"/>${Array.from({ length: 23 }, (_, i) => PEARL(10 + i * 9, 6, i % 2 ? 2.2 : 3.4)).join('')}</svg>`;
     return sectionWrap('loveStory', m.sec.loveStory, 'lt-love', `
-      <div class="lt-love-head lt-group"><h3 class="lt-script lt-love-title fx fx-wipe">Love Story</h3>${pearlsTop}</div>
+      <div class="lt-love-head lt-group"><h3 class="lt-script lt-love-title fx fx-write">Love Story</h3>${pearlsTop}</div>
       <div class="lt-love-row lt-group">
         <div class="lt-polaroid-wrap fx fx-fly-l"><figure class="lt-polaroid tilt-left" data-lt-zoom-src="${esc(m.img.groom)}"><img src="${esc(m.img.groom)}" alt="Chú rể" loading="lazy" /></figure></div>
-        <div class="lt-love-caption is-right"><p class="lt-script fx fx-right" style="--d:500ms">Chú Rể</p><p class="lt-caps-light fx fx-blur" style="--d:800ms">${esc(m.ctxGroomGiven)}</p></div>
+        <div class="lt-love-caption is-right"><p class="lt-script fx fx-write" style="--d:500ms">Chú Rể</p><p class="lt-caps-light fx fx-blur" style="--d:800ms">${esc(m.ctxGroomGiven)}</p></div>
       </div>
       <div class="lt-love-row is-reverse lt-group">
-        <div class="lt-love-caption is-left"><p class="lt-script fx fx-left" style="--d:500ms">Cô Dâu</p><p class="lt-caps-light fx fx-blur" style="--d:800ms">${esc(m.ctxBrideGiven)}</p>
+        <div class="lt-love-caption is-left"><p class="lt-script fx fx-write" style="--d:500ms">Cô Dâu</p><p class="lt-caps-light fx fx-blur" style="--d:800ms">${esc(m.ctxBrideGiven)}</p>
           <svg class="lt-pearl-strand fx fx-blur" style="--d:1100ms" viewBox="0 0 110 56" aria-hidden="true">${PEARL_DEFS}${strand}</svg></div>
         <div class="lt-polaroid-wrap fx fx-fly-r"><figure class="lt-polaroid tilt-right" data-lt-zoom-src="${esc(m.img.bride)}"><img src="${esc(m.img.bride)}" alt="Cô dâu" loading="lazy" /></figure></div>
       </div>
-      <div class="lt-group"><p class="lt-love-text fx fx-blur fx-slow">${nl2br(m.texts.loveStory)}</p>
+      <div class="lt-group"><p class="lt-love-text" data-lt-write-lines>${nl2br(m.texts.loveStory)}</p>
       <div class="fx fx-line" style="--d:900ms">${pearlLine}</div></div>
     `);
   }
@@ -550,7 +550,7 @@
       <figure class="lt-album-item lt-reveal" data-lt-album="${idx}"><img src="${esc(it.url)}" alt="${esc(it.caption || 'Ảnh cưới')}" loading="lazy" /></figure>
     `).join('');
     return sectionWrap('album', m.sec.album, 'lt-album', `
-      <div class="lt-album-head lt-group"><h3 class="lt-sig fx fx-wipe">Album hình cưới</h3><i class="fx fx-line" style="--d:500ms"></i><span class="fx fx-zoom" style="--d:900ms">${HEART_FILL}</span></div>
+      <div class="lt-album-head lt-group"><h3 class="lt-sig fx fx-write">Album hình cưới</h3><i class="fx fx-line" style="--d:500ms"></i><span class="fx fx-zoom" style="--d:900ms">${HEART_FILL}</span></div>
       <p class="lt-album-intro lt-reveal">${nl2br(m.texts.albumIntro)}</p>
       <div class="lt-album-grid">${items}</div>
     `);
@@ -846,6 +846,27 @@
   function onScrollBottom() {
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 6) revealAll();
   }
+  // Tách đoạn văn thành từng dòng hiển thị để "viết" lần lượt từng dòng
+  function splitWriteLines() {
+    if (!root) return;
+    root.querySelectorAll('[data-lt-write-lines]').forEach((el) => {
+      if (el.dataset.raw == null) el.dataset.raw = el.innerHTML;
+      const raw = el.dataset.raw;
+      el.innerHTML = raw.split(/<br\s*\/?>/i)
+        .map((part) => part.split(/\s+/).filter(Boolean).map((w) => `<span class="lt-w">${w}</span>`).join(' '))
+        .join('<br/>');
+      const lines = [];
+      let top = null;
+      el.querySelectorAll('.lt-w').forEach((w) => {
+        if (top === null || Math.abs(w.offsetTop - top) > 4) { lines.push([]); top = w.offsetTop; }
+        lines[lines.length - 1].push(w.innerHTML);
+      });
+      el.innerHTML = lines.map((ws, i) => `<span class="lt-wline fx fx-write" style="--d:${200 + i * 1300}ms">${ws.join(' ')}</span>`).join('');
+    });
+  }
+  let splitTimer = null;
+  function onSplitResize() { clearTimeout(splitTimer); splitTimer = setTimeout(splitWriteLines, 150); }
+
   function observeReveals(isPreview) {
     if (revealIo) revealIo.disconnect();
     if (!bottomBound) { bottomBound = true; window.addEventListener('scroll', onScrollBottom, { passive: true }); }
@@ -1044,6 +1065,10 @@
     }
 
     startHearts(m.sec.hearts);
+    splitWriteLines();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(splitWriteLines);
+    window.removeEventListener('resize', onSplitResize);
+    window.addEventListener('resize', onSplitResize);
     // Có bìa thiệp: chờ mở thiệp xong mới bắt đầu hiệu ứng chữ/ảnh (giống mẫu gốc)
     if (wantCover) revealPending = true;
     else { revealPending = false; observeReveals(ctx.isPreviewMode); }
