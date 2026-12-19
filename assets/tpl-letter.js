@@ -64,7 +64,7 @@
   /* ---------- decorative assets ---------- */
   const r1 = (n) => Math.round(n * 10) / 10;
   // Ảnh cắt từ mẫu gốc (đã tách nền): assets/letter/*.webp
-  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220f`, (lastCtx && lastCtx.base) || '.');
+  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220g`, (lastCtx && lastCtx.base) || '.');
   const IMG_ICONS = { arch: 'tl-arch', rings: 'tl-rings', glasses: 'tl-glasses' };
 
   /* ---------- icon timeline nét chì xám, vẽ chi tiết ---------- */
@@ -543,7 +543,6 @@
     return sectionWrap('countdown', m.sec.countdown, 'lt-countdown', `
       <div class="lt-group">
         <p class="lt-caps-small fx fx-blur">Cùng đếm ngược thời gian</p>
-        <h3 class="lt-caps-title is-spaced fx fx-blur" style="--d:250ms">Save the date</h3>
         <div class="lt-cd-heart fx fx-zoom" style="--d:500ms"><svg viewBox="0 0 64 58" aria-hidden="true"><path d="M32 53S6 37 6 20A13 13 0 0 1 32 15a13 13 0 0 1 26 5c0 17-26 33-26 33z" fill="#fff" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/></svg></div>
         <div class="lt-cd-grid">
           <div class="lt-cd-box fx fx-pop" style="--d:700ms"><b data-cd="d">00</b><span>Ngày</span></div>
@@ -1037,6 +1036,7 @@
     root.innerHTML = `
       <main class="lt-page">
         ${renderSaveDate(m)}
+        ${renderCountdown(m)}
         ${renderAnnounce(m)}
         ${renderCeremony(m)}
         ${renderWide(m)}
@@ -1045,7 +1045,6 @@
         ${renderCalendar(m)}
         ${renderTimeline(m)}
         ${renderLoveStory(m)}
-        ${renderCountdown(m)}
         ${renderAlbum(m)}
         ${renderRsvp(m, ctx)}
         ${renderThanks(m)}

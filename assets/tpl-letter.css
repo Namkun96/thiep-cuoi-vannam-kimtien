@@ -430,7 +430,7 @@ html[data-template="letter"].lt-locked .lt-hearts { z-index: 76; }
 .lt-pearl-line { display: block; width: 190px; height: 12px; margin: 22px auto 0; }
 
 /* ---------- 11. countdown ---------- */
-.lt-countdown { padding-top: 40px; }
+.lt-countdown { padding-top: 14px; }
 .lt-countdown .lt-caps-small { font-size: 13.5px; letter-spacing: .1em; color: #4E0E16; }
 .lt-cd-heart { width: 66px; height: 60px; margin: 6px auto 4px; color: #5C0E18; filter: drop-shadow(0 4px 6px rgba(60,10,18,.25)); }
 .lt-cd-heart svg { width: 100%; height: 100%; overflow: visible; }
