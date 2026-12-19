@@ -111,8 +111,6 @@ html[data-template="letter"] .autoscroll-fab { bottom: 70px; }
 .fx-fly-l, .fx-fly-r { transition-duration: .6s, .85s, .6s, .6s; }
 .in .fx, .fx.in { opacity: 1; transform: none; filter: none; clip-path: inset(-20% -10% -30% -10%); }
 /* bao thư: viết chữ chậm hơn, khớp nhịp cuộn tự động */
-.lt-announce { --dk: .9; }
-.lt-announce .fx-write { --wd: 1.9s; }
 /* các phần không cần hiệu ứng: hiện ngay để khách không phải chờ */
 .lt-static .fx:not(.fx-keep), .lt-static .lt-reveal {
   opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important;
@@ -253,7 +251,7 @@ html[data-template="letter"].lt-locked .lt-hearts { z-index: 76; }
 }
 
 /* ---------- 2. save the date ---------- */
-.lt-savedate { padding-top: 14px; }
+.lt-savedate { padding-top: 14px; padding-bottom: 12px; }
 .lt-savedate-title { font-size: 56px; margin: 0 0 10px; padding: 0 10px; line-height: 1.15; }
 .lt-frame {
   margin: 0 auto; aspect-ratio: 3 / 4;
@@ -433,7 +431,7 @@ html[data-template="letter"].lt-locked .lt-hearts { z-index: 76; }
 .lt-pearl-line { display: block; width: 190px; height: 12px; margin: 22px auto 0; }
 
 /* ---------- 11. countdown ---------- */
-.lt-countdown { padding-top: 14px; }
+.lt-countdown { padding-top: 0; padding-bottom: 10px; }
 .lt-countdown .lt-caps-small { font-size: 13.5px; letter-spacing: .1em; color: #4E0E16; }
 .lt-cd-heart { width: 66px; height: 60px; margin: 6px auto 4px; color: #5C0E18; filter: drop-shadow(0 4px 6px rgba(60,10,18,.25)); }
 .lt-cd-heart svg { width: 100%; height: 100%; overflow: visible; }
@@ -445,7 +443,7 @@ html[data-template="letter"].lt-locked .lt-hearts { z-index: 76; }
   font-size: 25px; font-weight: 500; box-shadow: 0 6px 14px rgba(60,10,18,.25);
 }
 .lt-cd-box span { font-size: 14px; font-weight: 500; color: var(--lt-ink); }
-.lt-cd-orn { width: 180px; margin: 16px auto 0; color: #6E4A50; }
+.lt-cd-orn { width: 180px; margin: 10px auto 0; color: #6E4A50; }
 .lt-cd-orn svg { width: 100%; height: auto; display: block; }
 
 /* ---------- 12. album ---------- */
@@ -488,19 +486,16 @@ select.lt-input {
   background-image: linear-gradient(45deg, transparent 50%, var(--lt-wine) 50%), linear-gradient(135deg, var(--lt-wine) 50%, transparent 50%);
   background-position: calc(100% - 22px) 19px, calc(100% - 16px) 19px; background-size: 6px 6px; background-repeat: no-repeat;
 }
-.lt-wishes { margin: 22px 0 4px; padding: 14px 12px 12px; border-radius: 16px; background: rgba(255,255,255,.6); border: 1px solid rgba(106,15,26,.18); box-shadow: 0 8px 20px rgba(60,10,18,.08); text-align: center; }
+.lt-wishes { margin: 20px -22px 0; }
 .lt-wishes[hidden] { display: none; }
-.lt-wishes-title { font-weight: 600; font-size: 13.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--lt-wine); margin-bottom: 10px !important; }
-.lt-wishes-title span { font-weight: 500; opacity: .7; letter-spacing: 0; }
-.lt-wish-view { position: relative; height: 260px; overflow: hidden; touch-action: pan-y;
-  -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
-.lt-wish-view.is-static { height: auto; -webkit-mask-image: none; mask-image: none; }
-.lt-wish-track { will-change: transform; }
-.lt-wish-card { margin: 0 2px 10px; padding: 10px 12px; border-radius: 12px; background: #fff; box-shadow: 0 3px 10px rgba(60,10,18,.07); }
-.lt-wish-msg { font-family: var(--lt-hand); font-size: 17px; line-height: 1.5; color: #4A1A20; overflow-wrap: anywhere; }
-.lt-wish-from { margin-top: 4px !important; font-size: 13px; color: var(--lt-wine); }
-.lt-wish-from b { font-weight: 700; }
-.lt-wish-from span { display: block; font-size: 12px; color: #8A6A6F; margin-top: 1px; }
+.lt-wish-view { overflow: hidden; padding: 6px 0 10px; touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.lt-wish-track { display: flex; width: max-content; will-change: transform; }
+.lt-wish-set { display: flex; gap: 12px; padding-right: 12px; }
+.lt-wish-card { width: 236px; flex: none; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.85); border: 1px solid rgba(106,15,26,.14); box-shadow: 0 4px 12px rgba(60,10,18,.08); text-align: left; }
+.lt-wish-from { font-weight: 700; font-size: 14px; color: var(--lt-wine); margin-bottom: 3px !important; }
+.lt-wish-msg { font-family: var(--lt-hand); font-size: 16.5px; line-height: 1.45; color: #4A1A20; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .lt-input:focus { border-color: var(--lt-wine); box-shadow: 0 0 0 3px rgba(106,15,26,.12); }
 .lt-solid-btn {
   height: 46px; border-radius: 999px; border: 0; cursor: pointer;
@@ -546,3 +541,7 @@ html[data-template="letter"] .lt-root::after {
   50% { transform: translate3d(var(--sway), 50vh, 0) rotate(15deg); }
   100% { transform: translate3d(0, 108vh, 0) rotate(-10deg); }
 }
+
+/* popup cảm ơn sau khi gửi lời chúc: chỉ hiện nội dung, không ảnh */
+html[data-template="letter"] .rsvp-thanks-photo { display: none; }
+html[data-template="letter"] .rsvp-thanks-body { padding: 44px 24px 28px; }

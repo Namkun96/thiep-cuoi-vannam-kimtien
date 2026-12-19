@@ -64,7 +64,7 @@
   /* ---------- decorative assets ---------- */
   const r1 = (n) => Math.round(n * 10) / 10;
   // Ảnh cắt từ mẫu gốc (đã tách nền): assets/letter/*.webp
-  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220j`, (lastCtx && lastCtx.base) || '.');
+  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220k`, (lastCtx && lastCtx.base) || '.');
   const IMG_ICONS = { arch: 'tl-arch', rings: 'tl-rings', glasses: 'tl-glasses' };
 
   /* ---------- icon timeline nét chì xám, vẽ chi tiết ---------- */
@@ -343,9 +343,9 @@
   }
 
   function renderAnnounce(m) {
-    return sectionWrap('announce', m.sec.announce, 'lt-announce', `
+    return sectionWrap('announce', m.sec.announce, 'lt-announce lt-static', `
       <div class="lt-swans-wrap fx fx-swan fx-solo"><img src="${artSrc('swans')}" alt="" /></div>
-      <div class="lt-ann lt-group lt-late">
+      <div class="lt-ann lt-group">
         <img class="lt-ann-bg fx fx-rise" src="${artSrc('announce')}" alt="" />
         <div class="lt-ann-card">
           <p class="lt-ann-kicker fx fx-write" style="--d:700ms">${nl2br(m.announceTitle)}</p>
@@ -606,7 +606,6 @@
         ${giftBtn}
       </form>
       <div class="lt-wishes" data-lt-wishes hidden>
-        <p class="lt-wishes-title">Lời chúc gần đây <span data-lt-wish-count></span></p>
         <div class="lt-wish-view" data-lt-wish-view><div class="lt-wish-track" data-lt-wish-track></div></div>
       </div>
     `);
@@ -887,7 +886,7 @@
     });
   }
   let splitTimer = null;
-  function onSplitResize() { clearTimeout(splitTimer); splitTimer = setTimeout(() => { splitWriteLines(); if (a3d && a3d.onResize) a3d.onResize(); }, 150); }
+  function onSplitResize() { clearTimeout(splitTimer); splitTimer = setTimeout(() => { splitWriteLines(); if (a3d && a3d.onResize) a3d.onResize(); if (wishCtl && wishCtl.onResize) wishCtl.onResize(); }, 150); }
 
   let revealIoLate = null;
   function observeReveals(isPreview) {
@@ -1225,38 +1224,33 @@
     if (!box) return;
     const view = box.querySelector('[data-lt-wish-view]');
     const track = box.querySelector('[data-lt-wish-track]');
-    const count = box.querySelector('[data-lt-wish-count]');
-    const st = wishCtl = { list: [], timer: 0, onData: null, paused: false, y: 0, loop: 0, raf: 0, last: 0, resume: 0 };
-    const card = (w) => `<div class="lt-wish-card"><p class="lt-wish-msg">“${esc(w.msg)}”</p><p class="lt-wish-from"><b>${esc(w.name)}</b>${w.tag ? `<span>${esc(w.tag)}</span>` : ''}</p></div>`;
+    const st = wishCtl = { list: [], onData: null, paused: false, x: 0, loop: 0, raf: 0, last: 0, resume: 0 };
+    const card = (w) => `<div class="lt-wish-card"><p class="lt-wish-from">${esc(w.name)}</p><p class="lt-wish-msg">${esc(w.msg)}</p></div>`;
     const build = () => {
       const n = st.list.length;
       box.hidden = !n;
-      if (!n) { track.innerHTML = ''; return; }
-      count.textContent = `(${n})`;
+      if (!n) { track.innerHTML = ''; st.loop = 0; return; }
       const one = st.list.map(card).join('');
-      track.innerHTML = `<div class="lt-wish-set">${one}</div>`;
-      const fits = track.scrollHeight <= view.clientHeight;
-      view.classList.toggle('is-static', fits);
-      if (!fits) track.innerHTML += `<div class="lt-wish-set" aria-hidden="true">${one}</div>`;
-      st.loop = fits ? 0 : track.firstElementChild.offsetHeight;
-      st.y = 0; track.style.transform = '';
+      // nhân bản 2 lần để chạy vòng liên tục không bị hở
+      track.innerHTML = `<div class="lt-wish-set">${one}</div><div class="lt-wish-set" aria-hidden="true">${one}</div>`;
+      st.loop = track.firstElementChild.offsetWidth;
+      st.x = 0; track.style.transform = '';
     };
-    const SPEED = 24; // px/giây, cuộn dọc chậm rãi
+    const SPEED = 38; // px/giây, chạy ngang chậm rãi
     const tick = (ts) => {
       st.raf = requestAnimationFrame(tick);
       const dt = st.last ? Math.min(0.06, (ts - st.last) / 1000) : 0; st.last = ts;
       if (!st.loop || st.paused || document.hidden) return;
-      st.y += SPEED * dt;
-      if (st.y >= st.loop) st.y -= st.loop;
-      track.style.transform = `translate3d(0, ${-st.y.toFixed(1)}px, 0)`;
+      st.x += SPEED * dt;
+      if (st.x >= st.loop) st.x -= st.loop;
+      track.style.transform = `translate3d(${-st.x.toFixed(1)}px, 0, 0)`;
     };
-    st.timer = 0;
-    st.onData = (e) => { st.list = (e.detail || []).filter((w) => w && String(w.msg || '').trim()).slice(0, 40); build(); };
+    // chỉ lấy 5 lời chúc gần nhất (danh sách đã xếp mới nhất lên đầu)
+    st.onData = (e) => { st.list = (e.detail || []).filter((w) => w && String(w.msg || '').trim()).slice(0, 5); build(); };
     window.addEventListener('wedding:wishes', st.onData);
-    const pause = () => { st.paused = true; clearTimeout(st.resume); };
-    const resume = () => { clearTimeout(st.resume); st.resume = setTimeout(() => { st.paused = false; }, 1500); };
-    view.addEventListener('touchstart', pause, { passive: true });
-    view.addEventListener('touchend', resume, { passive: true });
+    view.addEventListener('touchstart', () => { st.paused = true; clearTimeout(st.resume); }, { passive: true });
+    view.addEventListener('touchend', () => { clearTimeout(st.resume); st.resume = setTimeout(() => { st.paused = false; }, 1500); }, { passive: true });
+    st.onResize = build;
     st.onData({ detail: window.WeddingApp?.getWishes ? window.WeddingApp.getWishes() : [] });
     st.raf = requestAnimationFrame(tick);
   }
