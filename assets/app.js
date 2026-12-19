@@ -1407,9 +1407,9 @@
   }
 
   /* ===== 10. SMOOTH RESUMABLE AUTO-SCROLL ENGINE ===== */
-  // Moderate speed (~42 px/s), yields immediately when guest swipes UP or DOWN,
+  // Moderate speed (~46 px/s), yields immediately when guest swipes UP or DOWN,
   // and automatically resumes ~1.35s after the guest stops swiping!
-  const AUTO_SCROLL_SPEED = 42;
+  const AUTO_SCROLL_SPEED = 46;
   let autoScrollEnabled = !isPreviewMode;
   let autoScrollStarted = false;
   let autoScrollManualPaused = false;
