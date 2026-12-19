@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1797693570554,
+  "updatedAt": 1797693715451,
   "template": "letter",
   "theme": "classic",
   "letter": {
@@ -145,7 +145,7 @@
     "footerBg": "images/banner-rings.webp",
     "letterCover": "",
     "letterWide": "",
-    "letterThanks": "",
+    "letterThanks": "images/custom/photo-letterThanks.jpg?v=1797693715451",
     "album": [
       "images/custom/album-1-tl7j.webp?v=1796972150431",
       "images/custom/album-2-tl7j.webp?v=1796972150431",
