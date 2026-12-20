@@ -45,7 +45,7 @@
   const gidParam = (params.get('gid') || '').trim();
   const isPreviewMode = params.get('preview') === '1';
   const isNamedGuest = Boolean(customGuest || gidParam);
-  const guestDisplay = customGuest || 'Quý Khách & Gia Đình';
+  const guestDisplay = customGuest || 'Bạn';
 
   function buildDeterministicGuestId(sideMode, guestName) {
     const slug = String(guestName || '')
