@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1797730365443,
+  "updatedAt": 1797737089463,
   "template": "letter",
   "theme": "classic",
   "letter": {
@@ -46,7 +46,7 @@
     "detailAddress": "Thôn Cát Động",
     "venueNote": "",
     "partyDate": "2027-01-02",
-    "partyTime": "16:00",
+    "partyTime": "16:30",
     "ceremonyDate": "2027-01-03",
     "ceremonyTime": "14:00",
     "bankName": "Tiên Phong - TPBank",
