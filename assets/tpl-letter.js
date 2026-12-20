@@ -64,7 +64,7 @@
   /* ---------- decorative assets ---------- */
   const r1 = (n) => Math.round(n * 10) / 10;
   // Ảnh cắt từ mẫu gốc (đã tách nền): assets/letter/*.webp
-  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220l`, (lastCtx && lastCtx.base) || '.');
+  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220m`, (lastCtx && lastCtx.base) || '.');
   const IMG_ICONS = { arch: 'tl-arch', rings: 'tl-rings', glasses: 'tl-glasses' };
 
   /* ---------- icon timeline nét chì xám, vẽ chi tiết ---------- */
@@ -1092,6 +1092,7 @@
     startHearts(m.sec.hearts);
     initAlbum3d();
     initWishes();
+    buildNav(m, ctx);
     splitWriteLines();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(splitWriteLines);
     window.removeEventListener('resize', onSplitResize);
@@ -1255,7 +1256,68 @@
     st.raf = requestAnimationFrame(tick);
   }
 
+  /* ---------- thanh menu cố định dưới cùng ---------- */
+  let navEl = null;
+  let navIo = null;
+  const NAV_ICONS = {
+    invite: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+    rsvp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+    album: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5L5 20"/></svg>',
+    gift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>'
+  };
+  function buildNav(m, ctx) {
+    if (navIo) { navIo.disconnect(); navIo = null; }
+    if (!navEl) {
+      navEl = document.createElement('nav');
+      navEl.className = 'lt-nav';
+      navEl.setAttribute('aria-label', 'Điều hướng nhanh');
+      document.body.appendChild(navEl);
+      navEl.addEventListener('click', onNavClick);
+    }
+    const items = [];
+    if (root.querySelector('[data-lsec="party"]')) items.push(['invite', 'party', 'Lời mời']);
+    if (root.querySelector('[data-lsec="rsvp"], [data-lsec="gift"]')) items.push(['rsvp', root.querySelector('[data-lsec="rsvp"]') ? 'rsvp' : 'gift', 'Xác nhận']);
+    if (root.querySelector('[data-lsec="album"]')) items.push(['album', 'album', 'Album']);
+    // thiệp nhà gái không có mục Mừng cưới
+    if (ctx.mode !== 'nha-gai' && m.sec.gift && m.giftSides.length) items.push(['gift', '', 'Mừng cưới']);
+    navEl.innerHTML = items.map(([icon, sec, label]) =>
+      `<button type="button" class="lt-nav-item" ${sec ? `data-lt-nav="${sec}"` : 'data-lt-nav-gift'}>${NAV_ICONS[icon]}<span>${label}</span></button>`).join('');
+    navEl.hidden = !items.length;
+    document.documentElement.classList.toggle('lt-has-nav', items.length > 0);
+    if ('IntersectionObserver' in window) {
+      navIo = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          const btn = navEl.querySelector(`[data-lt-nav="${en.target.dataset.lsec}"]`);
+          if (btn) btn.classList.toggle('is-active', en.isIntersecting);
+        });
+      }, { rootMargin: '-35% 0px -45% 0px' });
+      items.forEach(([, sec]) => { const el = sec && root.querySelector(`[data-lsec="${sec}"]`); if (el) navIo.observe(el); });
+    }
+  }
+  function onNavClick(e) {
+    const btn = e.target.closest('.lt-nav-item');
+    if (!btn) return;
+    if (btn.hasAttribute('data-lt-nav-gift')) {
+      const sides = lastModel ? lastModel.giftSides : [];
+      window.WeddingApp?.openGift(sides.length === 1 ? sides[0] : 'both');
+      return;
+    }
+    const sec = root && root.querySelector(`[data-lsec="${btn.dataset.ltNav}"]`);
+    if (!sec) return;
+    const app = window.WeddingApp;
+    app?.pauseAutoScroll?.(3200);
+    // phần đích hiện ngay, không chờ hiệu ứng
+    sec.querySelectorAll('.lt-reveal, .lt-group, .fx-solo').forEach((el) => el.classList.add('in'));
+    const y = sec.getBoundingClientRect().top + window.scrollY - 8;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    // đồng bộ lại vị trí cho chế độ tự cuộn sau khi cuộn xong
+    setTimeout(() => app?.pauseAutoScroll?.(2200), 1100);
+  }
+
   function destroy() {
+    if (navIo) { navIo.disconnect(); navIo = null; }
+    if (navEl) { navEl.remove(); navEl = null; }
+    document.documentElement.classList.remove('lt-has-nav');
     stopWishes();
     stopAlbum3d();
     if (root) { root.remove(); root = null; }

@@ -1651,6 +1651,7 @@
     showToast,
     getCountdownTarget: () => countdownTargetIso,
     getWishes: () => wishesItems.slice(),
+    pauseAutoScroll: (ms) => pauseAutoScrollBriefly(ms),
     isGiftOn(side) {
       const secCfg = { ...WS.DEFAULT_SECTIONS, ...(activeData.sections || {}) };
       return secCfg.gift !== false && activeData[side]?.showGift !== false;
