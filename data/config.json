@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1797701244580,
+  "updatedAt": 1797730365443,
   "template": "letter",
   "theme": "classic",
   "letter": {
@@ -27,7 +27,7 @@
       "announceTitle": "Trân trọng báo tin\nLễ thành hôn",
       "partyLead": "Tới dự bữa cơm thân mật\nchung vui cùng gia đình chúng tôi",
       "loveStory": "Tình yêu của em và anh là một hành trình kỳ diệu, bắt đầu từ những điều rất đỗi bình thường.",
-      "albumIntro": "Từng tấm ảnh là một lát cắt thời gian đầy cảm xúc — tất cả hòa quyện tạo nên bản giao hưởng ngọt ngào của tình yêu, niềm vui và những kỷ niệm mà chúng mình sẽ mãi nâng niu suốt cuộc đời.",
+      "albumIntro": "",
       "rsvpIntro": "Xác nhận sự có mặt của bạn để chúng mình đón tiếp một cách chu đáo nhất.\nChân thành cảm ơn!",
       "thanks": "Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn chính là món quà ý nghĩa nhất, và chúng mình vô cùng hạnh phúc khi được cùng bạn chia sẻ niềm vui trong ngày đặc biệt này."
     },
@@ -46,7 +46,7 @@
     "detailAddress": "Thôn Cát Động",
     "venueNote": "",
     "partyDate": "2027-01-02",
-    "partyTime": "16:30",
+    "partyTime": "16:00",
     "ceremonyDate": "2027-01-03",
     "ceremonyTime": "14:00",
     "bankName": "Tiên Phong - TPBank",
