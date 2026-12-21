@@ -64,7 +64,7 @@
   /* ---------- decorative assets ---------- */
   const r1 = (n) => Math.round(n * 10) / 10;
   // Ảnh cắt từ mẫu gốc (đã tách nền): assets/letter/*.webp
-  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261220n`, (lastCtx && lastCtx.base) || '.');
+  const artSrc = (name) => WS.resolveAsset(`assets/letter/${name}.webp?v=20261221b`, (lastCtx && lastCtx.base) || '.');
   const IMG_ICONS = { arch: 'tl-arch', rings: 'tl-rings', glasses: 'tl-glasses' };
 
   /* ---------- icon timeline nét chì xám, vẽ chi tiết ---------- */
@@ -1014,6 +1014,8 @@
       btn.disabled = true;
       const old = btn.textContent;
       btn.textContent = 'Đang gửi...';
+      try { localStorage.setItem(noteDoneKey(), '1'); } catch (_) {}
+      if (noteEl) noteEl.classList.add('is-closed');
       await window.WeddingApp?.submitRsvp({
         name,
         wish: String(fd.get('wish') || ''),
@@ -1093,6 +1095,7 @@
     initAlbum3d();
     initWishes();
     buildNav(m, ctx);
+    buildNote(m, ctx);
     splitWriteLines();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(splitWriteLines);
     window.removeEventListener('resize', onSplitResize);
@@ -1302,7 +1305,10 @@
       window.WeddingApp?.openGift(sides.length === 1 ? sides[0] : 'both');
       return;
     }
-    const sec = root && root.querySelector(`[data-lsec="${btn.dataset.ltNav}"]`);
+    scrollToSection(btn.dataset.ltNav);
+  }
+  function scrollToSection(key) {
+    const sec = root && root.querySelector(`[data-lsec="${key}"]`);
     if (!sec) return;
     const app = window.WeddingApp;
     app?.pauseAutoScroll?.(3200);
@@ -1314,7 +1320,63 @@
     setTimeout(() => app?.pauseAutoScroll?.(2200), 1100);
   }
 
+  /* ---------- dòng nhắc "Xác nhận tham dự" (nổi, có hiệu ứng) ---------- */
+  let noteEl = null;
+  let noteIo = null;
+  let noteTimer = 0;
+  const noteDoneKey = () => `lt_rsvp_done:${location.pathname}:${lastCtx && lastCtx.customGuest ? lastCtx.customGuest : ''}`;
+  function hideNoteFor(reason) {
+    if (!noteEl) return;
+    noteEl.classList.toggle(`is-${reason}`, true);
+  }
+  function buildNote(m, ctx) {
+    if (noteIo) { noteIo.disconnect(); noteIo = null; }
+    clearTimeout(noteTimer);
+    const want = m.sec.rsvpNote !== false && m.sec.rsvp && String(m.texts.rsvpNote || '').trim();
+    let done = false;
+    try { done = localStorage.getItem(noteDoneKey()) === '1' || sessionStorage.getItem('lt_rsvp_note_closed') === '1'; } catch (_) {}
+    if (!want || done || !root.querySelector('[data-lsec="rsvp"]')) {
+      if (noteEl) { noteEl.remove(); noteEl = null; }
+      document.documentElement.classList.remove('lt-has-note');
+      return;
+    }
+    if (!noteEl) {
+      noteEl = document.createElement('div');
+      noteEl.className = 'lt-note';
+      noteEl.setAttribute('role', 'status');
+      document.body.appendChild(noteEl);
+      noteEl.addEventListener('click', (e) => {
+        if (e.target.closest('[data-lt-note-close]')) {
+          noteEl.classList.add('is-closed');
+          try { sessionStorage.setItem('lt_rsvp_note_closed', '1'); } catch (_) {}
+          return;
+        }
+        scrollToSection('rsvp');
+        setTimeout(() => root?.querySelector('[data-lt-rsvp] [name="name"]')?.focus({ preventScroll: true }), 1300);
+      });
+    }
+    const guest = ctx.guestDisplay || 'Bạn';
+    const text = String(m.texts.rsvpNote).replace(/\{khach\}/gi, guest);
+    noteEl.dataset.pos = m.L && m.L.rsvpNotePos === 'top' ? 'top' : 'bottom';
+    noteEl.innerHTML = `
+      <span class="lt-note-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m3.5 7.5 8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 4.6s-2.2-1.5-2.2-2.9a1.2 1.2 0 0 1 2.2-.6 1.2 1.2 0 0 1 2.2.6c0 1.4-2.2 2.9-2.2 2.9z" fill="currentColor"/></svg></span>
+      <span class="lt-note-text">${esc(text)}</span>
+      <span class="lt-note-btn">Xác nhận</span>
+      <button type="button" class="lt-note-close" data-lt-note-close aria-label="Đóng nhắc nhở">×</button>`;
+    document.documentElement.classList.add('lt-has-note');
+    // hiện sau khi khách mở thiệp & xem một chút; ẩn khi đang ở ngay phần xác nhận
+    noteEl.classList.remove('is-ready');
+    noteTimer = setTimeout(() => noteEl && noteEl.classList.add('is-ready'), ctx.isPreviewMode ? 300 : 6000);
+    if ('IntersectionObserver' in window) {
+      noteIo = new IntersectionObserver((en) => { if (noteEl) noteEl.classList.toggle('is-near', en[0].isIntersecting); }, { rootMargin: '0px 0px -20% 0px' });
+      noteIo.observe(root.querySelector('[data-lsec="rsvp"]'));
+    }
+  }
+
   function destroy() {
+    if (noteIo) { noteIo.disconnect(); noteIo = null; }
+    if (noteEl) { noteEl.remove(); noteEl = null; }
+    document.documentElement.classList.remove('lt-has-note');
     if (navIo) { navIo.disconnect(); navIo = null; }
     if (navEl) { navEl.remove(); navEl = null; }
     document.documentElement.classList.remove('lt-has-nav');

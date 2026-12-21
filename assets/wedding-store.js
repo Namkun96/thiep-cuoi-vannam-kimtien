@@ -82,7 +82,8 @@
     rsvp: true,
     gift: true,
     thanks: true,
-    hearts: true
+    hearts: true,
+    rsvpNote: true
   };
 
   const LETTER_TIMELINE_ICONS = [
@@ -105,8 +106,11 @@
       loveStory: 'Tình yêu của em và anh là một hành trình kỳ diệu, bắt đầu từ những điều rất đỗi bình thường. Chúng ta gặp nhau như một sự tình cờ của số phận, nhưng càng đi cùng nhau, em càng tin rằng đó là sự sắp đặt thật đẹp của cuộc đời. Từ những tin nhắn hỏi han mỗi ngày, những lần cùng nhau cười đùa, cho đến những lúc khó khăn vẫn nắm chặt tay nhau bước qua — tất cả đã dệt nên một câu chuyện yêu thương rất riêng của chúng mình.',
       albumIntro: 'Từng tấm ảnh là một lát cắt thời gian đầy cảm xúc — tất cả hòa quyện tạo nên bản giao hưởng ngọt ngào của tình yêu, niềm vui và những kỷ niệm mà chúng mình sẽ mãi nâng niu suốt cuộc đời.',
       rsvpIntro: 'Xác nhận sự có mặt của bạn để chúng mình đón tiếp một cách chu đáo nhất.\nChân thành cảm ơn!',
+      rsvpNote: '{khach} ơi, nhớ bấm xác nhận tham dự giúp gia đình nhé!',
       thanks: 'Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn chính là món quà ý nghĩa nhất, và chúng mình vô cùng hạnh phúc khi được cùng bạn chia sẻ niềm vui trong ngày đặc biệt này.'
     },
+    // Vị trí dòng nhắc xác nhận tham dự: 'bottom' (trên menu dưới cùng) | 'top' (đầu màn hình)
+    rsvpNotePos: 'bottom',
     // Empty list = tự tạo các mốc từ giờ tiệc / giờ lễ của từng nhà
     timeline: []
   };
@@ -124,6 +128,7 @@
         if (typeof raw.texts[k] === 'string') out.texts[k] = raw.texts[k];
       });
     }
+    if (raw.rsvpNotePos === 'top' || raw.rsvpNotePos === 'bottom') out.rsvpNotePos = raw.rsvpNotePos;
     if (Array.isArray(raw.timeline)) {
       const iconIds = LETTER_TIMELINE_ICONS.map((i) => i.id);
       out.timeline = raw.timeline

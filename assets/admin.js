@@ -68,7 +68,8 @@
     { key: 'rsvp', title: 'Form gửi lời chúc & xác nhận', desc: 'Khách gửi lời chúc, xác nhận tham dự về Google Sheet.', tag: 'Google Sheet' },
     { key: 'gift', title: 'Nút “Gửi mừng cưới” (Mã QR)', desc: 'Mở hộp QR chuyển khoản. Bật/tắt riêng từng nhà vẫn ở tab Nội dung 2 họ.', tag: 'Mừng cưới' },
     { key: 'thanks', title: 'Lời cảm ơn “Thank you!”', desc: 'Ảnh cuối thiệp phủ lớp đỏ đô và lời cảm ơn.', tag: 'Kết thúc' },
-    { key: 'hearts', title: 'Hiệu ứng tim rơi', desc: 'Những trái tim đỏ nhỏ rơi nhẹ suốt thiệp.', tag: 'Hiệu ứng' }
+    { key: 'hearts', title: 'Hiệu ứng tim rơi', desc: 'Những trái tim đỏ nhỏ rơi nhẹ suốt thiệp.', tag: 'Hiệu ứng' },
+    { key: 'rsvpNote', title: 'Dòng nhắc “Xác nhận tham dự”', desc: 'Dải ghi chú nổi có hiệu ứng ở đầu/cuối màn hình, bấm vào sẽ tới form xác nhận. Tự ẩn khi khách đã gửi xác nhận.', tag: 'Google Sheet', highlight: true }
   ];
 
   const LETTER_TEXT_FIELDS = [
@@ -78,6 +79,7 @@
     { key: 'loveStory', label: 'Câu chuyện tình yêu (Love Story)', rows: 6 },
     { key: 'albumIntro', label: 'Lời dẫn Album', rows: 3 },
     { key: 'rsvpIntro', label: 'Lời dẫn form xác nhận', rows: 2 },
+    { key: 'rsvpNote', label: 'Dòng nhắc xác nhận tham dự ({khach} = tên khách mời)', rows: 2 },
     { key: 'thanks', label: 'Lời cảm ơn cuối thiệp', rows: 3 }
   ];
 
@@ -1389,9 +1391,17 @@
           ${f.rows > 1
             ? `<textarea id="letterText_${f.key}" class="input" rows="${f.rows}" data-letter-text="${f.key}"></textarea>`
             : `<input id="letterText_${f.key}" type="text" class="input" data-letter-text="${f.key}" />`}
-        </div>`).join('');
+        </div>`).join('') + `
+        <div class="field-group">
+          <label class="field-label" for="letterNotePos"><span>Vị trí dòng nhắc xác nhận tham dự</span></label>
+          <select id="letterNotePos" class="select" data-letter-notepos>
+            <option value="bottom">Cuối màn hình (ngay trên menu)</option>
+            <option value="top">Đầu màn hình</option>
+          </select>
+        </div>`;
       wrap.dataset.ready = '1';
     }
+    if ($('letterNotePos')) $('letterNotePos').value = L.rsvpNotePos || 'bottom';
     wrap.querySelectorAll('[data-letter-text]').forEach((el) => {
       const v = L.texts[el.dataset.letterText] || '';
       if (document.activeElement !== el && el.value !== v) el.value = v;
@@ -1434,6 +1444,11 @@
       }
     });
     card.addEventListener('change', (e) => {
+      if (e.target.matches('[data-letter-notepos]')) {
+        ensureLetter().rsvpNotePos = e.target.value === 'top' ? 'top' : 'bottom';
+        touch();
+        return;
+      }
       if (e.target.matches('select[data-letter-tl]')) {
         const [idx, field] = e.target.dataset.letterTl.split(':');
         const L = ensureLetter();

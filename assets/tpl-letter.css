@@ -568,3 +568,59 @@ html.lt-locked .lt-nav { transform: translate(-50%, 110%); opacity: 0; pointer-e
 .lt-nav-item svg { width: 22px; height: 22px; }
 .lt-nav-item.is-active, .lt-nav-item:active { color: var(--lt-wine); background: rgba(106, 15, 26, .07); }
 html.lt-has-nav .lt-root { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+
+/* ---------- dòng nhắc "Xác nhận tham dự" (dải nổi, không chiếm chỗ trong thiệp) ---------- */
+html:not([data-template="letter"]) .lt-note { display: none !important; }
+.lt-note {
+  position: fixed; z-index: 58; display: flex; align-items: center; gap: 9px;
+  padding: 8px 8px 8px 10px; border-radius: 16px; cursor: pointer; overflow: hidden;
+  background: linear-gradient(135deg, #7A1422 0%, #5C0E18 100%); color: #FFF4F1;
+  border: 1px solid rgba(255, 220, 200, .35);
+  box-shadow: 0 10px 26px rgba(60, 10, 18, .35), inset 0 1px 0 rgba(255,255,255,.12);
+  font-family: var(--lt-serif); -webkit-tap-highlight-color: transparent;
+  opacity: 0; pointer-events: none; transition: opacity .45s ease, transform .55s cubic-bezier(.2,1.3,.4,1);
+}
+.lt-note[data-pos="bottom"] {
+  left: max(10px, calc(50% - 215px)); right: max(66px, calc(50% - 158px));
+  bottom: calc(72px + env(safe-area-inset-bottom)); transform: translateY(24px);
+}
+.lt-note[data-pos="top"] {
+  left: max(10px, calc(50% - 215px)); right: max(10px, calc(50% - 215px));
+  top: calc(10px + env(safe-area-inset-top)); transform: translateY(-24px);
+}
+.lt-note.is-ready { opacity: 1; transform: none; pointer-events: auto; }
+html.lt-locked .lt-note, .lt-note.is-near, .lt-note.is-closed { opacity: 0 !important; pointer-events: none !important; }
+.lt-note[data-pos="bottom"].is-near, .lt-note[data-pos="bottom"].is-closed { transform: translateY(24px) !important; }
+.lt-note[data-pos="top"].is-near, .lt-note[data-pos="top"].is-closed { transform: translateY(-24px) !important; }
+/* vệt sáng lướt qua để gây chú ý */
+.lt-note::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.28), transparent);
+  transform: skewX(-18deg); animation: ltNoteShine 3.8s ease-in-out 1s infinite;
+}
+@keyframes ltNoteShine { 0%, 55% { left: -60%; } 85%, 100% { left: 130%; } }
+.lt-note-ic {
+  position: relative; flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  background: #FFF4F1; color: #7A1422; animation: ltNoteBeat 1.8s ease-in-out infinite;
+}
+.lt-note-ic::before {
+  content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid rgba(255, 210, 200, .8);
+  animation: ltNoteRing 1.8s ease-out infinite;
+}
+.lt-note-ic svg { width: 20px; height: 20px; overflow: visible; }
+@keyframes ltNoteBeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.12); } 30% { transform: scale(.98); } 45% { transform: scale(1.08); } }
+@keyframes ltNoteRing { 0% { transform: scale(.9); opacity: .9; } 100% { transform: scale(1.45); opacity: 0; } }
+.lt-note-text { flex: 1; min-width: 0; font-size: 13px; line-height: 1.38; font-weight: 500; }
+.lt-note-btn {
+  flex: none; padding: 7px 11px; border-radius: 999px; background: #FFF4F1; color: #6A0F1A;
+  font-size: 12px; font-weight: 700; letter-spacing: .02em; white-space: nowrap;
+  animation: ltNoteGlow 1.8s ease-in-out infinite;
+}
+@keyframes ltNoteGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 230, 225, .7); } 50% { box-shadow: 0 0 0 6px rgba(255, 230, 225, 0); } }
+.lt-note-close {
+  flex: none; align-self: flex-start; width: 20px; height: 20px; margin: -4px -2px 0 -4px; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(255,255,255,.14); color: #FFE9E4; font-size: 15px; line-height: 20px; cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lt-note::after, .lt-note-ic, .lt-note-ic::before, .lt-note-btn { animation: none; }
+}
