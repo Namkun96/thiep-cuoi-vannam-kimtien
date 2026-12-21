@@ -149,6 +149,7 @@
     template: 'classic',
     theme: 'classic',
     letter: JSON.parse(JSON.stringify(DEFAULT_LETTER)),
+    locks: { both: false, 'nha-trai': false, 'nha-gai': false, guests: [], message: '' },
     groomName: 'Nguyễn Văn Nam',
     brideName: 'Nguyễn Thị Kim Tiến',
     sheetViewUrl: 'https://docs.google.com/spreadsheets/d/1TAM_jS1z_ugR0zEztDiA2hwzTsZK034Fkw1nUW6jzvY/edit?gid=0#gid=0',
@@ -233,6 +234,32 @@
     return null;
   }
 
+  const LOCK_MODES = ['both', 'nha-trai', 'nha-gai'];
+  function normalizeLocks(raw) {
+    const out = { both: false, 'nha-trai': false, 'nha-gai': false, guests: [], message: '' };
+    if (!raw || typeof raw !== 'object') return out;
+    LOCK_MODES.forEach((m) => { out[m] = raw[m] === true; });
+    if (typeof raw.message === 'string') out.message = raw.message.slice(0, 500);
+    const seen = new Set();
+    (Array.isArray(raw.guests) ? raw.guests : []).forEach((g) => {
+      const id = String((g && typeof g === 'object' ? g.id : g) || '').trim();
+      if (!id || seen.has(id)) return;
+      seen.add(id);
+      const mode = g && LOCK_MODES.includes(g.mode) ? g.mode : (id.match(/^K-(nha-trai|nha-gai|both)-/) || [])[1] || 'both';
+      out.guests.push({ id, name: String((g && g.name) || '').slice(0, 120), mode, at: Number(g && g.at) || 0 });
+    });
+    return out;
+  }
+
+  /** Returns {locked, reason:'mode'|'guest', message} for a page mode + guest id. */
+  function getLockState(cfg, mode, guestId) {
+    const locks = normalizeLocks(cfg && cfg.locks);
+    const m = LOCK_MODES.includes(mode) ? mode : 'both';
+    if (locks[m]) return { locked: true, reason: 'mode', message: locks.message };
+    if (guestId && locks.guests.some((g) => g.id === guestId)) return { locked: true, reason: 'guest', message: locks.message };
+    return { locked: false, reason: '', message: locks.message };
+  }
+
   function mergeConfig(incoming) {
     const base = clone(DEFAULT_CONFIG);
     if (!incoming || typeof incoming !== 'object') return base;
@@ -240,6 +267,7 @@
     if (typeof incoming.theme === 'string') base.theme = normalizeTheme(incoming.theme);
     if (typeof incoming.template === 'string') base.template = normalizeTemplate(incoming.template);
     if (incoming.letter && typeof incoming.letter === 'object') base.letter = normalizeLetter(incoming.letter);
+    if (incoming.locks && typeof incoming.locks === 'object') base.locks = normalizeLocks(incoming.locks);
     if (incoming.groomName) base.groomName = String(incoming.groomName);
     if (incoming.brideName) base.brideName = String(incoming.brideName);
     if (typeof incoming.sheetViewUrl === 'string' && incoming.sheetViewUrl.trim()) {
@@ -828,6 +856,9 @@
         if (dirty.letter) {
           published.letter = clone(localCandidate.letter);
         }
+        if (dirty.locks) {
+          published.locks = clone(localCandidate.locks);
+        }
         if (dirty.sheet) {
           published.sheetApiUrl = localCandidate.sheetApiUrl;
           published.sheetViewUrl = localCandidate.sheetViewUrl;
@@ -1403,6 +1434,8 @@
     DEFAULT_ALBUM_ITEMS,
     clone,
     mergeConfig,
+    normalizeLocks,
+    getLockState,
     getVisibleAlbumItems,
     buildAlbumLayoutPlan,
     loadConfig,

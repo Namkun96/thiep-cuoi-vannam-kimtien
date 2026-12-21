@@ -1075,7 +1075,7 @@
     if (bgMusic.paused) {
       musicUserPaused = false;
       startMusic(1100);
-      showToast('Đang phát: Beautiful in White 🎵');
+      showToast('Đang phát: Ngày Đầu Tiên 🎵');
     } else {
       musicUserPaused = true;
       musicResumeOnVisible = false;
@@ -1658,6 +1658,54 @@
     }
   };
 
+  /* ===== LINK LOCK (khóa link thiệp) ===== */
+  let lockShown = false;
+  function applyLinkLock(config) {
+    if (isPreviewMode || !WS.getLockState) return false;
+    const st = WS.getLockState(config, mode, isNamedGuest ? guestRecordId : '');
+    try { localStorage.setItem(`thiep_lock:${mode}:${isNamedGuest ? guestRecordId : ''}`, st.locked ? '1' : '0'); } catch (_) {}
+    const old = document.getElementById('linkLockScreen');
+    if (!st.locked) {
+      if (old) old.remove();
+      document.documentElement.classList.remove('link-locked');
+      lockShown = false;
+      return false;
+    }
+    lockShown = true;
+    document.documentElement.classList.add('link-locked');
+    try { if (bgMusic) { bgMusic.pause(); } } catch (_) {}
+    const esc = (t) => String(t || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const groom = String(config.groomName || '').trim().split(/\s+/).pop() || '';
+    const bride = String(config.brideName || '').trim().split(/\s+/).pop() || '';
+    const custom = String(st.message || '').trim();
+    const msg = custom
+      ? esc(custom.replace(/\{khach\}/gi, guestDisplay)).replace(/\n/g, '<br>')
+      : 'Thiệp mời này hiện đang tạm khóa.<br>Rất mong ' + esc(guestDisplay) + ' thông cảm, vui lòng liên hệ trực tiếp gia đình để biết thêm thông tin.';
+    const el = old || document.createElement('div');
+    el.id = 'linkLockScreen';
+    el.className = 'link-lock';
+    el.setAttribute('role', 'alertdialog');
+    el.setAttribute('aria-modal', 'true');
+    el.innerHTML = `
+      <div class="link-lock-card">
+        <div class="link-lock-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></svg>
+        </div>
+        ${groom && bride ? `<div class="link-lock-names">${esc(groom)} <span>&amp;</span> ${esc(bride)}</div>` : ''}
+        <h1 class="link-lock-title">Thiệp mời tạm khóa</h1>
+        <p class="link-lock-msg">${msg}</p>
+        <div class="link-lock-foot">Trân trọng cảm ơn!</div>
+      </div>`;
+    if (!old) document.body.appendChild(el);
+    return true;
+  }
+  // Hiện ngay màn khóa nếu lần trước đã bị khóa (tránh nháy nội dung)
+  try {
+    if (!isPreviewMode && localStorage.getItem(`thiep_lock:${mode}:${isNamedGuest ? guestRecordId : ''}`) === '1') {
+      document.documentElement.classList.add('link-locked', 'link-lock-pending');
+    }
+  } catch (_) {}
+
   /* ===== INIT (SYNCHRONOUS DEFAULT RENDER + ASYNC DYNAMIC CONFIG SYNC) ===== */
   hydrate(WS.clone(WS.DEFAULT_CONFIG));
   initEnvelopeObserver();
@@ -1667,6 +1715,8 @@
   setInterval(updateCountdown, 1000);
 
   WS.loadConfig(base).then(({ config }) => {
+    document.documentElement.classList.remove('link-lock-pending');
+    if (applyLinkLock(config)) return;
     hydrate(config);
     if (!isPreviewMode && config.sections && config.sections.door === false) {
       scheduleAutoScrollStart(1200);
@@ -1677,6 +1727,7 @@
     }
     trackVisitAndSyncWishes(config);
   }).catch(() => {
+    document.documentElement.classList.remove('link-lock-pending');
     trackVisitAndSyncWishes(activeData);
   });
 })();

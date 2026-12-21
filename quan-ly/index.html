@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="../assets/admin.css?v=20261221b" />
+  <link rel="stylesheet" href="../assets/admin.css?v=20261221d" />
 </head>
 <body>
 
@@ -631,6 +631,33 @@
           </div>
         </div>
 
+        <!-- Khóa link thiệp -->
+        <div id="lockPanelCard" class="panel-card">
+          <div class="panel-card-head">
+            <div>
+              <h3>Khóa Link Thiệp</h3>
+              <p class="card-desc">Khóa để tạm chặn khách xem thiệp. Khi khóa, ai mở link sẽ chỉ thấy thông báo "Thiệp mời tạm khóa". Bật/tắt sẽ tự cập nhật lên web (khoảng 1 phút để có hiệu lực).</p>
+            </div>
+          </div>
+          <div id="lockModeList" class="lock-mode-list"></div>
+          <div class="field-group" style="margin-top:12px;">
+            <label for="lockMessageInput" class="field-label">
+              <span>Lời nhắn khi thiệp bị khóa</span>
+              <span class="field-hint">Để trống = dùng lời nhắn mặc định · {khach} = tên khách</span>
+            </label>
+            <textarea id="lockMessageInput" class="input" rows="2" maxlength="500" placeholder="Thiệp mời này hiện đang tạm khóa. Rất mong {khach} thông cảm, vui lòng liên hệ trực tiếp gia đình để biết thêm thông tin."></textarea>
+            <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+              <button id="btnSaveLockMessage" type="button" class="btn btn-soft btn-sm">Lưu lời nhắn</button>
+            </div>
+          </div>
+          <div class="lock-guest-block">
+            <p class="history-title">Link khách đang bị khóa riêng</p>
+            <div id="lockGuestList" class="lock-guest-list"></div>
+            <p class="card-desc" style="margin-top:6px;">Khóa từng link: bấm biểu tượng ổ khóa ở danh sách khách mời bên dưới hoặc ở "Link khách mời gần đây".</p>
+          </div>
+          <p id="lockStatusMsg" class="lock-status-msg hidden"></p>
+        </div>
+
         <!-- Tạo link cá nhân hóa -->
         <div class="panel-card">
           <div class="panel-card-head">
@@ -938,8 +965,8 @@
   <!-- TOAST -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="../assets/wedding-store.js?v=20261221b"></script>
+  <script src="../assets/wedding-store.js?v=20261221d"></script>
   <script src="../assets/supabase-auth.js?v=20261201b"></script>
-  <script src="../assets/admin.js?v=20261221c"></script>
+  <script src="../assets/admin.js?v=20261221d"></script>
 </body>
 </html>

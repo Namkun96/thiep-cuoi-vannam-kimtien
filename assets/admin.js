@@ -106,6 +106,7 @@
     sections: false,
     theme: false,
     letter: false,
+    locks: false,
     albumConfig: false,
     sheet: false,
     supabase: false,
@@ -144,6 +145,7 @@
       sections: false,
       theme: false,
       letter: false,
+      locks: false,
       albumConfig: false,
       sheet: false,
       supabase: false,
@@ -431,6 +433,7 @@
           <div class="history-actions">
             <button type="button" class="mini-icon-btn" data-hist-url="${escHtml(item.url)}" data-hist-guest="${escHtml(item.guest)}" title="Copy link">${COPY_SVG}</button>
             <a href="${escHtml(item.url)}" target="_blank" rel="noopener" class="mini-icon-btn" title="Mở thiệp">${EXT_SVG}</a>
+            ${lockBtnHtml(buildDeterministicGuestId(item.side, item.guest), item.guest, item.side)}
           </div>
         </div>
       `;
@@ -1980,6 +1983,7 @@
             dirty.sections ||
             dirty.theme ||
             dirty.letter ||
+            dirty.locks ||
             dirty.albumConfig ||
             dirtySheet ||
             dirtySupabase ||
@@ -1994,6 +1998,7 @@
                 sections: dirty.sections,
                 theme: dirty.theme,
                 letter: dirty.letter,
+                locks: dirty.locks,
                 albumConfig: dirty.albumConfig,
                 sheet: dirtySheet,
                 supabase: dirtySupabase,
@@ -2150,6 +2155,144 @@
     return '/ (Bản chung)';
   }
 
+
+  /* ---------- Khóa link thiệp (theo nhóm link & theo từng khách) ---------- */
+  const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
+  const UNLOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.8"/></svg>';
+  const LOCK_MODE_DEFS = [
+    { key: 'both', title: 'Link chung (2 họ)', path: '/' },
+    { key: 'nha-trai', title: 'Toàn bộ link Nhà Trai', path: '/nha-trai/' },
+    { key: 'nha-gai', title: 'Toàn bộ link Nhà Gái', path: '/nha-gai/' }
+  ];
+  function getLocks() {
+    draft.locks = WS.normalizeLocks(draft.locks);
+    return draft.locks;
+  }
+  function lockModeFromId(id) {
+    const m = String(id || '').match(/^K-(nha-trai|nha-gai|both)-/);
+    return m ? m[1] : '';
+  }
+  function isGuestLocked(id) {
+    return getLocks().guests.some((g) => g.id === id);
+  }
+  function lockBtnHtml(id, name, mode) {
+    if (!id || !isLinkSideAllowed(mode) || authState.mode === 'login_required') return '';
+    const on = isGuestLocked(id);
+    return `<button type="button" class="mini-icon-btn${on ? ' is-locked' : ''}" data-lock-guest="${escHtml(id)}" data-lock-name="${escHtml(name || '')}" data-lock-mode="${escHtml(mode)}" title="${on ? 'Đang khóa — bấm để mở khóa link này' : 'Khóa link thiệp của khách này'}">${on ? LOCK_SVG : UNLOCK_SVG}</button>`;
+  }
+  function setLockStatus(type, text) {
+    const el = $('lockStatusMsg');
+    if (!el) return;
+    if (!text) { el.classList.add('hidden'); return; }
+    el.className = `lock-status-msg ${type}`;
+    el.textContent = text;
+  }
+  function renderLockPanel() {
+    const card = $('lockPanelCard');
+    if (!card) return;
+    const locks = getLocks();
+    const modes = LOCK_MODE_DEFS.filter((d) => isLinkSideAllowed(d.key));
+    card.classList.toggle('hidden', authState.mode === 'login_required' || !modes.length);
+    const list = $('lockModeList');
+    if (list) {
+      list.innerHTML = modes.map((d) => {
+        const on = locks[d.key] === true;
+        return `
+          <div class="lock-mode-row${on ? ' is-locked' : ''}">
+            <div>
+              <div class="lock-mode-name">${escHtml(d.title)}</div>
+              <div class="lock-mode-sub">${on ? 'Đang khóa — khách mở link sẽ thấy thông báo' : `Đang mở · ${escHtml(d.path)} (gồm mọi link khách của nhóm này)`}</div>
+            </div>
+            <button type="button" class="switch-btn lock-sw ${on ? 'on' : ''}" data-lock-mode-toggle="${d.key}" aria-pressed="${on}" aria-label="Khóa ${escHtml(d.title)}"></button>
+          </div>`;
+      }).join('');
+    }
+    const gl = $('lockGuestList');
+    if (gl) {
+      const guests = locks.guests.filter((g) => isLinkSideAllowed(g.mode));
+      gl.innerHTML = guests.length
+        ? guests.map((g) => `
+            <div class="lock-guest-item">
+              <div><span class="lg-name">${escHtml(g.name || g.id)}</span> <span class="lg-side">· ${g.mode === 'nha-trai' ? 'Nhà Trai' : (g.mode === 'nha-gai' ? 'Nhà Gái' : 'Bản chung')}</span></div>
+              <button type="button" class="btn btn-soft btn-sm" data-lock-guest="${escHtml(g.id)}" data-lock-name="${escHtml(g.name)}" data-lock-mode="${escHtml(g.mode)}">Mở khóa</button>
+            </div>`).join('')
+        : '<div class="lock-guest-empty">Chưa khóa link khách nào.</div>';
+    }
+    const msgEl = $('lockMessageInput');
+    if (msgEl && document.activeElement !== msgEl) msgEl.value = locks.message || '';
+  }
+  let lockPublishChain = Promise.resolve();
+  function publishLocks(doneText) {
+    draft.updatedAt = Date.now();
+    renderLockPanel();
+    renderHistory();
+    if (dbState.lastResult) renderGuestDbResult(dbState.lastResult);
+    const token = getEffectiveToken();
+    lockPublishChain = lockPublishChain.then(async () => {
+      await WS.saveLocalConfig(draft);
+      if (!token) {
+        dirty.locks = true;
+        updateDirtyIndicator();
+        setLockStatus('warn', 'Đã lưu trên máy này. Chưa kết nối GitHub nên khách chưa bị khóa — hãy kết nối GitHub Token rồi bấm Lưu.');
+        return;
+      }
+      setLockStatus('warn', 'Đang cập nhật khóa lên web...');
+      const pendingLocks = WS.clone(draft.locks);
+      const { config: published } = await WS.publishConfigToGitHub(draft, {
+        token,
+        dirty: { groom: false, bride: false, locks: true, sheet: false, supabase: false, photoKeys: [], albumIndices: [] }
+      });
+      draft.locks = WS.clone(published.locks || pendingLocks);
+      draft.updatedAt = published.updatedAt || draft.updatedAt;
+      await WS.saveLocalConfig(draft);
+      setLockStatus('ok', `✅ ${doneText} Có hiệu lực sau khoảng 1 phút.`);
+      showToast(doneText);
+    }).catch((err) => {
+      dirty.locks = true;
+      updateDirtyIndicator();
+      setLockStatus('err', `⚠️ Chưa cập nhật được lên web: ${err && err.message ? err.message : err}`);
+    });
+    return lockPublishChain;
+  }
+  function toggleModeLock(key) {
+    if (!isLinkSideAllowed(key)) { showToast('Tài khoản của bạn không có quyền khóa nhóm link này.'); return; }
+    const locks = getLocks();
+    const def = LOCK_MODE_DEFS.find((d) => d.key === key);
+    const next = !locks[key];
+    if (next && !window.confirm(`Khóa ${def ? def.title : key}?\nMọi khách mở link này sẽ chỉ thấy thông báo thiệp đang tạm khóa.`)) return;
+    locks[key] = next;
+    publishLocks(next ? `Đã khóa ${def ? def.title : key}.` : `Đã mở khóa ${def ? def.title : key}.`);
+  }
+  function toggleGuestLock(id, name, mode) {
+    if (!isLinkSideAllowed(mode)) { showToast('Tài khoản của bạn không có quyền khóa link này.'); return; }
+    const locks = getLocks();
+    const idx = locks.guests.findIndex((g) => g.id === id);
+    if (idx >= 0) {
+      locks.guests.splice(idx, 1);
+      publishLocks(`Đã mở khóa link của ${name || id}.`);
+    } else {
+      if (!window.confirm(`Khóa link thiệp của "${name || id}"?\nKhách này mở link sẽ chỉ thấy thông báo thiệp đang tạm khóa.`)) return;
+      locks.guests.unshift({ id, name: name || '', mode, at: Date.now() });
+      publishLocks(`Đã khóa link của ${name || id}.`);
+    }
+  }
+  function initLockPanel() {
+    document.addEventListener('click', (e) => {
+      const m = e.target.closest('[data-lock-mode-toggle]');
+      if (m) { toggleModeLock(m.getAttribute('data-lock-mode-toggle')); return; }
+      const g = e.target.closest('[data-lock-guest]');
+      if (g) {
+        e.preventDefault();
+        toggleGuestLock(g.getAttribute('data-lock-guest'), g.getAttribute('data-lock-name'), g.getAttribute('data-lock-mode'));
+      }
+    });
+    $('btnSaveLockMessage')?.addEventListener('click', () => {
+      getLocks().message = String($('lockMessageInput')?.value || '').trim().slice(0, 500);
+      publishLocks('Đã lưu lời nhắn khi thiệp bị khóa.');
+    });
+    renderLockPanel();
+  }
+
   /* ---------- Xoá khách mời: admin (mọi nhóm) & cô dâu (chỉ Nhà Gái) ---------- */
   function canDeleteGuests() { return authState.role === 'admin' || authState.role === 'bride'; }
   function canDeleteGuest(item) {
@@ -2267,10 +2410,14 @@
       const delBtn = canDel && item.id
         ? `<button type="button" class="mini-icon-btn is-danger" data-db-del="${escHtml(item.id)}" data-db-del-name="${escHtml(item.name || 'Khách vãng lai')}" title="Xoá khách mời này">${TRASH_SVG}</button>`
         : '';
-      const actionsHtml = (item.link || delBtn)
+      const lockMode = lockModeFromId(item.id);
+      const lockBtn = isNamed && lockMode ? lockBtnHtml(item.id, item.name, lockMode) : '';
+      const isLinkLocked = Boolean(lockBtn) && isGuestLocked(item.id);
+      const actionsHtml = (item.link || delBtn || lockBtn)
         ? `<div class="grc-actions">
              ${item.link ? `<button type="button" class="mini-icon-btn" data-db-copy="${escHtml(item.link)}" title="Copy link thiệp">${COPY_SVG}</button>
              <a href="${escHtml(item.link)}" target="_blank" rel="noopener" class="mini-icon-btn" title="Mở link thiệp">${EXT_SVG}</a>` : ''}
+             ${lockBtn}
              ${delBtn}
            </div>`
         : '';
@@ -2287,10 +2434,10 @@
       const wishHtml = item.wish ? `<p class="grc-wish">“${escHtml(item.wish)}”</p>` : '';
 
       return `
-        <article class="guest-row-card${isSel ? ' is-selected' : ''}" data-guest-id="${escHtml(item.id)}">
+        <article class="guest-row-card${isSel ? ' is-selected' : ''}${isLinkLocked ? ' is-link-locked' : ''}" data-guest-id="${escHtml(item.id)}">
           <div class="grc-top">
             <div class="grc-title-wrap">
-              <div class="grc-name">${selHtml}<span class="grc-stt">#${stt}</span>${escHtml(item.name || 'Khách vãng lai')}</div>
+              <div class="grc-name">${selHtml}<span class="grc-stt">#${stt}</span>${escHtml(item.name || 'Khách vãng lai')}${isLinkLocked ? '<span class="grc-lock-badge">Đã khóa link</span>' : ''}</div>
               <div class="grc-badges">
                 <span class="g-badge ${isNamed ? 'named' : 'walkin'}">${isNamed ? 'Link riêng' : 'Vãng lai'}</span>
                 <span class="g-badge ${sideCls}">${escHtml(item.side || 'Bản chung')}</span>
@@ -2706,6 +2853,7 @@
     }
 
     renderHistory();
+    renderLockPanel();
 
     renderScopedDbSideTabs(role);
 
@@ -3073,6 +3221,7 @@
     populateTimeSelects();
     initLinkGenerator();
     initGuestDatabase();
+    initLockPanel();
     bindConfigFormEvents();
     initPhotoUploader();
     initLayoutCustomizer();

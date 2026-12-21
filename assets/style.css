@@ -2320,3 +2320,41 @@ body:not(.hero-ready) .autoscroll-fab {
   }
   .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
+
+/* ===== LINK LOCK SCREEN (khóa link thiệp) ===== */
+html.link-locked, html.link-locked body { overflow: hidden !important; height: 100%; }
+html.link-lock-pending body > *:not(#linkLockScreen) { visibility: hidden !important; }
+html.link-locked body > *:not(#linkLockScreen):not(script) { pointer-events: none !important; }
+.link-lock {
+  position: fixed; inset: 0; z-index: 2147483000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px max(20px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,.75), rgba(255,255,255,0) 60%),
+    linear-gradient(180deg, #f4efe9 0%, #ece4dc 100%);
+  animation: linkLockIn .45s ease both;
+  overflow-y: auto;
+}
+.link-lock-card {
+  width: 100%; max-width: 400px; text-align: center;
+  background: #fffdfa; border-radius: 18px;
+  padding: 34px 24px 28px;
+  border: 1px solid rgba(122, 22, 34, .16);
+  box-shadow: 0 18px 48px rgba(90, 30, 35, .14), inset 0 0 0 6px #fffdfa, inset 0 0 0 7px rgba(122, 22, 34, .12);
+  color: #4a2a2c;
+  font-family: 'FS PFBeauSansPro', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+}
+.link-lock-icon {
+  width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%;
+  display: grid; place-items: center; color: #7a1622;
+  background: #f6e9e7; box-shadow: 0 0 0 6px rgba(122, 22, 34, .06);
+  animation: linkLockPulse 2.4s ease-in-out infinite;
+}
+.link-lock-names { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: #8a5a5c; margin-bottom: 6px; font-weight: 600; }
+.link-lock-names span { color: #7a1622; }
+.link-lock-title { margin: 0 0 12px; font-size: 24px; line-height: 1.25; color: #7a1622; font-weight: 700; }
+.link-lock-msg { margin: 0; font-size: 16px; line-height: 1.6; color: #5a3b3d; }
+.link-lock-foot { margin-top: 18px; padding-top: 14px; border-top: 1px dashed rgba(122, 22, 34, .2); font-size: 14px; color: #8a5a5c; font-style: italic; }
+@keyframes linkLockIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes linkLockPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .link-lock, .link-lock-icon { animation: none; } }

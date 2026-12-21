@@ -1809,3 +1809,31 @@ code {
 .grc-select { display: inline-flex; align-items: center; margin-right: 8px; vertical-align: middle; }
 .guest-row-card.is-selected { border-color: #B3261E; background: #FFF6F5; }
 .mini-icon-btn.is-danger { color: #B3261E; }
+
+/* ===== Khóa link thiệp ===== */
+.lock-mode-list { display: grid; gap: 8px; }
+.lock-mode-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px; border: 1px solid var(--line, #E6DED3); border-radius: 12px; background: #fff;
+}
+.lock-mode-row.is-locked { border-color: rgba(180, 35, 45, .35); background: #fff6f5; }
+.lock-mode-name { font-weight: 700; font-size: 14px; }
+.lock-mode-sub { font-size: 12px; color: #8a7f74; margin-top: 2px; }
+.lock-mode-row.is-locked .lock-mode-sub { color: #b4232d; font-weight: 600; }
+.switch-btn.lock-sw.on { background: #b4232d; }
+.lock-guest-block { margin-top: 14px; }
+.lock-guest-list { display: grid; gap: 6px; margin-top: 6px; }
+.lock-guest-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 10px; border-radius: 10px; background: #fff6f5; border: 1px solid rgba(180, 35, 45, .2); font-size: 13px;
+}
+.lock-guest-item .lg-name { font-weight: 700; }
+.lock-guest-item .lg-side { color: #8a7f74; font-size: 12px; }
+.lock-guest-empty { font-size: 13px; color: #8a7f74; }
+.lock-status-msg { margin-top: 10px; font-size: 13px; }
+.lock-status-msg.ok { color: var(--ok, #2f7d4f); }
+.lock-status-msg.err { color: #b4232d; }
+.lock-status-msg.warn { color: #a06a12; }
+.mini-icon-btn.is-locked { color: #b4232d; background: #fdeceb; border-color: rgba(180, 35, 45, .3); }
+.guest-row-card.is-link-locked { box-shadow: inset 3px 0 0 #b4232d; }
+.grc-lock-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #fdeceb; color: #b4232d; font-size: 11px; font-weight: 700; vertical-align: middle; }
