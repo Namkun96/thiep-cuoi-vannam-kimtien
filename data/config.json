@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1797820062285,
+  "updatedAt": 1797832767144,
   "template": "letter",
   "theme": "classic",
   "letter": {
@@ -20,7 +20,8 @@
       "rsvp": true,
       "gift": true,
       "thanks": true,
-      "hearts": true
+      "hearts": true,
+      "rsvpNote": true
     },
     "texts": {
       "coverTitle": "Thiệp mời",
@@ -29,8 +30,10 @@
       "loveStory": "Tình yêu của em và anh là một hành trình kỳ diệu, bắt đầu từ những điều rất đỗi bình thường.",
       "albumIntro": "",
       "rsvpIntro": "Xác nhận sự có mặt của bạn để chúng mình đón tiếp một cách chu đáo nhất.\nChân thành cảm ơn!",
+      "rsvpNote": "{khach} ơi, nhớ bấm xác nhận tham dự giúp gia đình nhé!",
       "thanks": "Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn chính là món quà ý nghĩa nhất, và chúng mình vô cùng hạnh phúc khi được cùng bạn chia sẻ niềm vui trong ngày đặc biệt này."
     },
+    "rsvpNotePos": "bottom",
     "timeline": []
   },
   "groomName": "Nguyễn Văn Nam",
@@ -43,7 +46,7 @@
     "parent": "Bà: Nguyễn Thị Xuyến",
     "province": "Thành phố Hà Nội",
     "ward": "Xã Thanh Oai",
-    "detailAddress": "namnv.230696@gmail.com",
+    "detailAddress": "Thôn Cát Động",
     "venueNote": "",
     "partyDate": "2027-01-02",
     "partyTime": "16:30",
