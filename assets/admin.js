@@ -2193,6 +2193,17 @@
     showToast(res.localOnly ? 'Đã xoá trên máy này.' : `Đã xoá ${res.deleted || 0} khách mời khỏi Google Sheet.`);
   }
 
+  // "Mon Dec 21 2026 06:34:00 GMT+0700 (...)" (Apps Script bản cũ) -> "21/12/2026 06:34" giờ Việt Nam
+  function fmtVnTime(v) {
+    const str = String(v || '').trim();
+    if (!str || /^\d{1,2}\/\d{1,2}\/\d{4}/.test(str)) return str;
+    const d = new Date(str.replace(/\s*\(.*\)\s*$/, ''));
+    if (Number.isNaN(d.getTime())) return str;
+    const vn = new Date(d.getTime() + 7 * 3600 * 1000);
+    const p2 = (n) => String(n).padStart(2, '0');
+    return `${p2(vn.getUTCDate())}/${p2(vn.getUTCMonth() + 1)}/${vn.getUTCFullYear()} ${p2(vn.getUTCHours())}:${p2(vn.getUTCMinutes())}`;
+  }
+
   function renderGuestDbResult(res, fallbackErrorMsg = '') {
     renderGuestStats(res.stats);
 
@@ -2269,8 +2280,8 @@
         : '';
 
       const metaParts = [`<span>Nguồn: <strong>${escHtml(formatSourcePathLabel(item.sourceMode))}</strong></span>`];
-      if (item.lastOpen) metaParts.push(`<span>Mở gần nhất: ${escHtml(item.lastOpen)}</span>`);
-      else if (item.updatedAt) metaParts.push(`<span>Tạo lúc: ${escHtml(item.updatedAt)}</span>`);
+      if (item.lastOpen) metaParts.push(`<span>Mở gần nhất: ${escHtml(fmtVnTime(item.lastOpen))}</span>`);
+      else if (item.updatedAt) metaParts.push(`<span>Tạo lúc: ${escHtml(fmtVnTime(item.updatedAt))}</span>`);
       if (item.id) metaParts.push(`<span>Mã: ${escHtml(item.id)}</span>`);
 
       const wishHtml = item.wish ? `<p class="grc-wish">“${escHtml(item.wish)}”</p>` : '';

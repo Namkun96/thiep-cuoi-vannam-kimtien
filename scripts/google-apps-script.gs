@@ -137,6 +137,12 @@ function jsonOut_(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+// Google Sheet tự đổi "21/12/2026 06:34" thành kiểu ngày giờ -> đọc ra lại đúng định dạng giờ Việt Nam
+function fmtTime_(v) {
+  if (v instanceof Date && !isNaN(v.getTime())) return Utilities.formatDate(v, 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy HH:mm');
+  return String(v || '');
+}
+
 function readTabRows_(tabName) {
   var sh = getTab_(tabName, false);
   if (!sh) return [];
@@ -158,12 +164,12 @@ function readTabRows_(tabName) {
       link: String(r[4] || ''),
       viewed: String(r[5] || 'Chưa xem'),
       openCount: Number(r[6]) || 0,
-      lastOpen: String(r[7] || ''),
+      lastOpen: fmtTime_(r[7]),
       rsvpStatus: String(r[8] || 'Chưa phản hồi'),
       guestCount: String(r[9] || ''),
       wish: String(r[10] || ''),
       sourceMode: String(r[11] || ''),
-      updatedAt: String(r[12] || '')
+      updatedAt: fmtTime_(r[12])
     });
   }
   return out;
