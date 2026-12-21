@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1797832767144,
+  "updatedAt": 1797843112106,
   "template": "letter",
   "theme": "classic",
   "letter": {
@@ -35,6 +35,20 @@
     },
     "rsvpNotePos": "bottom",
     "timeline": []
+  },
+  "locks": {
+    "both": false,
+    "nha-trai": false,
+    "nha-gai": false,
+    "guests": [
+      {
+        "id": "K-nha-trai-em-mai",
+        "name": "Em Mai",
+        "mode": "nha-trai",
+        "at": 1797843111397
+      }
+    ],
+    "message": ""
   },
   "groomName": "Nguyễn Văn Nam",
   "brideName": "Nguyễn Thị Kim Tiến",
