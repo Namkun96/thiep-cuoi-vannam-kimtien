@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1797737352544,
+  "updatedAt": 1797820062285,
   "template": "letter",
   "theme": "classic",
   "letter": {
@@ -43,10 +43,10 @@
     "parent": "Bà: Nguyễn Thị Xuyến",
     "province": "Thành phố Hà Nội",
     "ward": "Xã Thanh Oai",
-    "detailAddress": "Thôn Cát Động",
+    "detailAddress": "namnv.230696@gmail.com",
     "venueNote": "",
     "partyDate": "2027-01-02",
-    "partyTime": "16:00",
+    "partyTime": "16:30",
     "ceremonyDate": "2027-01-03",
     "ceremonyTime": "14:00",
     "bankName": "Tiên Phong - TPBank",
