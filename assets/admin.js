@@ -548,6 +548,18 @@
     const intro = days ? `Ngày ${days} gia đình có tổ chức đám cưới cho ${self}.` : '';
     return [intro ? `${intro} ${lines[0]}` : lines[0], ...lines.slice(1)].join('\n');
   }
+  // Dữ liệu tạo tin nhắn mời cho 1 dòng khách trong danh sách (kể cả khách cũ & khách vãng lai)
+  function inviteInfoForItem(item) {
+    if (!item) return null;
+    let mode = lockModeFromId(item.id);
+    if (!mode) mode = ['nha-trai', 'nha-gai', 'both'].includes(item.sourceMode) ? item.sourceMode : '';
+    if (!mode) mode = item.side === 'Nhà Trai' ? 'nha-trai' : (item.side === 'Nhà Gái' ? 'nha-gai' : 'both');
+    const isNamed = item.type === 'Link riêng' && String(item.name || '').trim();
+    const name = isNamed ? String(item.name).trim() : 'Bạn';
+    // Link cũ có mã gid thì giữ nguyên để khách vẫn khớp đúng bản ghi
+    const url = isNamed && /[?&]gid=/.test(String(item.link || '')) ? String(item.link) : buildGuestUrl(mode, isNamed ? name : '');
+    return { mode, name, url };
+  }
   function showInviteMessage(side, guestName, url) {
     const ta = $('inviteMsgText');
     if (!ta) return;
@@ -2570,6 +2582,10 @@
       if (item.id) metaParts.push(`<span>Mã: ${escHtml(item.id)}</span>`);
 
       const wishHtml = item.wish ? `<p class="grc-wish">“${escHtml(item.wish)}”</p>` : '';
+      const inv = inviteInfoForItem(item);
+      const inviteHtml = inv && isLinkSideAllowed(inv.mode)
+        ? `<button type="button" class="grc-invite-btn" data-db-invite="${escHtml(String(stt))}" data-inv-mode="${escHtml(inv.mode)}" data-inv-name="${escHtml(inv.name)}" data-inv-url="${escHtml(inv.url)}">${MSG_SVG}<span>Copy tin nhắn mời${inv.name === 'Bạn' ? ' (gửi chung: Bạn)' : ''}</span></button>`
+        : '';
 
       return `
         <article class="guest-row-card${isSel ? ' is-selected' : ''}${isLinkLocked ? ' is-link-locked' : ''}" data-guest-id="${escHtml(item.id)}">
@@ -2587,6 +2603,7 @@
           </div>
           <div class="grc-meta">${metaParts.join('')}</div>
           ${wishHtml}
+          ${inviteHtml}
         </article>
       `;
     }).join('');
@@ -2730,6 +2747,19 @@
         if (!canDeleteGuests()) return;
         if (!confirm(`Xoá khách mời "${del.dataset.dbDelName}"?\nKhông thể khôi phục sau khi xoá.`)) return;
         runDelete(null, { ids: [del.dataset.dbDel] });
+        return;
+      }
+      const invBtn = e.target.closest('[data-db-invite]');
+      if (invBtn) {
+        const msg = buildInviteMessage(invBtn.dataset.invMode, invBtn.dataset.invName, invBtn.dataset.invUrl);
+        copyText(msg).then(() => {
+          invBtn.classList.add('copied');
+          const lbl = invBtn.querySelector('span');
+          const old = lbl ? lbl.textContent : '';
+          if (lbl) lbl.textContent = 'Đã copy tin nhắn mời ✓';
+          showToast(`Đã copy tin nhắn mời ${invBtn.dataset.invName}!`);
+          setTimeout(() => { invBtn.classList.remove('copied'); if (lbl) lbl.textContent = old; }, 1600);
+        });
         return;
       }
       const btn = e.target.closest('[data-db-copy]');

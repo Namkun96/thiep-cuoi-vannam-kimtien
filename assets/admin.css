@@ -1843,3 +1843,10 @@ code {
 .invite-msg-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 700; font-size: 13px; margin-bottom: 6px; }
 .invite-msg-text { width: 100%; min-height: 120px; font-size: 14px; line-height: 1.55; resize: vertical; white-space: pre-wrap; }
 .invite-msg-copy { margin-top: 8px; width: 100%; }
+.grc-invite-btn {
+  margin-top: 8px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(122, 22, 34, .25);
+  background: #fbf3f1; color: #7a1622; font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+.grc-invite-btn svg { width: 15px; height: 15px; }
+.grc-invite-btn.copied { background: var(--ok, #2f7d4f); border-color: transparent; color: #fff; }
