@@ -1074,6 +1074,13 @@
   function upsertLocalGuest(payload) {
     const list = readLocalGuests();
     const action = String(payload.action || '');
+    if (action === 'set_invited') {
+      const ids = new Set((Array.isArray(payload.ids) ? payload.ids : [payload.id]).filter(Boolean).map(String));
+      const val = payload.invited === true ? 'Đã mời' : 'Chưa mời';
+      list.forEach((x) => { if (ids.has(String(x.id))) x.invited = val; });
+      writeLocalGuests(list);
+      return null;
+    }
     const ts = nowVnStr();
     const side = normalizeSideLabel(payload.side, payload.sourceMode);
     const isNamed = action === 'register_guest' ? true : Boolean(payload.isNamed);
@@ -1211,6 +1218,8 @@
       if (rsvpFilter === 'attending' && item.rsvpStatus !== 'Sẽ tham dự') return false;
       if (rsvpFilter === 'declined' && item.rsvpStatus !== 'Rất tiếc bận') return false;
       if (rsvpFilter === 'pending' && item.rsvpStatus !== 'Chưa phản hồi') return false;
+      if (filters.invited === 'yes' && item.invited !== 'Đã mời') return false;
+      if (filters.invited === 'no' && item.invited === 'Đã mời') return false;
       if (q) {
         const hay = normVi(`${item.name} ${item.note || ''} ${item.wish} ${item.side} ${item.id}`);
         if (!hay.includes(q)) return false;
@@ -1335,6 +1344,8 @@
         if (rsvpFilter === 'pending' && item.rsvpStatus !== 'Chưa phản hồi') return false;
         if (viewedFilter === 'yes' && item.viewed !== 'Đã xem') return false;
         if (viewedFilter === 'no' && item.viewed === 'Đã xem') return false;
+        if (filters.invited === 'yes' && item.invited !== 'Đã mời') return false;
+        if (filters.invited === 'no' && item.invited === 'Đã mời') return false;
         if (q) {
           const hay = normVi(`${item.name} ${item.note || ''} ${item.wish} ${item.side} ${item.id}`);
           if (!hay.includes(q)) return false;
@@ -1366,6 +1377,7 @@
       type: filters.type || 'all',
       rsvp: filters.rsvp || 'all',
       viewed: filters.viewed || 'all',
+      invited: filters.invited || 'all',
       q: filters.q || '',
       page: String(page),
       pageSize: String(pageSize),

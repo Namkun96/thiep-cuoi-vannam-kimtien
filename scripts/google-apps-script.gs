@@ -19,6 +19,7 @@
  *
  * CẤU TRÚC SHEET (tự tạo):
  *    - Cột "GhiChu" (cạnh TenKhach): ghi chú nội bộ nhập ở trang quản lý, KHÔNG hiện trên thiệp (v3)
+ *    - Cột "TrangThaiMoi" (cạnh GhiChu): "Đã mời" / "Chưa mời" — tích ở danh sách khách trên trang quản lý (v4)
  *    - Tab "Nhà Trai": khách của nhà trai (link /nha-trai/ hoặc chọn Nhà Trai ở link chung)
  *    - Tab "Nhà Gái" : khách của nhà gái (link /nha-gai/ hoặc chọn Nhà Gái ở link chung)
  *    - Tab "Bản chung": chỉ dùng cho khách mở link chung mà chưa chọn bên nào (tự tạo khi cần)
@@ -37,7 +38,7 @@ var SUPABASE_URL = 'https://olifxshrpxadfuxesgow.supabase.co';
 var SUPABASE_ANON_KEY = 'sb_publishable_U92f2Yjuy8oBaKOAMBbNuw_K8N_0f2c';
 
 var HEADERS = [
-  'ID', 'PhanLoai', 'Nha', 'TenKhach', 'GhiChu', 'LinkThiep',
+  'ID', 'PhanLoai', 'Nha', 'TenKhach', 'GhiChu', 'TrangThaiMoi', 'LinkThiep',
   'DaXem', 'SoLanMo', 'LanMoCuoi', 'TrangThaiRSVP',
   'SoNguoi', 'LoiChuc', 'NguonLink', 'CapNhatCuoi'
 ];
@@ -57,16 +58,22 @@ function ensureHeaders_(sh) {
   return sh;
 }
 
-// Bản v3: thêm cột "GhiChu" ngay sau cột "TenKhach" cho các tab đã có dữ liệu (chạy 1 lần, giữ nguyên dữ liệu)
+// Nâng cấp tab cũ: chèn cột "GhiChu" (v3) và "TrangThaiMoi" (v4) ngay sau cột "TenKhach", giữ nguyên dữ liệu
 function upgradeNoteColumn_(sh) {
-  var head = String(sh.getRange(1, 5).getValue() || '');
-  if (head === 'LinkThiep' && String(sh.getRange(1, 4).getValue() || '') === 'TenKhach') {
+  var width = Math.max(sh.getLastColumn ? sh.getLastColumn() : HEADERS.length, 6);
+  var head = sh.getRange(1, 1, 1, width).getValues()[0].map(function(v) { return String(v || ''); });
+  if (head[3] !== 'TenKhach') return;
+  if (head[4] !== 'GhiChu') {
     sh.insertColumnAfter(4);
     sh.getRange(1, 5).setValue('GhiChu').setFontWeight('bold');
+    head.splice(4, 0, 'GhiChu');
+  }
+  if (head[5] !== 'TrangThaiMoi') {
+    sh.insertColumnAfter(5);
+    sh.getRange(1, 6).setValue('TrangThaiMoi').setFontWeight('bold');
   }
 }
 
-// create=false: trả về null nếu tab chưa có (tránh tạo tab "Bản chung" khi không cần)
 function getTab_(name, create) {
   var ss = getSpreadsheet_();
   var sh = ss.getSheetByName(name);
@@ -175,15 +182,16 @@ function readTabRows_(tabName) {
       side: String(r[2] || 'Bản chung'),
       name: String(r[3] || ''),
       note: String(r[4] || ''),
-      link: String(r[5] || ''),
-      viewed: String(r[6] || 'Chưa xem'),
-      openCount: Number(r[7]) || 0,
-      lastOpen: fmtTime_(r[8]),
-      rsvpStatus: String(r[9] || 'Chưa phản hồi'),
-      guestCount: String(r[10] || ''),
-      wish: String(r[11] || ''),
-      sourceMode: String(r[12] || ''),
-      updatedAt: fmtTime_(r[13])
+      invited: String(r[5] || '') === 'Đã mời' ? 'Đã mời' : 'Chưa mời',
+      link: String(r[6] || ''),
+      viewed: String(r[7] || 'Chưa xem'),
+      openCount: Number(r[8]) || 0,
+      lastOpen: fmtTime_(r[9]),
+      rsvpStatus: String(r[10] || 'Chưa phản hồi'),
+      guestCount: String(r[11] || ''),
+      wish: String(r[12] || ''),
+      sourceMode: String(r[13] || ''),
+      updatedAt: fmtTime_(r[14])
     });
   }
   return out;
@@ -222,7 +230,7 @@ function writeRow_(o) {
 
 function rowObjToArray_(o) {
   return [
-    o.id, o.type, o.side, o.name, o.note || '', o.link,
+    o.id, o.type, o.side, o.name, o.note || '', o.invited === 'Đã mời' ? 'Đã mời' : 'Chưa mời', o.link,
     o.viewed, o.openCount, o.lastOpen, o.rsvpStatus,
     o.guestCount, o.wish, o.sourceMode, o.updatedAt
   ];
@@ -256,6 +264,20 @@ function handleWriteAction_(payload) {
     var rows = readAllRows_();
     var action = String(payload.action || '');
     if (action === 'delete_guests') return handleDeleteGuests_(payload, rows);
+    if (action === 'set_invited') {
+      // Tích "Đã mời" trên trang quản lý -> cập nhật cột TrangThaiMoi (không đổi CapNhatCuoi để giữ thứ tự danh sách)
+      var invIds = {};
+      (Array.isArray(payload.ids) ? payload.ids : [payload.id]).forEach(function(x) { if (x) invIds[String(x)] = true; });
+      var invVal = payload.invited === true || payload.invited === 'true' || payload.invited === 'Đã mời' ? 'Đã mời' : 'Chưa mời';
+      var changed = 0;
+      rows.forEach(function(r) {
+        if (!invIds[r.id]) return;
+        r.invited = invVal;
+        getTab_(r.tab).getRange(r.rowIndex, 6).setValue(invVal);
+        changed++;
+      });
+      return { ok: changed > 0, updated: changed, invited: invVal, error: changed ? '' : 'Không tìm thấy khách trên Google Sheet' };
+    }
     var ts = nowVn_();
 
     if (action === 'register_guest') {
@@ -452,6 +474,7 @@ function handleListGuests_(params) {
   var typeFilter = String(params.type || 'all');
   var rsvpFilter = String(params.rsvp || 'all');
   var viewedFilter = String(params.viewed || 'all');
+  var invitedFilter = String(params.invited || 'all');
   var q = normVi_(params.q || '');
 
   var filtered = allRows.filter(function(item) {
@@ -470,6 +493,9 @@ function handleListGuests_(params) {
     if (rsvpFilter === 'attending' && item.rsvpStatus !== 'Sẽ tham dự') return false;
     if (rsvpFilter === 'declined' && item.rsvpStatus !== 'Rất tiếc bận') return false;
     if (rsvpFilter === 'pending' && item.rsvpStatus !== 'Chưa phản hồi') return false;
+
+    if (invitedFilter === 'yes' && item.invited !== 'Đã mời') return false;
+    if (invitedFilter === 'no' && item.invited === 'Đã mời') return false;
 
     if (q) {
       var hay = normVi_(item.name + ' ' + (item.note || '') + ' ' + item.wish + ' ' + item.side + ' ' + item.id);
@@ -578,7 +604,7 @@ function doGet(e) {
       var sh = getGuestSheet_();
       return jsonOut_({
         ok: true,
-        version: 3,
+        version: 4,
         sheetTitle: sh.getParent().getName(),
         rowCount: readAllRows_().length
       });

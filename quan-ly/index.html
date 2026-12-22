@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="../assets/admin.css?v=20261222c" />
+  <link rel="stylesheet" href="../assets/admin.css?v=20261222d" />
 </head>
 <body>
 
@@ -790,6 +790,11 @@
               <option value="declined">Rất tiếc bận</option>
               <option value="pending">Chưa phản hồi</option>
             </select>
+            <select id="dbFilterInvited" class="select">
+              <option value="all">Đã mời / chưa mời</option>
+              <option value="yes">Đã mời</option>
+              <option value="no">Chưa mời</option>
+            </select>
           </div>
 
           <div class="db-search-bar">
@@ -981,8 +986,8 @@
   <!-- TOAST -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="../assets/wedding-store.js?v=20261222c"></script>
+  <script src="../assets/wedding-store.js?v=20261222d"></script>
   <script src="../assets/supabase-auth.js?v=20261201b"></script>
-  <script src="../assets/admin.js?v=20261222c"></script>
+  <script src="../assets/admin.js?v=20261222d"></script>
 </body>
 </html>

@@ -131,6 +131,7 @@
     type: 'all',
     viewed: 'all',
     rsvp: 'all',
+    invited: 'all',
     q: '',
     page: 1,
     lastResult: null
@@ -549,6 +550,36 @@
     const intro = days ? `Ngày ${days} gia đình có tổ chức đám cưới cho ${self}.` : '';
     return [intro ? `${intro} ${lines[0]}` : lines[0], ...lines.slice(1)].join('\n');
   }
+  // Tích "Đã mời" -> cập nhật cột TrangThaiMoi trên Google Sheet
+  async function setGuestInvited(cb) {
+    const id = cb.getAttribute('data-db-invited');
+    const on = cb.checked;
+    const label = cb.closest('.grc-invited');
+    const span = label ? label.querySelector('span') : null;
+    const apply = (val) => {
+      cb.checked = val;
+      if (label) label.classList.toggle('is-on', val);
+      if (span) span.textContent = val ? 'Đã mời' : 'Chưa mời — tích khi đã gửi lời mời';
+      const it = dbState.lastResult && Array.isArray(dbState.lastResult.items) ? dbState.lastResult.items.find((x) => String(x.id) === id) : null;
+      if (it) it.invited = val ? 'Đã mời' : 'Chưa mời';
+    };
+    apply(on);
+    cb.disabled = true;
+    try {
+      const res = await WS.sheetPost(draft.sheetApiUrl, { action: 'set_invited', id, invited: on });
+      if (res && res.ok === false) {
+        const oldScript = /không hợp lệ|không được hỗ trợ/i.test(String(res.error || ''));
+        throw new Error(oldScript ? 'Apps Script chưa được cập nhật bản mới (v4)' : (res.error || 'Lỗi không xác định'));
+      }
+      showToast(on ? 'Đã đánh dấu: Đã mời ✓' : 'Đã bỏ đánh dấu mời');
+    } catch (err) {
+      apply(!on);
+      showToast(`Chưa cập nhật được Google Sheet: ${err.message}`);
+    } finally {
+      cb.disabled = false;
+    }
+  }
+
   // Dữ liệu tạo tin nhắn mời cho 1 dòng khách trong danh sách (kể cả khách cũ & khách vãng lai)
   function inviteInfoForItem(item) {
     if (!item) return null;
@@ -2531,7 +2562,7 @@
     const totalPages = res.totalPages || 1;
 
     if (!items.length) {
-      const hasFilters = dbState.side !== 'all' || dbState.type !== 'all' || dbState.viewed !== 'all' || dbState.rsvp !== 'all' || Boolean(dbState.q);
+      const hasFilters = dbState.side !== 'all' || dbState.type !== 'all' || dbState.viewed !== 'all' || dbState.rsvp !== 'all' || dbState.invited !== 'all' || Boolean(dbState.q);
       listEl.innerHTML = hasFilters
         ? '<div class="guest-db-empty">Không tìm thấy khách mời nào khớp bộ lọc hiện tại.</div>'
         : '<div class="guest-db-empty">Chưa có bản ghi khách mời nào. Hãy tạo link khách mời ở khung bên trên hoặc mở thử link thiệp!</div>';
@@ -2606,6 +2637,7 @@
             ${actionsHtml}
           </div>
           <div class="grc-meta">${metaParts.join('')}</div>
+          ${item.id ? `<label class="grc-invited${item.invited === 'Đã mời' ? ' is-on' : ''}"><input type="checkbox" data-db-invited="${escHtml(item.id)}" ${item.invited === 'Đã mời' ? 'checked' : ''} /><span>${item.invited === 'Đã mời' ? 'Đã mời' : 'Chưa mời — tích khi đã gửi lời mời'}</span></label>` : ''}
           ${item.note ? `<p class="grc-note"><strong>Ghi chú:</strong> ${escHtml(item.note)}</p>` : ''}
           ${wishHtml}
           ${inviteHtml}
@@ -2650,6 +2682,7 @@
       type: dbState.type,
       viewed: dbState.viewed,
       rsvp: dbState.rsvp,
+      invited: dbState.invited,
       q: dbState.q,
       page: dbState.page,
       pageSize: DB_PAGE_SIZE
@@ -2689,6 +2722,11 @@
     $('dbFilterType')?.addEventListener('change', (e) => { dbState.type = e.target.value; loadGuestDb(1); });
     $('dbFilterViewed')?.addEventListener('change', (e) => { dbState.viewed = e.target.value; loadGuestDb(1); });
     $('dbFilterRsvp')?.addEventListener('change', (e) => { dbState.rsvp = e.target.value; loadGuestDb(1); });
+    $('guestDbList')?.addEventListener('change', (e) => {
+      const cb = e.target.closest('[data-db-invited]');
+      if (cb) setGuestInvited(cb);
+    });
+    $('dbFilterInvited')?.addEventListener('change', (e) => { dbState.invited = e.target.value; loadGuestDb(1); });
 
     $('dbSearchInput')?.addEventListener('input', (e) => {
       dbState.q = e.target.value.trim();
