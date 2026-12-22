@@ -1837,3 +1837,9 @@ code {
 .mini-icon-btn.is-locked { color: #b4232d; background: #fdeceb; border-color: rgba(180, 35, 45, .3); }
 .guest-row-card.is-link-locked { box-shadow: inset 3px 0 0 #b4232d; }
 .grc-lock-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #fdeceb; color: #b4232d; font-size: 11px; font-weight: 700; vertical-align: middle; }
+
+/* ===== Tin nhắn mời tự động ===== */
+.invite-msg-box { margin-top: 12px; }
+.invite-msg-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+.invite-msg-text { width: 100%; min-height: 120px; font-size: 14px; line-height: 1.55; resize: vertical; white-space: pre-wrap; }
+.invite-msg-copy { margin-top: 8px; width: 100%; }

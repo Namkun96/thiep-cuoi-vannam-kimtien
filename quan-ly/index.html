@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="../assets/admin.css?v=20261221d" />
+  <link rel="stylesheet" href="../assets/admin.css?v=20261222a" />
 </head>
 <body>
 
@@ -684,7 +684,7 @@
             </button>
           </div>
 
-          <button id="btnCreateBothLink" type="button" class="btn-ghost-link">
+          <button id="btnCreateBothLink" type="button" class="btn-ghost-link hidden">
             Hoặc tạo link bản đầy đủ (cả Nhà Trai &amp; Nhà Gái)
           </button>
 
@@ -703,6 +703,14 @@
               <a id="btnOpenGeneratedLink" href="#" target="_blank" rel="noopener" class="icon-action-btn secondary" title="Mở xem thử thiệp mời">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
               </a>
+            </div>
+            <div class="invite-msg-box">
+              <div class="invite-msg-head">
+                <span>Tin nhắn mời gửi kèm</span>
+                <span class="field-hint">Có thể sửa trước khi copy</span>
+              </div>
+              <textarea id="inviteMsgText" class="input invite-msg-text" rows="6" aria-label="Tin nhắn mời tự động"></textarea>
+              <button id="btnCopyInviteMsg" type="button" class="btn btn-burgundy btn-sm invite-msg-copy">Copy lời mời</button>
             </div>
           </div>
 
@@ -967,6 +975,6 @@
 
   <script src="../assets/wedding-store.js?v=20261221d"></script>
   <script src="../assets/supabase-auth.js?v=20261201b"></script>
-  <script src="../assets/admin.js?v=20261221d"></script>
+  <script src="../assets/admin.js?v=20261222a"></script>
 </body>
 </html>

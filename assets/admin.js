@@ -212,6 +212,7 @@
 
   const COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
   const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  const MSG_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg>';
   const EXT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
   const EYE_ON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
   const EYE_OFF_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
@@ -432,12 +433,127 @@
           </div>
           <div class="history-actions">
             <button type="button" class="mini-icon-btn" data-hist-url="${escHtml(item.url)}" data-hist-guest="${escHtml(item.guest)}" title="Copy link">${COPY_SVG}</button>
+            <button type="button" class="mini-icon-btn" data-hist-invite="${escHtml(item.url)}" data-hist-guest="${escHtml(item.guest)}" data-hist-side="${escHtml(item.side)}" title="Copy tin nhắn mời">${MSG_SVG}</button>
             <a href="${escHtml(item.url)}" target="_blank" rel="noopener" class="mini-icon-btn" title="Mở thiệp">${EXT_SVG}</a>
             ${lockBtnHtml(buildDeterministicGuestId(item.side, item.guest), item.guest, item.side)}
           </div>
         </div>
       `;
     }).join('');
+  }
+
+
+  /* ---------- Mẫu tin nhắn mời tự động theo danh xưng khách ---------- */
+  const KIN_WORDS = ['bạn', 'em', 'anh', 'chị', 'bác', 'cậu', 'dì', 'chú', 'cô', 'mợ', 'thím', 'dượng', 'ông', 'bà'];
+  const capFirst = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
+  function lowerKin(word) {
+    const w = String(word || '').toLowerCase();
+    return KIN_WORDS.includes(w) ? w : word;
+  }
+  function parseGuestForInvite(rawName) {
+    let name = String(rawName || '').trim().replace(/\s+/g, ' ');
+    let withFamily = false;
+    const famRe = /\s*(?:,|-)?\s*(?:và|&|\+|cùng|va)\s+(?:cả\s+)?(?:gia\s*đình|gia\s*dinh|gđ|gd)\.?\s*$/i;
+    if (famRe.test(name)) { withFamily = true; name = name.replace(famRe, '').trim(); }
+    const words = name.split(' ').filter(Boolean);
+    const first = (words[0] || '').toLowerCase();
+    if (!KIN_WORDS.includes(first)) {
+      return { type: 'friend', display: name || 'bạn', title: '', withFamily };
+    }
+    if (first === 'bạn') {
+      const rest = words.slice(1).join(' ');
+      return { type: 'friend', display: rest || 'bạn', title: '', withFamily };
+    }
+    // Danh xưng = các từ xưng hô đứng đầu (VD "Cô chú Hải" -> "cô chú") + xưng hô sau "và/&" (VD "Anh Minh & Chị Lan" -> "anh chị")
+    const titles = [];
+    for (const w of words) { const lw = w.toLowerCase(); if (KIN_WORDS.includes(lw) && lw !== 'bạn') titles.push(lw); else break; }
+    const pairRe = /(?:&|\bvà\b|\+)\s*(\S+)/gi;
+    let mm;
+    while ((mm = pairRe.exec(name))) { const lw = mm[1].toLowerCase(); if (KIN_WORDS.includes(lw) && lw !== 'bạn' && !titles.includes(lw)) titles.push(lw); }
+    const display = name.replace(/\s*&\s*/g, ' và ')
+      .replace(/(^|\svà\s|\s\+\s)(\S+)/gi, (m0, pre, w) => pre + lowerKin(w));
+    const title = titles.join(' ');
+    let type = 'elder';
+    if (first === 'em') type = 'junior';
+    else if (first === 'anh' || first === 'chị') type = 'senior';
+    return { type, display, title, withFamily };
+  }
+  function fmtInviteTime(dateStr, timeStr) {
+    const p = String(dateStr || '').split('-').map(Number);
+    if (p.length !== 3 || !p[0]) return '';
+    const d = new Date(p[0], p[1] - 1, p[2]);
+    const wd = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][d.getDay()];
+    const [hh, mi] = String(timeStr || '').split(':');
+    const time = hh ? `${Number(hh)}h${mi && mi !== '00' ? mi : ''}` : '';
+    const dd = String(p[2]).padStart(2, '0');
+    const mo = String(p[1]).padStart(2, '0');
+    return `${time ? time + ', ' : ''}${wd} ngày ${dd}/${mo}/${p[0]}`;
+  }
+  function fmtWeddingDays(sideCfg) {
+    const ds = [sideCfg.partyDate, sideCfg.ceremonyDate].filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(String(x || ''))).sort();
+    if (!ds.length) return '';
+    const parts = (x) => x.split('-');
+    const [y1, m1, d1] = parts(ds[0]);
+    const [y2, m2, d2] = parts(ds[ds.length - 1]);
+    if (ds[0] === ds[ds.length - 1]) return `${d1}/${m1}/${y1}`;
+    if (y1 === y2 && m1 === m2) return `${d1}-${d2}/${m1}/${y1}`;
+    return `${d1}/${m1}${y1 !== y2 ? '/' + y1 : ''} - ${d2}/${m2}/${y2}`;
+  }
+  function buildInviteMessage(side, guestName, url) {
+    const sideCfg = (side === 'nha-gai' ? draft.bride : draft.groom) || {};
+    const g = parseGuestForInvite(guestName);
+    const days = fmtWeddingDays(sideCfg);
+    const when = fmtInviteTime(sideCfg.partyDate, sideCfg.partyTime);
+    const fam = g.withFamily ? ' cùng gia đình' : '';
+    const meal = `tới chung vui và dự bữa cơm thân mật cùng gia đình`;
+    const at = when ? ` vào lúc ${when}` : '';
+    // Người gửi: thiệp Nhà Trai = chú rể (anh), thiệp Nhà Gái = cô dâu (chị) khi khách là em
+    const elderSelf = side === 'nha-gai' ? 'chị' : 'anh';
+    let self, lines;
+    if (g.type === 'junior') {
+      self = elderSelf;
+      lines = [
+        `Mời ${g.display}${fam} ${meal} ${self}${at}.`,
+        `${capFirst(self)} xin phép gửi thiệp mời online. Em xem và xác nhận giúp ${self} nhé:`,
+        url,
+        `Cảm ơn em nhiều ❤️`
+      ];
+    } else if (g.type === 'senior') {
+      self = 'em';
+      const t = g.title || 'anh';
+      lines = [
+        `Em mời ${g.display}${fam} ${meal} em${at}.`,
+        `Em xin phép gửi thiệp mời online. ${capFirst(t)} xem và xác nhận giúp em ạ:`,
+        url,
+        `Em cảm ơn ${t} nhiều ❤️`
+      ];
+    } else if (g.type === 'elder') {
+      self = 'cháu';
+      const t = g.title || 'bác';
+      lines = [
+        `Cháu mời ${g.display}${fam} ${meal} cháu${at}.`,
+        `Cháu xin phép gửi thiệp mời online. ${capFirst(t)} xem và xác nhận giúp cháu ạ:`,
+        url,
+        `Cháu cảm ơn ${t} nhiều ạ ❤️`
+      ];
+    } else {
+      self = 'mình';
+      lines = [
+        `Mời ${g.display}${fam} ${meal} mình${at}.`,
+        `Mình xin phép gửi thiệp mời online. ${capFirst(g.display)} xem và xác nhận giúp mình nhé:`,
+        url,
+        `Cảm ơn ${g.display} nhiều ❤️`
+      ];
+    }
+    const intro = days ? `Ngày ${days} gia đình có tổ chức đám cưới cho ${self}.` : '';
+    return [intro ? `${intro} ${lines[0]}` : lines[0], ...lines.slice(1)].join('\n');
+  }
+  function showInviteMessage(side, guestName, url) {
+    const ta = $('inviteMsgText');
+    if (!ta) return;
+    ta.value = buildInviteMessage(side, guestName, url);
+    ta.style.height = 'auto';
+    ta.style.height = `${Math.min(ta.scrollHeight + 2, 360)}px`;
   }
 
   function generateGuestLink(side) {
@@ -466,6 +582,7 @@
     $('generatedUrlInput').value = url;
     $('btnOpenGeneratedLink').href = url;
     $('linkResultBox').classList.remove('hidden');
+    showInviteMessage(side, name, url);
 
     const copyBtn = $('btnCopyGeneratedLink');
     copyBtn.classList.remove('copied');
@@ -526,6 +643,16 @@
     });
 
     $('linkHistoryList')?.addEventListener('click', (e) => {
+      const inv = e.target.closest('[data-hist-invite]');
+      if (inv) {
+        const msg = buildInviteMessage(inv.dataset.histSide, inv.dataset.histGuest || '', inv.dataset.histInvite);
+        copyText(msg).then(() => {
+          inv.innerHTML = CHECK_SVG;
+          showToast(`Đã copy tin nhắn mời ${inv.dataset.histGuest || ''}!`);
+          setTimeout(() => { inv.innerHTML = MSG_SVG; }, 1400);
+        });
+        return;
+      }
       const btn = e.target.closest('[data-hist-url]');
       if (!btn) return;
       const url = btn.dataset.histUrl;
@@ -535,6 +662,17 @@
         btn.innerHTML = CHECK_SVG;
         showToast(`Đã copy link của ${guest}!`);
         setTimeout(() => { btn.innerHTML = COPY_SVG; }, 1400);
+      });
+    });
+
+    $('btnCopyInviteMsg')?.addEventListener('click', () => {
+      const txt = $('inviteMsgText')?.value || '';
+      if (!txt.trim()) return;
+      copyText(txt).then(() => {
+        const b = $('btnCopyInviteMsg');
+        b.textContent = '✓ Đã copy lời mời';
+        showToast('Đã sao chép tin nhắn mời — dán gửi khách qua Zalo/Messenger nhé!');
+        setTimeout(() => { b.textContent = 'Copy lời mời'; }, 1800);
       });
     });
 
@@ -2835,7 +2973,7 @@
 
     $('btnCreateGroomLink')?.classList.toggle('hidden', isBride);
     $('btnCreateBrideLink')?.classList.toggle('hidden', isGroom);
-    $('btnCreateBothLink')?.classList.toggle('hidden', isBride);
+    $('btnCreateBothLink')?.classList.add('hidden');
     $('linkBtnRow')?.classList.toggle('single-col', isGroom || isBride);
     if (isGroom) lastSideCreated = 'nha-trai';
     else if (isBride) lastSideCreated = 'nha-gai';
