@@ -1076,7 +1076,7 @@
     const action = String(payload.action || '');
     if (action === 'set_invited') {
       const ids = new Set((Array.isArray(payload.ids) ? payload.ids : [payload.id]).filter(Boolean).map(String));
-      const val = payload.invited === true ? 'Đã mời' : 'Chưa mời';
+      const val = String(payload.status || (payload.invited === true ? 'Đã mời' : 'Chưa mời'));
       list.forEach((x) => { if (ids.has(String(x.id))) x.invited = val; });
       writeLocalGuests(list);
       return null;
@@ -1194,15 +1194,25 @@
     return stats;
   }
 
-  function queryLocalGuests(filters = {}) {
-    const scope = String(filters.scope || 'all');
-    const allRows = readLocalGuests().filter((item) => isRowAllowedForScope(item, scope));
-    const stats = computeGuestStats(allRows);
+  // Trạng thái mời: yes = Đã mời, no = Chưa mời, missed = Gọi không nghe máy, other = Khác
+  function invitedKey(v) {
+    const n = normVi(v);
+    if (n === 'da moi') return 'yes';
+    if (n === 'goi khong nghe may') return 'missed';
+    if (n.startsWith('khac')) return 'other';
+    return 'no';
+  }
 
+  // Lọc + phân trang danh sách khách ngay trên trình duyệt (không cần gọi lại Google Sheet)
+  function filterGuestRows(rows, filters = {}, source = 'local') {
+    const scope = String(filters.scope || 'all');
+    const allRows = (Array.isArray(rows) ? rows : []).filter((item) => isRowAllowedForScope(item, scope));
+    const stats = computeGuestStats(allRows);
     const sideFilter = String(filters.side || 'all');
     const typeFilter = String(filters.type || 'all');
     const rsvpFilter = String(filters.rsvp || 'all');
     const viewedFilter = String(filters.viewed || 'all');
+    const invitedFilter = String(filters.invited || 'all');
     const q = normVi(filters.q || '');
 
     const filtered = allRows.filter((item) => {
@@ -1212,30 +1222,28 @@
       if (sideFilter === 'groom_both' && item.side !== 'Nhà Trai' && item.side !== 'Bản chung') return false;
       if (sideFilter === 'bride_both' && item.side !== 'Nhà Gái' && item.side !== 'Bản chung') return false;
       if (typeFilter === 'named' && item.type !== 'Link riêng') return false;
-      if (typeFilter === 'walkin' && item.type !== 'Vãng lai') return false;
+      if (typeFilter === 'walkin' && item.type === 'Link riêng') return false;
       if (viewedFilter === 'yes' && item.viewed !== 'Đã xem') return false;
-      if (viewedFilter === 'no' && item.viewed !== 'Chưa xem') return false;
+      if (viewedFilter === 'no' && item.viewed === 'Đã xem') return false;
       if (rsvpFilter === 'attending' && item.rsvpStatus !== 'Sẽ tham dự') return false;
       if (rsvpFilter === 'declined' && item.rsvpStatus !== 'Rất tiếc bận') return false;
-      if (rsvpFilter === 'pending' && item.rsvpStatus !== 'Chưa phản hồi') return false;
-      if (filters.invited === 'yes' && item.invited !== 'Đã mời') return false;
-      if (filters.invited === 'no' && item.invited === 'Đã mời') return false;
+      if (rsvpFilter === 'pending' && (item.rsvpStatus === 'Sẽ tham dự' || item.rsvpStatus === 'Rất tiếc bận')) return false;
+      if (invitedFilter !== 'all' && invitedKey(item.invited) !== invitedFilter) return false;
       if (q) {
-        const hay = normVi(`${item.name} ${item.note || ''} ${item.wish} ${item.side} ${item.id}`);
+        const hay = normVi(`${item.name} ${item.note || ''} ${item.invited || ''} ${item.wish} ${item.side} ${item.id}`);
         if (!hay.includes(q)) return false;
       }
       return true;
     });
 
-    const pageSize = Math.max(1, Math.min(50, parseInt(filters.pageSize, 10) || 10));
+    const pageSize = Math.max(1, Math.min(100, parseInt(filters.pageSize, 10) || 10));
     const totalFiltered = filtered.length;
     const totalPages = Math.max(1, Math.ceil(totalFiltered / pageSize));
     const page = Math.max(1, Math.min(totalPages, parseInt(filters.page, 10) || 1));
     const start = (page - 1) * pageSize;
-
     return {
       ok: true,
-      source: 'local',
+      source,
       scopeApplied: true,
       stats,
       page,
@@ -1244,6 +1252,31 @@
       totalPages,
       items: filtered.slice(start, start + pageSize)
     };
+  }
+
+  function queryLocalGuests(filters = {}) {
+    return filterGuestRows(readLocalGuests(), filters, 'local');
+  }
+
+  // Tải TOÀN BỘ danh sách khách (theo quyền) trong 1 lần gọi -> lọc/chuyển trang tức thì ở trình duyệt
+  async function fetchAllSheetGuests(apiUrl, scope = 'all') {
+    const clean = String(apiUrl || '').trim();
+    if (!clean) return { ok: true, source: 'local', rows: readLocalGuests() };
+    const params = (p) => ({ action: 'list_guests', scope, side: 'all', type: 'all', rsvp: 'all', viewed: 'all', invited: 'all', q: '', page: String(p), pageSize: '5000', t: String(Date.now()) });
+    const first = await sheetGet(clean, params(1));
+    let rows = Array.isArray(first.items) ? first.items.slice() : [];
+    // Apps Script bản cũ giới hạn 50 dòng/trang -> tải nốt các trang còn lại song song
+    const totalP = Math.min(60, Math.max(1, parseInt(first.totalPages, 10) || 1));
+    if (totalP > 1) {
+      const rest = await Promise.all(Array.from({ length: totalP - 1 }, (_, i) => sheetGet(clean, params(i + 2))));
+      rest.forEach((r) => { if (Array.isArray(r.items)) rows = rows.concat(r.items); });
+    }
+    rows = rows.filter((r) => isRowAllowedForScope(r, scope)).map((r) => {
+      const o = { ...r };
+      delete o.tab; delete o.rowIndex; delete o.seq;
+      return o;
+    });
+    return { ok: true, source: 'google_sheet', rows };
   }
 
   async function sheetGet(apiUrl, paramsObj = {}) {
@@ -1473,6 +1506,9 @@
     sheetPost,
     pingSheet,
     listSheetGuests,
+    fetchAllSheetGuests,
+    filterGuestRows,
+    invitedKey,
     listSheetWishes,
     deleteSheetGuests,
     deleteLocalGuests

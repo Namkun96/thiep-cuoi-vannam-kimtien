@@ -19,7 +19,7 @@
  *
  * CẤU TRÚC SHEET (tự tạo):
  *    - Cột "GhiChu" (cạnh TenKhach): ghi chú nội bộ nhập ở trang quản lý, KHÔNG hiện trên thiệp (v3)
- *    - Cột "TrangThaiMoi" (cạnh GhiChu): "Đã mời" / "Chưa mời" — tích ở danh sách khách trên trang quản lý (v4)
+ *    - Cột "TrangThaiMoi" (cạnh GhiChu): Đã mời / Chưa mời / Gọi không nghe máy / Khác: ... — chọn ở danh sách khách trên trang quản lý (v5)
  *    - Tab "Nhà Trai": khách của nhà trai (link /nha-trai/ hoặc chọn Nhà Trai ở link chung)
  *    - Tab "Nhà Gái" : khách của nhà gái (link /nha-gai/ hoặc chọn Nhà Gái ở link chung)
  *    - Tab "Bản chung": chỉ dùng cho khách mở link chung mà chưa chọn bên nào (tự tạo khi cần)
@@ -43,8 +43,11 @@ var HEADERS = [
   'SoNguoi', 'LoiChuc', 'NguonLink', 'CapNhatCuoi'
 ];
 
+var SS_CACHE_ = null;
+var UPGRADED_ = {};
 function getSpreadsheet_() {
-  return SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SHEET_ID);
+  if (!SS_CACHE_) SS_CACHE_ = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SHEET_ID);
+  return SS_CACHE_;
 }
 
 function ensureHeaders_(sh) {
@@ -52,8 +55,9 @@ function ensureHeaders_(sh) {
     sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
     sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
     sh.setFrozenRows(1);
-  } else {
+  } else if (!UPGRADED_[sh.getName()]) {
     upgradeNoteColumn_(sh);
+    UPGRADED_[sh.getName()] = true;
   }
   return sh;
 }
@@ -182,7 +186,7 @@ function readTabRows_(tabName) {
       side: String(r[2] || 'Bản chung'),
       name: String(r[3] || ''),
       note: String(r[4] || ''),
-      invited: String(r[5] || '') === 'Đã mời' ? 'Đã mời' : 'Chưa mời',
+      invited: String(r[5] || '').trim() || 'Chưa mời',
       link: String(r[6] || ''),
       viewed: String(r[7] || 'Chưa xem'),
       openCount: Number(r[8]) || 0,
@@ -230,7 +234,7 @@ function writeRow_(o) {
 
 function rowObjToArray_(o) {
   return [
-    o.id, o.type, o.side, o.name, o.note || '', o.invited === 'Đã mời' ? 'Đã mời' : 'Chưa mời', o.link,
+    o.id, o.type, o.side, o.name, o.note || '', o.invited || 'Chưa mời', o.link,
     o.viewed, o.openCount, o.lastOpen, o.rsvpStatus,
     o.guestCount, o.wish, o.sourceMode, o.updatedAt
   ];
@@ -268,7 +272,7 @@ function handleWriteAction_(payload) {
       // Tích "Đã mời" trên trang quản lý -> cập nhật cột TrangThaiMoi (không đổi CapNhatCuoi để giữ thứ tự danh sách)
       var invIds = {};
       (Array.isArray(payload.ids) ? payload.ids : [payload.id]).forEach(function(x) { if (x) invIds[String(x)] = true; });
-      var invVal = payload.invited === true || payload.invited === 'true' || payload.invited === 'Đã mời' ? 'Đã mời' : 'Chưa mời';
+      var invVal = normInvited_(payload.status !== undefined ? payload.status : payload.invited);
       var changed = 0;
       rows.forEach(function(r) {
         if (!invIds[r.id]) return;
@@ -494,8 +498,7 @@ function handleListGuests_(params) {
     if (rsvpFilter === 'declined' && item.rsvpStatus !== 'Rất tiếc bận') return false;
     if (rsvpFilter === 'pending' && item.rsvpStatus !== 'Chưa phản hồi') return false;
 
-    if (invitedFilter === 'yes' && item.invited !== 'Đã mời') return false;
-    if (invitedFilter === 'no' && item.invited === 'Đã mời') return false;
+    if (invitedFilter !== 'all' && invitedKey_(item.invited) !== invitedFilter) return false;
 
     if (q) {
       var hay = normVi_(item.name + ' ' + (item.note || '') + ' ' + item.wish + ' ' + item.side + ' ' + item.id);
@@ -504,7 +507,7 @@ function handleListGuests_(params) {
     return true;
   });
 
-  var pageSize = Math.max(1, Math.min(50, parseInt(params.pageSize, 10) || 10));
+  var pageSize = Math.max(1, Math.min(5000, parseInt(params.pageSize, 10) || 10));
   var totalFiltered = filtered.length;
   var totalPages = Math.max(1, Math.ceil(totalFiltered / pageSize));
   var page = Math.max(1, Math.min(totalPages, parseInt(params.page, 10) || 1));
@@ -544,9 +547,52 @@ function handleListWishes_(params) {
 }
 
 // Lấy quyền của người đang đăng nhập trang quản lý từ Supabase (admin | groom | bride)
+// Trạng thái mời: Đã mời / Chưa mời / Gọi không nghe máy / Khác: <chi tiết>
+function normInvited_(v) {
+  if (v === true || v === 'true') return 'Đã mời';
+  if (v === false || v === 'false' || v === undefined || v === null) return 'Chưa mời';
+  var s = String(v).trim();
+  var n = normVi_(s);
+  if (n === 'da moi') return 'Đã mời';
+  if (n === 'chua moi' || !n) return 'Chưa mời';
+  if (n === 'goi khong nghe may') return 'Gọi không nghe máy';
+  if (n.indexOf('khac') === 0) {
+    var detail = s.replace(/^khác\s*:?\s*/i, '').trim().slice(0, 200);
+    return detail ? 'Khác: ' + detail : 'Khác';
+  }
+  return ('Khác: ' + s).slice(0, 210);
+}
+
+function invitedKey_(v) {
+  var n = normVi_(v);
+  if (n === 'da moi') return 'yes';
+  if (n === 'goi khong nghe may') return 'missed';
+  if (n.indexOf('khac') === 0) return 'other';
+  return 'no';
+}
+
+// Khách link riêng đã mời thì không cho xoá (khách vãng lai xoá bình thường)
+function isDeletable_(r) {
+  return !(r.type === 'Link riêng' && invitedKey_(r.invited) === 'yes');
+}
+
 function getCallerRole_(accessToken) {
   var tok = String(accessToken || '').trim();
   if (!tok) return '';
+  // Nhớ quyền theo phiên đăng nhập 10 phút để xoá nhanh hơn (không phải gọi Supabase mỗi lần)
+  var cache = null, ckey = '';
+  try {
+    cache = CacheService.getScriptCache();
+    ckey = 'role_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, tok)).slice(0, 40);
+    var hit = cache.get(ckey);
+    if (hit) return hit;
+  } catch (e) { cache = null; }
+  var role = fetchCallerRole_(tok);
+  if (cache && role) { try { cache.put(ckey, role, 600); } catch (e2) {} }
+  return role;
+}
+
+function fetchCallerRole_(tok) {
   var headers = { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + tok };
   var u = UrlFetchApp.fetch(SUPABASE_URL + '/auth/v1/user', { headers: headers, muteHttpExceptions: true });
   if (u.getResponseCode() !== 200) return '';
@@ -566,7 +612,7 @@ function handleDeleteGuests_(payload, rows) {
   if (role !== 'admin' && role !== 'bride') {
     return { ok: false, error: role ? 'Tài khoản của bạn không có quyền xoá khách mời.' : 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Hãy đăng nhập lại trang quản lý.' };
   }
-  var allowed = function(r) { return role === 'admin' || r.side === 'Nhà Gái'; };
+  var allowed = function(r) { return (role === 'admin' || r.side === 'Nhà Gái') && isDeletable_(r); };
   var targets = [];
   if (payload.all === true || payload.all === 'true') {
     var side = String(payload.side || 'all');
@@ -590,7 +636,18 @@ function handleDeleteGuests_(payload, rows) {
   for (var t in byTab) {
     var sh = getTab_(t);
     var idx = byTab[t].sort(function(a, b) { return b - a; });
-    for (var i = 0; i < idx.length; i++) sh.deleteRow(idx[i]);
+    if (idx.length <= 3) {
+      for (var i = 0; i < idx.length; i++) sh.deleteRow(idx[i]);
+      continue;
+    }
+    // Xoá nhiều dòng: ghi lại cả bảng 1 lần thay vì xoá từng dòng (nhanh hơn nhiều)
+    var last = sh.getLastRow();
+    var rng = sh.getRange(2, 1, last - 1, HEADERS.length);
+    var drop = {};
+    idx.forEach(function(n) { drop[n] = true; });
+    var keep = rng.getValues().filter(function(row, k) { return !drop[k + 2]; });
+    rng.clearContent();
+    if (keep.length) sh.getRange(2, 1, keep.length, HEADERS.length).setValues(keep);
   }
   return { ok: true, deleted: targets.length };
 }
@@ -604,7 +661,7 @@ function doGet(e) {
       var sh = getGuestSheet_();
       return jsonOut_({
         ok: true,
-        version: 4,
+        version: 5,
         sheetTitle: sh.getParent().getName(),
         rowCount: readAllRows_().length
       });

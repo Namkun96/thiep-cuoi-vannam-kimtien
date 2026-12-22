@@ -134,6 +134,8 @@
     invited: 'all',
     q: '',
     page: 1,
+    pageSize: (() => { const n = parseInt(localStorage.getItem('admin_db_page_size') || '10', 10); return [10, 20, 50].includes(n) ? n : 10; })(),
+    cache: null, // { rows, source, error } — toàn bộ danh sách khách tải 1 lần, lọc & chuyển trang tại chỗ
     lastResult: null
   };
   let dbSearchTimer = null;
@@ -550,33 +552,62 @@
     const intro = days ? `Ngày ${days} gia đình có tổ chức đám cưới cho ${self}.` : '';
     return [intro ? `${intro} ${lines[0]}` : lines[0], ...lines.slice(1)].join('\n');
   }
-  // Tích "Đã mời" -> cập nhật cột TrangThaiMoi trên Google Sheet
-  async function setGuestInvited(cb) {
-    const id = cb.getAttribute('data-db-invited');
-    const on = cb.checked;
-    const label = cb.closest('.grc-invited');
-    const span = label ? label.querySelector('span') : null;
-    const apply = (val) => {
-      cb.checked = val;
-      if (label) label.classList.toggle('is-on', val);
-      if (span) span.textContent = val ? 'Đã mời' : 'Chưa mời — tích khi đã gửi lời mời';
-      const it = dbState.lastResult && Array.isArray(dbState.lastResult.items) ? dbState.lastResult.items.find((x) => String(x.id) === id) : null;
-      if (it) it.invited = val ? 'Đã mời' : 'Chưa mời';
-    };
-    apply(on);
-    cb.disabled = true;
+  /* ---------- Trạng thái mời (cột TrangThaiMoi): Đã mời / Chưa mời / Gọi không nghe máy / Khác ---------- */
+  const INVITED_OPTS = [
+    { key: 'no', label: 'Chưa mời' },
+    { key: 'yes', label: 'Đã mời' },
+    { key: 'missed', label: 'Gọi không nghe máy' },
+    { key: 'other', label: 'Khác' }
+  ];
+  function invitedDetail(v) {
+    return String(v || '').replace(/^khác\s*:?\s*/i, '').trim();
+  }
+  function invitedControlHtml(item) {
+    const key = WS.invitedKey(item.invited);
+    const id = escHtml(item.id);
+    const detail = key === 'other' ? invitedDetail(item.invited) : '';
+    return `
+      <div class="grc-invited is-${key}">
+        <span class="grc-invited-lbl">Trạng thái mời</span>
+        <select class="grc-invited-sel" data-db-invited="${id}" aria-label="Trạng thái mời">
+          ${INVITED_OPTS.map((o) => `<option value="${o.key}" ${o.key === key ? 'selected' : ''}>${o.label}</option>`).join('')}
+        </select>
+        <input type="text" class="grc-invited-other${key === 'other' ? '' : ' hidden'}" data-db-invited-other="${id}" maxlength="200" placeholder="Nhập chi tiết (VD: hẹn gọi lại tối nay)..." value="${escHtml(detail)}" />
+      </div>`;
+  }
+  function invitedValueFor(key, detail) {
+    if (key === 'yes') return 'Đã mời';
+    if (key === 'missed') return 'Gọi không nghe máy';
+    if (key === 'other') return detail ? `Khác: ${detail}` : 'Khác';
+    return 'Chưa mời';
+  }
+  const invitedSaveSeq = {};
+  async function saveGuestInvited(id, value, opts = {}) {
+    const row = dbState.cache ? dbState.cache.rows.find((x) => String(x.id) === String(id)) : null;
+    const prev = row ? row.invited : '';
+    if (row) row.invited = value;
+    const deletableChanged = row && WS.invitedKey(prev) !== WS.invitedKey(value) && (WS.invitedKey(prev) === 'yes' || WS.invitedKey(value) === 'yes');
+    if (opts.rerender !== false) {
+      // Đổi sang/khỏi "Đã mời" thì nút xoá thay đổi -> vẽ lại; giữ con trỏ ở ô "Khác" nếu đang nhập
+      renderGuestDbFromCache();
+      if (opts.focusOther) document.querySelector(`[data-db-invited-other="${CSS.escape(String(id))}"]`)?.focus();
+    } else if (deletableChanged) {
+      renderGuestDbFromCache();
+    }
+    if (row && dbState.selected.has(String(id)) && !canDeleteGuest(row)) { dbState.selected.delete(String(id)); syncBulkBar(); }
+    const seq = (invitedSaveSeq[id] = (invitedSaveSeq[id] || 0) + 1);
     try {
-      const res = await WS.sheetPost(draft.sheetApiUrl, { action: 'set_invited', id, invited: on });
+      const res = await WS.sheetPost(draft.sheetApiUrl, { action: 'set_invited', id, status: value, invited: WS.invitedKey(value) === 'yes' });
       if (res && res.ok === false) {
         const oldScript = /không hợp lệ|không được hỗ trợ/i.test(String(res.error || ''));
-        throw new Error(oldScript ? 'Apps Script chưa được cập nhật bản mới (v4)' : (res.error || 'Lỗi không xác định'));
+        throw new Error(oldScript ? 'Apps Script chưa được cập nhật bản mới' : (res.error || 'Lỗi không xác định'));
       }
-      showToast(on ? 'Đã đánh dấu: Đã mời ✓' : 'Đã bỏ đánh dấu mời');
+      if (seq === invitedSaveSeq[id]) showToast(`Đã lưu trạng thái mời: ${value}`);
     } catch (err) {
-      apply(!on);
+      if (seq !== invitedSaveSeq[id]) return;
+      if (row) row.invited = prev;
+      renderGuestDbFromCache();
       showToast(`Chưa cập nhật được Google Sheet: ${err.message}`);
-    } finally {
-      cb.disabled = false;
     }
   }
 
@@ -640,6 +671,18 @@
     saveHistory(hist);
     renderHistory();
 
+    if (dbState.cache) {
+      const exist = dbState.cache.rows.find((r) => String(r.id) === gid);
+      if (exist) { if (note) exist.note = note; exist.link = url; }
+      else {
+        dbState.cache.rows.unshift({
+          id: gid, type: 'Link riêng', side: sideLabel, name, note, invited: 'Chưa mời', link: url,
+          viewed: 'Chưa xem', openCount: 0, lastOpen: '', rsvpStatus: 'Chưa phản hồi', guestCount: '', wish: '',
+          sourceMode: side, updatedAt: ''
+        });
+      }
+      renderGuestDbFromCache();
+    }
     WS.sheetPost(draft.sheetApiUrl, {
       action: 'register_guest',
       id: gid,
@@ -650,7 +693,7 @@
       link: url,
       sourceMode: side
     }).finally(() => {
-      loadGuestDb(1);
+      loadGuestDb(1, { force: true });
     });
 
     if ($('guestNoteInput')) $('guestNoteInput').value = '';
@@ -2130,7 +2173,7 @@
       syncSupabaseConnectionUI();
       updateOverviewCards();
       postDraftToPreview();
-      loadGuestDb(1);
+      loadGuestDb(1, { force: true });
       setStatusBanner('warn', 'Đã khôi phục toàn bộ cấu hình về mặc định. Bấm <strong>Lưu &amp; Cập nhật lên Web</strong> nếu bạn muốn xuất bản bản mặc định.');
       showToast('Đã khôi phục về mặc định!');
     });
@@ -2481,6 +2524,8 @@
   /* ---------- Xoá khách mời: admin (mọi nhóm) & cô dâu (chỉ Nhà Gái) ---------- */
   function canDeleteGuests() { return authState.role === 'admin' || authState.role === 'bride'; }
   function canDeleteGuest(item) {
+    // Khách link riêng đã mời: không cho xoá (khách vãng lai xoá bình thường)
+    if (item && item.type === 'Link riêng' && WS.invitedKey(item.invited) === 'yes') return false;
     if (authState.role === 'admin') return true;
     return authState.role === 'bride' && item.side === 'Nhà Gái';
   }
@@ -2505,20 +2550,26 @@
       all.checked = pageIds.length > 0 && pageIds.every((id) => dbState.selected.has(id));
       all.indeterminate = !all.checked && pageIds.some((id) => dbState.selected.has(id));
     }
-    const delAll = $('btnDbDeleteAll');
-    if (delAll) delAll.textContent = authState.role === 'bride' ? 'Xoá tất cả khách Nhà Gái' : `Xoá tất cả (${dbState.side === 'all' ? 'mọi nhóm' : sideGroupLabel(dbState.side).replace('khách ', '')})`;
   }
-  async function deleteGuests({ ids, all }) {
+  async function deleteGuests({ ids }) {
     const apiUrl = String(draft.sheetApiUrl || '').trim();
-    let accessToken = '';
-    if (SB && SB.isConfigured(draft)) {
-      try { const sess = await SB.ensureValidSession(draft); accessToken = sess?.access_token || authState.session?.access_token || ''; } catch (_) {}
-    }
-    const side = authState.role === 'bride' ? 'bride' : dbState.side;
-    const res = await WS.deleteSheetGuests(apiUrl, { accessToken, ids, all, side });
+    const idSet = new Set((ids || []).map(String));
+    // Xoá ngay trên màn hình, gửi Google Sheet chạy nền; lỗi thì khôi phục
+    const backup = dbState.cache ? dbState.cache.rows.slice() : null;
+    if (dbState.cache) dbState.cache.rows = dbState.cache.rows.filter((r) => !idSet.has(String(r.id)));
     dbState.selected.clear();
-    await loadGuestDb(dbState.page);
-    showToast(res.localOnly ? 'Đã xoá trên máy này.' : `Đã xoá ${res.deleted || 0} khách mời khỏi Google Sheet.`);
+    renderGuestDbFromCache();
+    try {
+      let accessToken = '';
+      if (SB && SB.isConfigured(draft)) {
+        try { const sess = await SB.ensureValidSession(draft); accessToken = sess?.access_token || authState.session?.access_token || ''; } catch (_) {}
+      }
+      const res = await WS.deleteSheetGuests(apiUrl, { accessToken, ids: [...idSet] });
+      showToast(res.localOnly ? 'Đã xoá trên máy này.' : `Đã xoá ${res.deleted || 0} khách mời khỏi Google Sheet.`);
+    } catch (err) {
+      if (backup && dbState.cache) { dbState.cache.rows = backup; renderGuestDbFromCache(); }
+      throw err;
+    }
   }
 
   // "Mon Dec 21 2026 06:34:00 GMT+0700 (...)" (Apps Script bản cũ) -> "21/12/2026 06:34" giờ Việt Nam
@@ -2557,7 +2608,7 @@
 
     const items = Array.isArray(res.items) ? res.items : [];
     const page = res.page || 1;
-    const pageSize = res.pageSize || DB_PAGE_SIZE;
+    const pageSize = res.pageSize || dbState.pageSize || DB_PAGE_SIZE;
     const totalFiltered = res.totalFiltered || 0;
     const totalPages = res.totalPages || 1;
 
@@ -2637,7 +2688,7 @@
             ${actionsHtml}
           </div>
           <div class="grc-meta">${metaParts.join('')}</div>
-          ${item.id ? `<label class="grc-invited${item.invited === 'Đã mời' ? ' is-on' : ''}"><input type="checkbox" data-db-invited="${escHtml(item.id)}" ${item.invited === 'Đã mời' ? 'checked' : ''} /><span>${item.invited === 'Đã mời' ? 'Đã mời' : 'Chưa mời — tích khi đã gửi lời mời'}</span></label>` : ''}
+          ${item.id ? invitedControlHtml(item) : ''}
           ${item.note ? `<p class="grc-note"><strong>Ghi chú:</strong> ${escHtml(item.note)}</p>` : ''}
           ${wishHtml}
           ${inviteHtml}
@@ -2669,14 +2720,8 @@
     }
   }
 
-  async function loadGuestDb(targetPage) {
-    if (authState.mode === 'login_required') return;
-    const reqId = ++dbRequestSeq;
-    if (typeof targetPage === 'number' && !Number.isNaN(targetPage)) {
-      dbState.page = Math.max(1, targetPage);
-    }
-
-    const queryParams = {
+  function currentDbQuery() {
+    return {
       scope: getRoleScope(),
       side: dbState.side,
       type: dbState.type,
@@ -2685,27 +2730,45 @@
       invited: dbState.invited,
       q: dbState.q,
       page: dbState.page,
-      pageSize: DB_PAGE_SIZE
+      pageSize: dbState.pageSize
     };
+  }
 
+  // Vẽ lại danh sách từ dữ liệu đã tải (tức thì, không gọi Google Sheet)
+  function renderGuestDbFromCache() {
+    if (!dbState.cache) return;
+    const res = WS.filterGuestRows(dbState.cache.rows, currentDbQuery(), dbState.cache.source);
+    dbState.page = res.page || 1;
+    dbState.lastResult = res;
+    renderGuestDbResult(res, dbState.cache.error || '');
+  }
+
+  async function loadGuestDb(targetPage, opts = {}) {
+    if (authState.mode === 'login_required') return;
+    if (typeof targetPage === 'number' && !Number.isNaN(targetPage)) {
+      dbState.page = Math.max(1, targetPage);
+    }
+    if (dbState.cache && !opts.force) {
+      renderGuestDbFromCache();
+      return;
+    }
+    const reqId = ++dbRequestSeq;
     const apiUrl = String(draft.sheetApiUrl || '').trim();
     if (apiUrl && $('guestDbList') && !$('guestDbList').children.length) {
       $('guestDbList').innerHTML = '<div class="guest-db-empty">Đang tải danh sách khách mời từ Google Sheet...</div>';
     }
-
+    $('btnRefreshGuestDb')?.classList.add('is-loading');
     try {
-      const res = await WS.listSheetGuests(apiUrl, queryParams);
+      const res = await WS.fetchAllSheetGuests(apiUrl, getRoleScope());
       if (reqId !== dbRequestSeq) return;
-      dbState.page = res.page || 1;
-      dbState.lastResult = res;
-      renderGuestDbResult(res);
+      dbState.cache = { rows: res.rows, source: res.source, error: '' };
     } catch (err) {
       if (reqId !== dbRequestSeq) return;
-      const localRes = WS.queryLocalGuests(queryParams);
-      dbState.page = localRes.page || 1;
-      dbState.lastResult = localRes;
-      renderGuestDbResult(localRes, err.message);
+      dbState.cache = { rows: WS.queryLocalGuests({ pageSize: 100000 }).items, source: 'local', error: err.message };
+    } finally {
+      if (reqId === dbRequestSeq) $('btnRefreshGuestDb')?.classList.remove('is-loading');
     }
+    renderGuestDbFromCache();
   }
 
   function initGuestDatabase() {
@@ -2723,10 +2786,31 @@
     $('dbFilterViewed')?.addEventListener('change', (e) => { dbState.viewed = e.target.value; loadGuestDb(1); });
     $('dbFilterRsvp')?.addEventListener('change', (e) => { dbState.rsvp = e.target.value; loadGuestDb(1); });
     $('guestDbList')?.addEventListener('change', (e) => {
-      const cb = e.target.closest('[data-db-invited]');
-      if (cb) setGuestInvited(cb);
+      const sel = e.target.closest('select[data-db-invited]');
+      if (sel) {
+        const id = sel.getAttribute('data-db-invited');
+        const key = sel.value;
+        const other = sel.parentElement.querySelector('[data-db-invited-other]');
+        const detail = key === 'other' && other ? other.value.trim() : '';
+        saveGuestInvited(id, invitedValueFor(key, detail), { focusOther: key === 'other' });
+        return;
+      }
+      const other = e.target.closest('[data-db-invited-other]');
+      if (other) {
+        saveGuestInvited(other.getAttribute('data-db-invited-other'), invitedValueFor('other', other.value.trim()), { rerender: false });
+      }
+    });
+    $('guestDbList')?.addEventListener('keydown', (e) => {
+      const other = e.target.closest('[data-db-invited-other]');
+      if (other && e.key === 'Enter') { e.preventDefault(); other.blur(); }
     });
     $('dbFilterInvited')?.addEventListener('change', (e) => { dbState.invited = e.target.value; loadGuestDb(1); });
+    if ($('dbPageSize')) $('dbPageSize').value = String(dbState.pageSize);
+    $('dbPageSize')?.addEventListener('change', (e) => {
+      dbState.pageSize = parseInt(e.target.value, 10) || 10;
+      try { localStorage.setItem('admin_db_page_size', String(dbState.pageSize)); } catch (_) {}
+      loadGuestDb(1);
+    });
 
     $('dbSearchInput')?.addEventListener('input', (e) => {
       dbState.q = e.target.value.trim();
@@ -2735,7 +2819,7 @@
     });
 
     $('btnRefreshGuestDb')?.addEventListener('click', () => {
-      loadGuestDb(dbState.page);
+      loadGuestDb(dbState.page, { force: true });
       showToast('Đã làm mới danh sách từ Google Sheet!');
     });
 
@@ -2775,15 +2859,6 @@
       if (!confirm(`Xoá ${ids.length} khách mời đã chọn?\nDữ liệu sẽ bị xoá khỏi Google Sheet và không thể khôi phục.`)) return;
       runDelete(e.currentTarget, { ids });
     });
-    $('btnDbDeleteAll')?.addEventListener('click', (e) => {
-      if (!canDeleteGuests()) return;
-      const label = authState.role === 'bride' ? 'khách Nhà Gái' : sideGroupLabel(dbState.side);
-      if (!confirm(`Xoá ${label}?\nToàn bộ bản ghi sẽ bị xoá khỏi Google Sheet và không thể khôi phục.`)) return;
-      const typed = prompt('Để xác nhận, hãy gõ chữ XOA (viết hoa):');
-      if (String(typed || '').trim().toUpperCase() !== 'XOA') { showToast('Đã huỷ xoá.'); return; }
-      runDelete(e.currentTarget, { all: true });
-    });
-
     $('guestDbList')?.addEventListener('click', (e) => {
       const del = e.target.closest('[data-db-del]');
       if (del) {
@@ -2847,7 +2922,7 @@
           draft.updatedAt = Date.now();
           await WS.saveLocalConfig(draft);
           syncSheetConnectionUI();
-          loadGuestDb(1);
+          loadGuestDb(1, { force: true });
           setSheetConnectMsg('warn', 'Đã ngắt link Google Apps Script trên máy này.');
           showToast('Đã ngắt kết nối Apps Script');
         } else {
@@ -2890,7 +2965,7 @@
           setSheetConnectMsg('ok', '✅ <strong>Kết nối Google Sheet thành công!</strong>');
           showToast('Kết nối Google Sheet thành công!');
         }
-        await loadGuestDb(1);
+        await loadGuestDb(1, { force: true });
       } catch (err) {
         setSheetConnectMsg('err', `⚠️ Chưa kết nối được Google Sheet: <strong>${escHtml(err.message)}</strong>`);
         showToast('Lỗi kết nối Google Sheet!');
@@ -2901,7 +2976,7 @@
     });
 
     window.addEventListener('storage', (e) => {
-      if (e.key === 'thiep_cuoi_guest_db_local_v1') loadGuestDb(dbState.page);
+      if (e.key === 'thiep_cuoi_guest_db_local_v1' && !String(draft.sheetApiUrl || '').trim()) loadGuestDb(dbState.page, { force: true });
     });
   }
 
@@ -3085,7 +3160,7 @@
       syncSupabaseConnectionUI();
       updateSyncBadge();
     }
-    loadGuestDb(1);
+    loadGuestDb(1, { force: true });
 
     if (isAdmin && authState.mode === 'authenticated') {
       loadUsersList();

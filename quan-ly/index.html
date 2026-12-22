@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="../assets/admin.css?v=20261222d" />
+  <link rel="stylesheet" href="../assets/admin.css?v=20261222e" />
 </head>
 <body>
 
@@ -791,9 +791,11 @@
               <option value="pending">Chưa phản hồi</option>
             </select>
             <select id="dbFilterInvited" class="select">
-              <option value="all">Đã mời / chưa mời</option>
+              <option value="all">Tất cả trạng thái mời</option>
               <option value="yes">Đã mời</option>
               <option value="no">Chưa mời</option>
+              <option value="missed">Gọi không nghe máy</option>
+              <option value="other">Khác</option>
             </select>
           </div>
 
@@ -805,7 +807,6 @@
             <label class="db-bulk-check"><input id="dbSelectAll" type="checkbox" /> Chọn tất cả trang này</label>
             <div class="db-bulk-actions">
               <button id="btnDbDeleteSelected" type="button" class="btn btn-sm btn-danger-soft" disabled>Xoá đã chọn (0)</button>
-              <button id="btnDbDeleteAll" type="button" class="btn btn-sm btn-danger">Xoá tất cả</button>
             </div>
           </div>
 
@@ -816,7 +817,17 @@
             <div id="dbPageNumbers" class="pager-nums"></div>
             <button id="btnDbNext" type="button" class="pager-btn">Sau ›</button>
           </div>
-          <p id="dbRangeSummary" class="db-range-summary"></p>
+          <div class="db-foot-row">
+            <p id="dbRangeSummary" class="db-range-summary"></p>
+            <label class="db-page-size">Hiển thị
+              <select id="dbPageSize" class="select select-sm">
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+              </select>
+              bản ghi/trang
+            </label>
+          </div>
         </div>
       </section>
 
@@ -986,8 +997,8 @@
   <!-- TOAST -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="../assets/wedding-store.js?v=20261222d"></script>
+  <script src="../assets/wedding-store.js?v=20261222e"></script>
   <script src="../assets/supabase-auth.js?v=20261201b"></script>
-  <script src="../assets/admin.js?v=20261222d"></script>
+  <script src="../assets/admin.js?v=20261222e"></script>
 </body>
 </html>
