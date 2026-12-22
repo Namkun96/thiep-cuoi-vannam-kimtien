@@ -429,6 +429,7 @@
         <div class="history-item">
           <div class="history-meta">
             <div class="history-name">${escHtml(item.guest)} <span style="color:var(--gold); font-weight:600; font-size:11.5px;">· ${sideLabel}</span></div>
+            ${item.note ? `<div class="history-note">📝 ${escHtml(item.note)}</div>` : ''}
             <div class="history-sub">${escHtml(item.url)}</div>
           </div>
           <div class="history-actions">
@@ -574,6 +575,7 @@
       return;
     }
     const name = $('guestNameInput').value.trim();
+    const note = String($('guestNoteInput')?.value || '').trim().slice(0, 500);
     if (!name) {
       showToast('Vui lòng nhập tên khách mời trước khi tạo link!');
       $('guestNameInput').focus();
@@ -603,7 +605,7 @@
     $('copyBtnLabel').textContent = 'Copy';
 
     const hist = existingHist.filter((x) => x.url !== url && !(normVi(x.guest) === normVi(name) && x.side === side));
-    hist.unshift({ guest: name, side, gid, url, ts: Date.now() });
+    hist.unshift({ guest: name, side, gid, url, note, ts: Date.now() });
     saveHistory(hist);
     renderHistory();
 
@@ -611,6 +613,7 @@
       action: 'register_guest',
       id: gid,
       name,
+      note,
       side: sideLabel,
       isNamed: true,
       link: url,
@@ -619,6 +622,7 @@
       loadGuestDb(1);
     });
 
+    if ($('guestNoteInput')) $('guestNoteInput').value = '';
     showToast(`Đã tạo link & ghi nhận vào Google Sheet: ${name}!`);
   }
 
@@ -2602,6 +2606,7 @@
             ${actionsHtml}
           </div>
           <div class="grc-meta">${metaParts.join('')}</div>
+          ${item.note ? `<p class="grc-note"><strong>Ghi chú:</strong> ${escHtml(item.note)}</p>` : ''}
           ${wishHtml}
           ${inviteHtml}
         </article>

@@ -1850,3 +1850,9 @@ code {
 }
 .grc-invite-btn svg { width: 15px; height: 15px; }
 .grc-invite-btn.copied { background: var(--ok, #2f7d4f); border-color: transparent; color: #fff; }
+
+/* ===== Ghi chú khách mời (chỉ lưu Sheet) ===== */
+.guest-note-input { min-height: 58px; resize: vertical; font-size: 15px; line-height: 1.45; }
+.guest-note-hint { margin: 5px 2px 0; font-size: 11.5px; font-style: italic; color: #8a7f74; line-height: 1.4; }
+.grc-note { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background: #f7f3ec; border-left: 3px solid #c9a96e; font-size: 13px; color: #5a4a3a; }
+.history-note { font-size: 12px; color: #7a6a58; font-style: italic; margin: 2px 0; }

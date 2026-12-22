@@ -1091,6 +1091,7 @@
     if (idx !== -1) {
       const cur = list[idx];
       if (action === 'register_guest') {
+        if (payload.note) cur.note = String(payload.note);
         cur.link = payload.link || cur.link;
         cur.sourceMode = payload.sourceMode || cur.sourceMode;
         cur.updatedAt = ts;
@@ -1125,6 +1126,7 @@
       type,
       side,
       name: name || 'Khách vãng lai (chưa nhập tên)',
+      note: action === 'register_guest' ? String(payload.note || '') : '',
       link: String(payload.link || ''),
       viewed: action === 'register_guest' ? 'Chưa xem' : 'Đã xem',
       openCount: action === 'register_guest' ? 0 : 1,
@@ -1210,7 +1212,7 @@
       if (rsvpFilter === 'declined' && item.rsvpStatus !== 'Rất tiếc bận') return false;
       if (rsvpFilter === 'pending' && item.rsvpStatus !== 'Chưa phản hồi') return false;
       if (q) {
-        const hay = normVi(`${item.name} ${item.wish} ${item.side} ${item.id}`);
+        const hay = normVi(`${item.name} ${item.note || ''} ${item.wish} ${item.side} ${item.id}`);
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -1334,7 +1336,7 @@
         if (viewedFilter === 'yes' && item.viewed !== 'Đã xem') return false;
         if (viewedFilter === 'no' && item.viewed === 'Đã xem') return false;
         if (q) {
-          const hay = normVi(`${item.name} ${item.wish} ${item.side} ${item.id}`);
+          const hay = normVi(`${item.name} ${item.note || ''} ${item.wish} ${item.side} ${item.id}`);
           if (!hay.includes(q)) return false;
         }
         return true;

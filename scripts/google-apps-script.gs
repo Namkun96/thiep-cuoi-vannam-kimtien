@@ -18,6 +18,7 @@
  *    -> bấm biểu tượng bút chì -> Phiên bản (Version): "Phiên bản mới" -> Triển khai.
  *
  * CẤU TRÚC SHEET (tự tạo):
+ *    - Cột "GhiChu" (cạnh TenKhach): ghi chú nội bộ nhập ở trang quản lý, KHÔNG hiện trên thiệp (v3)
  *    - Tab "Nhà Trai": khách của nhà trai (link /nha-trai/ hoặc chọn Nhà Trai ở link chung)
  *    - Tab "Nhà Gái" : khách của nhà gái (link /nha-gai/ hoặc chọn Nhà Gái ở link chung)
  *    - Tab "Bản chung": chỉ dùng cho khách mở link chung mà chưa chọn bên nào (tự tạo khi cần)
@@ -36,7 +37,7 @@ var SUPABASE_URL = 'https://olifxshrpxadfuxesgow.supabase.co';
 var SUPABASE_ANON_KEY = 'sb_publishable_U92f2Yjuy8oBaKOAMBbNuw_K8N_0f2c';
 
 var HEADERS = [
-  'ID', 'PhanLoai', 'Nha', 'TenKhach', 'LinkThiep',
+  'ID', 'PhanLoai', 'Nha', 'TenKhach', 'GhiChu', 'LinkThiep',
   'DaXem', 'SoLanMo', 'LanMoCuoi', 'TrangThaiRSVP',
   'SoNguoi', 'LoiChuc', 'NguonLink', 'CapNhatCuoi'
 ];
@@ -50,8 +51,19 @@ function ensureHeaders_(sh) {
     sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
     sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
     sh.setFrozenRows(1);
+  } else {
+    upgradeNoteColumn_(sh);
   }
   return sh;
+}
+
+// Bản v3: thêm cột "GhiChu" ngay sau cột "TenKhach" cho các tab đã có dữ liệu (chạy 1 lần, giữ nguyên dữ liệu)
+function upgradeNoteColumn_(sh) {
+  var head = String(sh.getRange(1, 5).getValue() || '');
+  if (head === 'LinkThiep' && String(sh.getRange(1, 4).getValue() || '') === 'TenKhach') {
+    sh.insertColumnAfter(4);
+    sh.getRange(1, 5).setValue('GhiChu').setFontWeight('bold');
+  }
 }
 
 // create=false: trả về null nếu tab chưa có (tránh tạo tab "Bản chung" khi không cần)
@@ -78,6 +90,7 @@ function migrateLegacy_() {
   getTab_(TAB_GROOM);
   getTab_(TAB_BRIDE);
   if (!old) return;
+  upgradeNoteColumn_(old);
   var last = old.getLastRow();
   if (last >= 2) {
     var values = old.getRange(2, 1, last - 1, HEADERS.length).getValues();
@@ -161,15 +174,16 @@ function readTabRows_(tabName) {
       type: String(r[1] || 'Vãng lai'),
       side: String(r[2] || 'Bản chung'),
       name: String(r[3] || ''),
-      link: String(r[4] || ''),
-      viewed: String(r[5] || 'Chưa xem'),
-      openCount: Number(r[6]) || 0,
-      lastOpen: fmtTime_(r[7]),
-      rsvpStatus: String(r[8] || 'Chưa phản hồi'),
-      guestCount: String(r[9] || ''),
-      wish: String(r[10] || ''),
-      sourceMode: String(r[11] || ''),
-      updatedAt: fmtTime_(r[12])
+      note: String(r[4] || ''),
+      link: String(r[5] || ''),
+      viewed: String(r[6] || 'Chưa xem'),
+      openCount: Number(r[7]) || 0,
+      lastOpen: fmtTime_(r[8]),
+      rsvpStatus: String(r[9] || 'Chưa phản hồi'),
+      guestCount: String(r[10] || ''),
+      wish: String(r[11] || ''),
+      sourceMode: String(r[12] || ''),
+      updatedAt: fmtTime_(r[13])
     });
   }
   return out;
@@ -208,7 +222,7 @@ function writeRow_(o) {
 
 function rowObjToArray_(o) {
   return [
-    o.id, o.type, o.side, o.name, o.link,
+    o.id, o.type, o.side, o.name, o.note || '', o.link,
     o.viewed, o.openCount, o.lastOpen, o.rsvpStatus,
     o.guestCount, o.wish, o.sourceMode, o.updatedAt
   ];
@@ -252,8 +266,10 @@ function handleWriteAction_(payload) {
       var link = String(payload.link || '');
       var sourceMode = String(payload.sourceMode || (side === 'Nhà Trai' ? 'nha-trai' : (side === 'Nhà Gái' ? 'nha-gai' : 'both')));
 
+      var note = String(payload.note || '').trim().slice(0, 500);
       var existing = findMatchingRow_(rows, id, name, side, 'Link riêng');
       if (existing) {
+        if (note) existing.note = note;
         existing.link = link || existing.link;
         existing.sourceMode = sourceMode || existing.sourceMode;
         existing.updatedAt = ts;
@@ -266,6 +282,7 @@ function handleWriteAction_(payload) {
         type: 'Link riêng',
         side: side,
         name: name,
+        note: note,
         link: link,
         viewed: 'Chưa xem',
         openCount: 0,
@@ -455,7 +472,7 @@ function handleListGuests_(params) {
     if (rsvpFilter === 'pending' && item.rsvpStatus !== 'Chưa phản hồi') return false;
 
     if (q) {
-      var hay = normVi_(item.name + ' ' + item.wish + ' ' + item.side + ' ' + item.id);
+      var hay = normVi_(item.name + ' ' + (item.note || '') + ' ' + item.wish + ' ' + item.side + ' ' + item.id);
       if (hay.indexOf(q) === -1) return false;
     }
     return true;
@@ -561,7 +578,7 @@ function doGet(e) {
       var sh = getGuestSheet_();
       return jsonOut_({
         ok: true,
-        version: 2,
+        version: 3,
         sheetTitle: sh.getParent().getName(),
         rowCount: readAllRows_().length
       });

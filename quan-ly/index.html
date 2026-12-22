@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="../assets/admin.css?v=20261222b" />
+  <link rel="stylesheet" href="../assets/admin.css?v=20261222c" />
 </head>
 <body>
 
@@ -675,6 +675,14 @@
             <input id="guestNameInput" type="text" class="input" placeholder="Nhập tên khách muốn mời (VD: Anh Minh &amp; Chị Lan, Bạn Hùng...)" autocomplete="off" />
           </div>
 
+          <div class="field-group">
+            <label for="guestNoteInput" class="field-label">
+              <span>Ghi chú</span>
+            </label>
+            <textarea id="guestNoteInput" class="input guest-note-input" rows="2" maxlength="500" placeholder="VD: Bạn cấp 3, đi cùng vợ, xếp bàn số 5..." autocomplete="off"></textarea>
+            <p class="guest-note-hint">Ghi chú để note thêm thông tin khách mời — chỉ lưu vào Google Sheet (cột GhiChu), không hiện lên thiệp.</p>
+          </div>
+
           <div id="linkBtnRow" class="btn-row-2">
             <button id="btnCreateGroomLink" type="button" class="btn btn-burgundy">
               <span>Tạo link Nhà Trai</span>
@@ -973,8 +981,8 @@
   <!-- TOAST -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="../assets/wedding-store.js?v=20261221d"></script>
+  <script src="../assets/wedding-store.js?v=20261222c"></script>
   <script src="../assets/supabase-auth.js?v=20261201b"></script>
-  <script src="../assets/admin.js?v=20261222b"></script>
+  <script src="../assets/admin.js?v=20261222c"></script>
 </body>
 </html>
