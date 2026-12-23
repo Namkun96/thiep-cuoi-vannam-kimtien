@@ -1875,3 +1875,18 @@ code {
 .db-page-size .select { width: auto; height: 32px; padding: 4px 26px 4px 10px; min-height: 0; font-size: 14px; }
 #btnRefreshGuestDb.is-loading { opacity: .6; pointer-events: none; }
 #btnRefreshGuestDb.is-loading::after { content: ' …'; }
+
+/* ===== Lịch sử link: thanh xổ xuống ===== */
+.history-head { margin-bottom: 0; }
+.history-toggle {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-strong, #E6DED3);
+  background: #fff; cursor: pointer; text-align: left; font: inherit;
+}
+.history-toggle:hover { background: #fbf7f1; }
+.history-count { font-weight: 600; color: var(--muted, #8a7f74); }
+.history-caret { flex-shrink: 0; color: var(--ink-secondary, #6d6258); transition: transform .22s ease; }
+.history-toggle[aria-expanded="true"] .history-caret { transform: rotate(180deg); }
+.history-toggle[aria-expanded="true"] { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.history-body { padding-top: 10px; }
+.history-foot { display: flex; justify-content: flex-end; margin-top: 8px; }

@@ -426,6 +426,7 @@
       return;
     }
     wrap.classList.remove('hidden');
+    if ($('linkHistoryCount')) $('linkHistoryCount').textContent = `(${list.length})`;
     container.innerHTML = list.map((item) => {
       const sideLabel = item.side === 'nha-trai' ? 'Nhà Trai' : (item.side === 'nha-gai' ? 'Nhà Gái' : 'Bản 2 họ');
       return `
@@ -764,6 +765,14 @@
         showToast('Đã sao chép tin nhắn mời — dán gửi khách qua Zalo/Messenger nhé!');
         setTimeout(() => { b.textContent = 'Copy lời mời'; }, 1800);
       });
+    });
+
+    // Lịch sử link gần đây: mặc định thu gọn, bấm thanh tiêu đề để xổ xuống / thu lại
+    $('btnToggleHistory')?.addEventListener('click', () => {
+      const btn = $('btnToggleHistory');
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      $('linkHistoryBody').hidden = !open;
     });
 
     $('btnClearHistory')?.addEventListener('click', () => {
