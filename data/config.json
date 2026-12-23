@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1797914631547,
+  "updatedAt": 1798003488668,
   "template": "letter",
   "theme": "classic",
   "letter": {
@@ -37,7 +37,7 @@
     "timeline": []
   },
   "locks": {
-    "both": false,
+    "both": true,
     "nha-trai": false,
     "nha-gai": false,
     "guests": [],
