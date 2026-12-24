@@ -234,6 +234,35 @@
     return null;
   }
 
+  /* ===== MÃ KIỂM TRA LINK KHÁCH (chống tự sửa tên trên link) ===== */
+  const LINK_SALT = 'vannam-kimtien-0201-thiep';
+  function hash53(str, seed = 0) {
+    let h1 = 0xdeadbeef ^ seed;
+    let h2 = 0x41c6ce57 ^ seed;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+  }
+  // Mã ngắn gắn vào link (&ma=...) — đổi tên/đổi nhà trên link là mã không còn khớp
+  function signGuestId(id) {
+    return hash53(`${LINK_SALT}|${String(id || '')}`).toString(36).slice(-6);
+  }
+  function legacyLinkKey(id) {
+    return hash53(`legacy|${String(id || '')}`).toString(36);
+  }
+  // Link hợp lệ khi: có mã đúng, hoặc là link cũ đã gửi trước khi có mã (danh sách trong assets/legacy-links.js)
+  function isGuestLinkValid(id, ma) {
+    if (!id) return true;
+    if (ma && String(ma).trim().toLowerCase() === signGuestId(id)) return true;
+    const legacy = window.WEDDING_LEGACY_LINKS;
+    return Array.isArray(legacy) && legacy.includes(legacyLinkKey(id));
+  }
+
   const LOCK_MODES = ['both', 'nha-trai', 'nha-gai'];
   function normalizeLocks(raw) {
     const out = { both: false, 'nha-trai': false, 'nha-gai': false, guests: [], message: '' };
@@ -1223,7 +1252,8 @@
       if (sideFilter === 'groom_both' && item.side !== 'Nhà Trai' && item.side !== 'Bản chung') return false;
       if (sideFilter === 'bride_both' && item.side !== 'Nhà Gái' && item.side !== 'Bản chung') return false;
       if (typeFilter === 'named' && item.type !== 'Link riêng') return false;
-      if (typeFilter === 'walkin' && item.type === 'Link riêng') return false;
+      if (typeFilter === 'walkin' && (item.type === 'Link riêng' || item.type === 'Link lạ')) return false;
+      if (typeFilter === 'suspect' && item.type !== 'Link lạ') return false;
       if (viewedFilter === 'yes' && item.viewed !== 'Đã xem') return false;
       if (viewedFilter === 'no' && item.viewed === 'Đã xem') return false;
       if (rsvpFilter === 'attending' && item.rsvpStatus !== 'Sẽ tham dự') return false;
@@ -1484,6 +1514,9 @@
     mergeConfig,
     normalizeLocks,
     getLockState,
+    signGuestId,
+    legacyLinkKey,
+    isGuestLinkValid,
     getVisibleAlbumItems,
     buildAlbumLayoutPlan,
     loadConfig,

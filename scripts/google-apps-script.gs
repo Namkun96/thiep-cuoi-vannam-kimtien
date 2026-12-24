@@ -349,7 +349,9 @@ function handleWriteAction_(payload) {
       var openName = String(payload.name || '').trim();
       var openId = String(payload.id || '').trim();
       var openLink = String(payload.link || '');
-      var guestType = isNamed ? 'Link riêng' : 'Vãng lai';
+      // suspect = link bị sửa tên (mã kiểm tra không khớp) -> ghi riêng loại "Link lạ"
+      var isSuspect = payload.suspect === true || payload.suspect === 'true';
+      var guestType = isSuspect ? 'Link lạ' : (isNamed ? 'Link riêng' : 'Vãng lai');
 
       var match = findMatchingRow_(rows, openId, openName, sideOpen, guestType);
       if (match) {
@@ -511,6 +513,7 @@ function handleListGuests_(params) {
 
     if (typeFilter === 'named' && item.type !== 'Link riêng') return false;
     if (typeFilter === 'walkin' && item.type !== 'Vãng lai') return false;
+    if (typeFilter === 'suspect' && item.type !== 'Link lạ') return false;
 
     if (viewedFilter === 'yes' && item.viewed !== 'Đã xem') return false;
     if (viewedFilter === 'no' && item.viewed !== 'Chưa xem') return false;
@@ -682,7 +685,7 @@ function doGet(e) {
       var sh = getGuestSheet_();
       return jsonOut_({
         ok: true,
-        version: 6,
+        version: 7,
         sheetTitle: sh.getParent().getName(),
         rowCount: readAllRows_().length
       });

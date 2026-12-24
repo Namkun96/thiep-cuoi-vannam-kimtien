@@ -77,6 +77,9 @@
   const guestRecordId = isNamedGuest
     ? (gidParam || buildDeterministicGuestId(mode, customGuest))
     : getOrCreateVisitorId();
+  // Link có tên nhưng mã kiểm tra không khớp (bị sửa tên) và không thuộc danh sách link cũ -> chặn
+  const linkInvalid = !isPreviewMode && isNamedGuest && WS.isGuestLinkValid
+    && !WS.isGuestLinkValid(guestRecordId, params.get('ma'));
   const modeSideLabel = mode === 'nha-trai' ? 'Nhà Trai' : (mode === 'nha-gai' ? 'Nhà Gái' : 'Bản chung');
 
   let activeData = WS.clone(WS.DEFAULT_CONFIG);
@@ -1705,6 +1708,49 @@
       document.documentElement.classList.add('link-locked', 'link-lock-pending');
     }
   } catch (_) {}
+
+  function showInvalidLinkScreen(config) {
+    document.documentElement.classList.add('link-locked');
+    const esc = (t) => String(t || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const groom = String(config.groomName || '').trim().split(/\s+/).pop() || '';
+    const bride = String(config.brideName || '').trim().split(/\s+/).pop() || '';
+    const el = document.getElementById('linkLockScreen') || document.createElement('div');
+    el.id = 'linkLockScreen';
+    el.className = 'link-lock';
+    el.setAttribute('role', 'alertdialog');
+    el.setAttribute('aria-modal', 'true');
+    el.innerHTML = `
+      <div class="link-lock-card">
+        <div class="link-lock-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/><line x1="4" y1="4" x2="20" y2="20"/></svg>
+        </div>
+        ${groom && bride ? `<div class="link-lock-names">${esc(groom)} <span>&amp;</span> ${esc(bride)}</div>` : ''}
+        <h1 class="link-lock-title">Đường link không hợp lệ</h1>
+        <p class="link-lock-msg">Đường link thiệp mời này không đúng hoặc đã bị chỉnh sửa.<br>Vui lòng mở lại đúng đường link gia đình đã gửi cho bạn, hoặc liên hệ trực tiếp gia đình.</p>
+        <div class="link-lock-foot">Trân trọng cảm ơn!</div>
+      </div>`;
+    if (!el.parentNode) document.body.appendChild(el);
+  }
+
+  if (linkInvalid) {
+    // Không hiển thị thiệp; ghi nhận lượt truy cập "Link lạ" vào Google Sheet để admin theo dõi
+    try { if (bgMusic) bgMusic.pause(); } catch (_) {}
+    showInvalidLinkScreen(WS.DEFAULT_CONFIG);
+    WS.loadConfig(base).then(({ config }) => {
+      showInvalidLinkScreen(config);
+      WS.sheetPost(config.sheetApiUrl, {
+        action: 'track_open',
+        id: `L-${guestRecordId}`,
+        isNamed: false,
+        suspect: true,
+        name: customGuest || guestRecordId,
+        side: modeSideLabel,
+        sourceMode: mode,
+        link: window.location.href
+      });
+    }).catch(() => {});
+    return;
+  }
 
   /* ===== INIT (SYNCHRONOUS DEFAULT RENDER + ASYNC DYNAMIC CONFIG SYNC) ===== */
   hydrate(WS.clone(WS.DEFAULT_CONFIG));

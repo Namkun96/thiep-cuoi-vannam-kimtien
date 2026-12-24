@@ -391,7 +391,10 @@
     const root = getSiteRootUrl();
     const path = sidePath === 'both' ? '' : `${sidePath}/`;
     const cleanName = formatGuestNameForUrl(guestName);
-    return `${root}${path}${cleanName ? `?moi=${cleanName}` : ''}`;
+    if (!cleanName) return `${root}${path}`;
+    // &ma= : mã kiểm tra, khách tự sửa tên trên link sẽ bị chặn
+    const ma = WS.signGuestId(buildDeterministicGuestId(sidePath, guestName));
+    return `${root}${path}?moi=${cleanName}&ma=${ma}`;
   }
 
   function loadHistory() {
@@ -2724,7 +2727,7 @@
       if (item.id) metaParts.push(`<span>Mã: ${escHtml(item.id)}</span>`);
 
       const wishHtml = item.wish ? `<p class="grc-wish">“${escHtml(item.wish)}”</p>` : '';
-      const inv = inviteInfoForItem(item);
+      const inv = item.type === 'Link lạ' ? null : inviteInfoForItem(item);
       const inviteHtml = inv && canCreateLinkSide(inv.mode)
         ? `<button type="button" class="grc-invite-btn" data-db-invite="${escHtml(String(stt))}" data-inv-mode="${escHtml(inv.mode)}" data-inv-name="${escHtml(inv.name)}" data-inv-url="${escHtml(inv.url)}">${MSG_SVG}<span>Copy tin nhắn mời${inv.name === 'Bạn' ? ' (gửi chung: Bạn)' : ''}</span></button>`
         : '';
@@ -2735,7 +2738,7 @@
             <div class="grc-title-wrap">
               <div class="grc-name">${selHtml}<span class="grc-stt">#${stt}</span>${escHtml(item.name || 'Khách vãng lai')}${isLinkLocked ? '<span class="grc-lock-badge">Đã khóa link</span>' : ''}</div>
               <div class="grc-badges">
-                <span class="g-badge ${isNamed ? 'named' : 'walkin'}">${isNamed ? 'Link riêng' : 'Vãng lai'}</span>
+                <span class="g-badge ${isNamed ? 'named' : (item.type === 'Link lạ' ? 'suspect' : 'walkin')}" ${item.type === 'Link lạ' ? 'title="Có người tự sửa tên trên link — thiệp đã bị chặn"' : ''}>${isNamed ? 'Link riêng' : (item.type === 'Link lạ' ? '⚠️ Link lạ (sửa tên)' : 'Vãng lai')}</span>
                 <span class="g-badge ${sideCls}">${escHtml(item.side || 'Bản chung')}</span>
                 <span class="g-badge ${isViewed ? 'viewed' : 'unviewed'}">${escHtml(viewLabel)}</span>
                 <span class="g-badge ${rsvpCls}">${escHtml(rsvpLabel)}</span>

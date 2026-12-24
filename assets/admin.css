@@ -1891,3 +1891,4 @@ code {
 .history-body { padding-top: 10px; }
 .history-foot { display: flex; justify-content: flex-end; margin-top: 8px; }
 .history-date { font-size: 11.5px; color: #8a7f74; margin: 1px 0; }
+.g-badge.suspect { background: #fdeceb; color: #b4232d; border: 1px solid rgba(180, 35, 45, .25); font-weight: 700; }
