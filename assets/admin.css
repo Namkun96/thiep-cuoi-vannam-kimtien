@@ -1890,3 +1890,4 @@ code {
 .history-toggle[aria-expanded="true"] { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .history-body { padding-top: 10px; }
 .history-foot { display: flex; justify-content: flex-end; margin-top: 8px; }
+.history-date { font-size: 11.5px; color: #8a7f74; margin: 1px 0; }

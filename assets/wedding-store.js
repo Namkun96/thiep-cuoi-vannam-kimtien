@@ -1142,7 +1142,8 @@
       guestCount: action === 'submit_rsvp' ? (payload.count || '1 người') : '',
       wish: action === 'submit_rsvp' ? String(payload.wish || '') : '',
       sourceMode: String(payload.sourceMode || 'both'),
-      updatedAt: ts
+      updatedAt: ts,
+      createdAt: ts
     };
     list.unshift(row);
     writeLocalGuests(list);

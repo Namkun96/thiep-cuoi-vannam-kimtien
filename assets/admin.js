@@ -431,7 +431,7 @@
       const id = item.gid || buildDeterministicGuestId(item.side, item.guest);
       if (seen.has(id)) return;
       seen.add(id);
-      out.push({ id, guest: item.guest, side: item.side, url: item.url, note: item.note || '' });
+      out.push({ id, guest: item.guest, side: item.side, url: item.url, note: item.note || '', createdAt: item.ts ? vnNowStr(new Date(item.ts)) : '' });
     });
     const rows = dbState.cache && Array.isArray(dbState.cache.rows) ? dbState.cache.rows : [];
     rows.forEach((r) => {
@@ -441,11 +441,14 @@
       seen.add(String(r.id));
       const cached = out.find((x) => x.id === r.id);
       if (cached) return;
-      out.push({ id: String(r.id), guest: inv.name, side: inv.mode, url: inv.url, note: r.note || '' });
+      out.push({ id: String(r.id), guest: inv.name, side: inv.mode, url: inv.url, note: r.note || '', createdAt: r.createdAt || '' });
     });
     // bổ sung ghi chú mới nhất từ Sheet cho link tạo trên máy này
     out.forEach((x) => {
-      if (!x.note) { const r = rows.find((y) => String(y.id) === x.id); if (r && r.note) x.note = r.note; }
+      const r = rows.find((y) => String(y.id) === x.id);
+      if (!r) return;
+      if (!x.note && r.note) x.note = r.note;
+      if (r.createdAt) x.createdAt = r.createdAt; // ngày tạo trên Sheet là chuẩn
     });
     return out;
   }
@@ -467,6 +470,7 @@
         <div class="history-item">
           <div class="history-meta">
             <div class="history-name">${escHtml(item.guest)} <span style="color:var(--gold); font-weight:600; font-size:11.5px;">· ${sideLabel}</span></div>
+            ${item.createdAt ? `<div class="history-date">Ngày tạo: ${escHtml(fmtVnTime(item.createdAt))}</div>` : ''}
             ${item.note ? `<div class="history-note">📝 ${escHtml(item.note)}</div>` : ''}
             <div class="history-sub">${escHtml(item.url)}</div>
           </div>
@@ -714,7 +718,7 @@
         dbState.cache.rows.unshift({
           id: gid, type: 'Link riêng', side: sideLabel, name, note, invited: 'Chưa mời', link: url,
           viewed: 'Chưa xem', openCount: 0, lastOpen: '', rsvpStatus: 'Chưa phản hồi', guestCount: '', wish: '',
-          sourceMode: side, updatedAt: ''
+          sourceMode: side, updatedAt: vnNowStr(), createdAt: vnNowStr()
         });
       }
       renderGuestDbFromCache();
@@ -2616,6 +2620,13 @@
     }
   }
 
+  // Giờ Việt Nam dạng "dd/MM/yyyy HH:mm"
+  function vnNowStr(d = new Date()) {
+    const vn = new Date(d.getTime() + 7 * 3600 * 1000);
+    const p2 = (n) => String(n).padStart(2, '0');
+    return `${p2(vn.getUTCDate())}/${p2(vn.getUTCMonth() + 1)}/${vn.getUTCFullYear()} ${p2(vn.getUTCHours())}:${p2(vn.getUTCMinutes())}`;
+  }
+
   // "Mon Dec 21 2026 06:34:00 GMT+0700 (...)" (Apps Script bản cũ) -> "21/12/2026 06:34" giờ Việt Nam
   function fmtVnTime(v) {
     const str = String(v || '').trim();
@@ -2707,8 +2718,9 @@
         : '';
 
       const metaParts = [`<span>Nguồn: <strong>${escHtml(formatSourcePathLabel(item.sourceMode))}</strong></span>`];
+      const createdAt = item.createdAt || (!item.lastOpen ? item.updatedAt : '');
+      if (createdAt) metaParts.push(`<span>Ngày tạo: <strong>${escHtml(fmtVnTime(createdAt))}</strong></span>`);
       if (item.lastOpen) metaParts.push(`<span>Mở gần nhất: ${escHtml(fmtVnTime(item.lastOpen))}</span>`);
-      else if (item.updatedAt) metaParts.push(`<span>Tạo lúc: ${escHtml(fmtVnTime(item.updatedAt))}</span>`);
       if (item.id) metaParts.push(`<span>Mã: ${escHtml(item.id)}</span>`);
 
       const wishHtml = item.wish ? `<p class="grc-wish">“${escHtml(item.wish)}”</p>` : '';

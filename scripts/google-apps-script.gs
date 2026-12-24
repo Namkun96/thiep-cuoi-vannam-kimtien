@@ -20,6 +20,7 @@
  * CẤU TRÚC SHEET (tự tạo):
  *    - Cột "GhiChu" (cạnh TenKhach): ghi chú nội bộ nhập ở trang quản lý, KHÔNG hiện trên thiệp (v3)
  *    - Cột "TrangThaiMoi" (cạnh GhiChu): Đã mời / Chưa mời / Gọi không nghe máy / Khác: ... — chọn ở danh sách khách trên trang quản lý (v5)
+ *    - Cột "NgayTao" (cuối bảng): thời điểm tạo link / ghi nhận khách lần đầu (v6)
  *    - Tab "Nhà Trai": khách của nhà trai (link /nha-trai/ hoặc chọn Nhà Trai ở link chung)
  *    - Tab "Nhà Gái" : khách của nhà gái (link /nha-gai/ hoặc chọn Nhà Gái ở link chung)
  *    - Tab "Bản chung": chỉ dùng cho khách mở link chung mà chưa chọn bên nào (tự tạo khi cần)
@@ -40,7 +41,7 @@ var SUPABASE_ANON_KEY = 'sb_publishable_U92f2Yjuy8oBaKOAMBbNuw_K8N_0f2c';
 var HEADERS = [
   'ID', 'PhanLoai', 'Nha', 'TenKhach', 'GhiChu', 'TrangThaiMoi', 'LinkThiep',
   'DaXem', 'SoLanMo', 'LanMoCuoi', 'TrangThaiRSVP',
-  'SoNguoi', 'LoiChuc', 'NguonLink', 'CapNhatCuoi'
+  'SoNguoi', 'LoiChuc', 'NguonLink', 'CapNhatCuoi', 'NgayTao'
 ];
 
 var SS_CACHE_ = null;
@@ -75,6 +76,22 @@ function upgradeNoteColumn_(sh) {
   if (head[5] !== 'TrangThaiMoi') {
     sh.insertColumnAfter(5);
     sh.getRange(1, 6).setValue('TrangThaiMoi').setFontWeight('bold');
+    head.splice(5, 0, 'TrangThaiMoi');
+  }
+  // v6: cột "NgayTao" ở cuối. Dòng cũ chưa có ngày tạo -> lấy mốc sớm nhất đã biết (lần mở đầu / cập nhật)
+  if (head[15] !== 'NgayTao') {
+    sh.getRange(1, 16).setValue('NgayTao').setFontWeight('bold');
+    var last = sh.getLastRow();
+    if (last >= 2) {
+      var vals = sh.getRange(2, 1, last - 1, 16).getValues();
+      var fill = vals.map(function(r) {
+        if (r[15]) return [r[15]];
+        var a = fmtTime_(r[9]), b = fmtTime_(r[14]);
+        if (a && b) return [timeKey_(a) <= timeKey_(b) ? a : b];
+        return [a || b || ''];
+      });
+      sh.getRange(2, 16, fill.length, 1).setValues(fill);
+    }
   }
 }
 
@@ -195,7 +212,8 @@ function readTabRows_(tabName) {
       guestCount: String(r[11] || ''),
       wish: String(r[12] || ''),
       sourceMode: String(r[13] || ''),
-      updatedAt: fmtTime_(r[14])
+      updatedAt: fmtTime_(r[14]),
+      createdAt: fmtTime_(r[15])
     });
   }
   return out;
@@ -236,7 +254,7 @@ function rowObjToArray_(o) {
   return [
     o.id, o.type, o.side, o.name, o.note || '', o.invited || 'Chưa mời', o.link,
     o.viewed, o.openCount, o.lastOpen, o.rsvpStatus,
-    o.guestCount, o.wish, o.sourceMode, o.updatedAt
+    o.guestCount, o.wish, o.sourceMode, o.updatedAt, o.createdAt || o.updatedAt || ''
   ];
 }
 
@@ -317,7 +335,8 @@ function handleWriteAction_(payload) {
         guestCount: '',
         wish: '',
         sourceMode: sourceMode,
-        updatedAt: ts
+        updatedAt: ts,
+        createdAt: ts
       };
       writeRow_(newRow);
       return { ok: true, id: id, created: true };
@@ -362,7 +381,8 @@ function handleWriteAction_(payload) {
         guestCount: '',
         wish: '',
         sourceMode: mode,
-        updatedAt: ts
+        updatedAt: ts,
+        createdAt: ts
       };
       writeRow_(insertRow);
       return { ok: true, id: createdId, openCount: 1 };
@@ -414,7 +434,8 @@ function handleWriteAction_(payload) {
         guestCount: rCount,
         wish: rWish,
         sourceMode: rMode,
-        updatedAt: ts
+        updatedAt: ts,
+        createdAt: ts
       };
       writeRow_(rsvpRow);
       return { ok: true, id: newRsvpId, updated: false };
@@ -661,7 +682,7 @@ function doGet(e) {
       var sh = getGuestSheet_();
       return jsonOut_({
         ok: true,
-        version: 5,
+        version: 6,
         sheetTitle: sh.getParent().getName(),
         rowCount: readAllRows_().length
       });
