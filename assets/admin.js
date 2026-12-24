@@ -196,7 +196,7 @@
 
   function getRoleScope() {
     if (authState.role === 'groom') return 'groom';
-    if (authState.role === 'bride') return 'bride_only';
+    if (authState.role === 'bride') return 'bride'; // Nhà Gái + Bản chung
     return 'all';
   }
 
@@ -421,17 +421,46 @@
     return isLinkSideAllowed(side) || side === 'both';
   }
 
+  // Lịch sử link: gộp link tạo trên máy này + mọi link khách có tên trên Google Sheet
+  // (để cô dâu/chú rể dùng máy khác vẫn thấy đủ các link đã tạo)
+  function collectHistoryItems() {
+    const out = [];
+    const seen = new Set();
+    loadHistory().forEach((item) => {
+      if (!canCreateLinkSide(item.side)) return;
+      const id = item.gid || buildDeterministicGuestId(item.side, item.guest);
+      if (seen.has(id)) return;
+      seen.add(id);
+      out.push({ id, guest: item.guest, side: item.side, url: item.url, note: item.note || '' });
+    });
+    const rows = dbState.cache && Array.isArray(dbState.cache.rows) ? dbState.cache.rows : [];
+    rows.forEach((r) => {
+      if (r.type !== 'Link riêng' || !r.id || seen.has(String(r.id))) return;
+      const inv = inviteInfoForItem(r);
+      if (!inv || !canCreateLinkSide(inv.mode)) return;
+      seen.add(String(r.id));
+      const cached = out.find((x) => x.id === r.id);
+      if (cached) return;
+      out.push({ id: String(r.id), guest: inv.name, side: inv.mode, url: inv.url, note: r.note || '' });
+    });
+    // bổ sung ghi chú mới nhất từ Sheet cho link tạo trên máy này
+    out.forEach((x) => {
+      if (!x.note) { const r = rows.find((y) => String(y.id) === x.id); if (r && r.note) x.note = r.note; }
+    });
+    return out;
+  }
+
   function renderHistory() {
-    const list = loadHistory().filter((item) => canCreateLinkSide(item.side));
+    const list = collectHistoryItems();
     const wrap = $('linkHistoryWrap');
     const container = $('linkHistoryList');
     if (!wrap || !container) return;
-    if (!list.length) {
-      wrap.classList.add('hidden');
-      return;
-    }
     wrap.classList.remove('hidden');
     if ($('linkHistoryCount')) $('linkHistoryCount').textContent = `(${list.length})`;
+    if (!list.length) {
+      container.innerHTML = '<div class="lock-guest-empty">Chưa có link khách mời nào. Nhập tên khách ở trên rồi bấm tạo link.</div>';
+      return;
+    }
     container.innerHTML = list.map((item) => {
       const sideLabel = item.side === 'nha-trai' ? 'Nhà Trai' : (item.side === 'nha-gai' ? 'Nhà Gái' : 'Bản 2 họ');
       return `
@@ -445,13 +474,12 @@
             <button type="button" class="mini-icon-btn" data-hist-url="${escHtml(item.url)}" data-hist-guest="${escHtml(item.guest)}" title="Copy link">${COPY_SVG}</button>
             <button type="button" class="mini-icon-btn" data-hist-invite="${escHtml(item.url)}" data-hist-guest="${escHtml(item.guest)}" data-hist-side="${escHtml(item.side)}" title="Copy tin nhắn mời">${MSG_SVG}</button>
             <a href="${escHtml(item.url)}" target="_blank" rel="noopener" class="mini-icon-btn" title="Mở thiệp">${EXT_SVG}</a>
-            ${lockBtnHtml(buildDeterministicGuestId(item.side, item.guest), item.guest, item.side)}
+            ${lockBtnHtml(item.id, item.guest, item.side)}
           </div>
         </div>
       `;
     }).join('');
   }
-
 
   /* ---------- Mẫu tin nhắn mời tự động theo danh xưng khách ---------- */
   const KIN_WORDS = ['bạn', 'em', 'anh', 'chị', 'bác', 'cậu', 'dì', 'chú', 'cô', 'mợ', 'thím', 'dượng', 'ông', 'bà'];
@@ -2605,7 +2633,7 @@
     const noteEl = $('dbSourceNote');
     if (noteEl) {
       if (authState.role !== 'admin') {
-        const scopeLabel = authState.role === 'groom' ? 'Nhà Trai &amp; Bản chung' : 'Nhà Gái';
+        const scopeLabel = authState.role === 'groom' ? 'Nhà Trai &amp; Bản chung' : 'Nhà Gái &amp; Bản chung';
         noteEl.innerHTML = `🟢 Đang hiển thị danh sách khách mời thuộc <strong>${scopeLabel}</strong> (${res.stats?.total || 0} bản ghi · đồng bộ Google Sheet).`;
       } else if (res.source === 'google_sheet') {
         noteEl.innerHTML = `🟢 Đang tra cứu trực tiếp từ <strong>Google Sheet</strong> (${res.stats?.total || 0} bản ghi · tự động ghi nhận từ cả 3 link thiệp).`;
@@ -2685,7 +2713,7 @@
 
       const wishHtml = item.wish ? `<p class="grc-wish">“${escHtml(item.wish)}”</p>` : '';
       const inv = inviteInfoForItem(item);
-      const inviteHtml = inv && isLinkSideAllowed(inv.mode)
+      const inviteHtml = inv && canCreateLinkSide(inv.mode)
         ? `<button type="button" class="grc-invite-btn" data-db-invite="${escHtml(String(stt))}" data-inv-mode="${escHtml(inv.mode)}" data-inv-name="${escHtml(inv.name)}" data-inv-url="${escHtml(inv.url)}">${MSG_SVG}<span>Copy tin nhắn mời${inv.name === 'Bạn' ? ' (gửi chung: Bạn)' : ''}</span></button>`
         : '';
 
@@ -2757,6 +2785,7 @@
     dbState.page = res.page || 1;
     dbState.lastResult = res;
     renderGuestDbResult(res, dbState.cache.error || '');
+    renderHistory();
   }
 
   async function loadGuestDb(targetPage, opts = {}) {
@@ -3083,9 +3112,14 @@
       `;
       dbState.side = 'groom_both';
     } else if (role === 'bride') {
-      container.classList.add('hidden');
-      container.innerHTML = '';
-      dbState.side = 'bride';
+      container.classList.remove('hidden');
+      container.classList.add('cols-3');
+      container.innerHTML = `
+        <button type="button" class="db-side-tab active" data-db-side="bride_both">Tất cả</button>
+        <button type="button" class="db-side-tab" data-db-side="bride">Nhà Gái</button>
+        <button type="button" class="db-side-tab" data-db-side="both">Bản chung</button>
+      `;
+      dbState.side = 'bride_both';
     } else {
       container.classList.remove('hidden');
       container.classList.remove('cols-3');
