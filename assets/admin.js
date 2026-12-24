@@ -654,6 +654,34 @@
     }
   }
 
+  // Ghi chú khách: sửa trực tiếp trong danh sách, bấm ra ngoài là tự lưu vào cột GhiChu
+  async function saveGuestNote(el) {
+    const id = el.getAttribute('data-db-note');
+    const value = String(el.value || '').trim().slice(0, 500);
+    const row = dbState.cache ? dbState.cache.rows.find((x) => String(x.id) === String(id)) : null;
+    const prev = row ? (row.note || '') : '';
+    if (value === prev) return;
+    if (row) row.note = value;
+    el.classList.add('is-saving');
+    try {
+      const res = await WS.sheetPost(draft.sheetApiUrl, { action: 'set_note', id, note: value });
+      if (res && res.ok === false) {
+        const oldScript = /không hợp lệ|không được hỗ trợ/i.test(String(res.error || ''));
+        throw new Error(oldScript ? 'Apps Script chưa được cập nhật bản mới' : (res.error || 'Lỗi không xác định'));
+      }
+      el.classList.add('is-saved');
+      setTimeout(() => el.classList.remove('is-saved'), 1400);
+      showToast(value ? 'Đã lưu ghi chú' : 'Đã xoá ghi chú');
+      renderHistory();
+    } catch (err) {
+      if (row) row.note = prev;
+      el.value = prev;
+      showToast(`Chưa lưu được ghi chú: ${err.message}`);
+    } finally {
+      el.classList.remove('is-saving');
+    }
+  }
+
   // Dữ liệu tạo tin nhắn mời cho 1 dòng khách trong danh sách (kể cả khách cũ & khách vãng lai)
   function inviteInfoForItem(item) {
     if (!item) return null;
@@ -2748,7 +2776,10 @@
           </div>
           <div class="grc-meta">${metaParts.join('')}</div>
           ${item.id ? invitedControlHtml(item) : ''}
-          ${item.note ? `<p class="grc-note"><strong>Ghi chú:</strong> ${escHtml(item.note)}</p>` : ''}
+          ${item.id ? `<div class="grc-note-edit">
+            <label class="grc-note-lbl" for="note-${escHtml(item.id)}">Ghi chú</label>
+            <textarea id="note-${escHtml(item.id)}" class="grc-note-input" rows="1" maxlength="500" data-db-note="${escHtml(item.id)}" placeholder="Thêm ghi chú về khách (chỉ lưu Google Sheet, không hiện trên thiệp)...">${escHtml(item.note || '')}</textarea>
+          </div>` : ''}
           ${wishHtml}
           ${inviteHtml}
         </article>
@@ -2800,6 +2831,9 @@
     dbState.page = res.page || 1;
     dbState.lastResult = res;
     renderGuestDbResult(res, dbState.cache.error || '');
+    document.querySelectorAll('#guestDbList [data-db-note]').forEach((el) => {
+      if (el.value) { el.style.height = 'auto'; el.style.height = `${el.scrollHeight + 2}px`; }
+    });
     renderHistory();
   }
 
@@ -2858,7 +2892,15 @@
       const other = e.target.closest('[data-db-invited-other]');
       if (other) {
         saveGuestInvited(other.getAttribute('data-db-invited-other'), invitedValueFor('other', other.value.trim()), { rerender: false });
+        return;
       }
+      const noteEl = e.target.closest('[data-db-note]');
+      if (noteEl) saveGuestNote(noteEl);
+    });
+    // Ô ghi chú tự giãn theo nội dung
+    $('guestDbList')?.addEventListener('input', (e) => {
+      const noteEl = e.target.closest('[data-db-note]');
+      if (noteEl) { noteEl.style.height = 'auto'; noteEl.style.height = `${noteEl.scrollHeight + 2}px`; }
     });
     $('guestDbList')?.addEventListener('keydown', (e) => {
       const other = e.target.closest('[data-db-invited-other]');

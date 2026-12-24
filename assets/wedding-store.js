@@ -1103,6 +1103,11 @@
   function upsertLocalGuest(payload) {
     const list = readLocalGuests();
     const action = String(payload.action || '');
+    if (action === 'set_note') {
+      list.forEach((x) => { if (String(x.id) === String(payload.id)) x.note = String(payload.note || ''); });
+      writeLocalGuests(list);
+      return null;
+    }
     if (action === 'set_invited') {
       const ids = new Set((Array.isArray(payload.ids) ? payload.ids : [payload.id]).filter(Boolean).map(String));
       const val = String(payload.status || (payload.invited === true ? 'Đã mời' : 'Chưa mời'));

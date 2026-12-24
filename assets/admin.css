@@ -1892,3 +1892,15 @@ code {
 .history-foot { display: flex; justify-content: flex-end; margin-top: 8px; }
 .history-date { font-size: 11.5px; color: #8a7f74; margin: 1px 0; }
 .g-badge.suspect { background: #fdeceb; color: #b4232d; border: 1px solid rgba(180, 35, 45, .25); font-weight: 700; }
+
+/* ===== Ghi chú sửa trực tiếp trong danh sách khách ===== */
+.grc-note-edit { margin-top: 8px; }
+.grc-note-lbl { display: block; font-size: 12px; font-weight: 700; color: #8a7f74; margin-bottom: 4px; }
+.grc-note-input {
+  width: 100%; min-height: 38px; resize: vertical; font: inherit; font-size: 16px; line-height: 1.4;
+  padding: 8px 10px; border-radius: 10px; border: 1px dashed #d6ccbf; background: #fbf8f3; color: #5a4a3a;
+  transition: border-color .2s, background .2s;
+}
+.grc-note-input:focus { outline: none; border-style: solid; border-color: #c9a96e; background: #fff; }
+.grc-note-input.is-saving { opacity: .65; }
+.grc-note-input.is-saved { border-style: solid; border-color: rgba(47, 125, 79, .5); background: #eef7f1; }

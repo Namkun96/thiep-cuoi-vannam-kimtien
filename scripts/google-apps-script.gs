@@ -286,6 +286,16 @@ function handleWriteAction_(payload) {
     var rows = readAllRows_();
     var action = String(payload.action || '');
     if (action === 'delete_guests') return handleDeleteGuests_(payload, rows);
+    if (action === 'set_note') {
+      // Sửa ghi chú khách từ danh sách trên trang quản lý -> cột GhiChu
+      var noteId = String(payload.id || '');
+      var noteVal = String(payload.note || '').trim().slice(0, 500);
+      var target0 = null;
+      rows.forEach(function(r) { if (r.id === noteId) target0 = r; });
+      if (!target0) return { ok: false, error: 'Không tìm thấy khách trên Google Sheet' };
+      getTab_(target0.tab).getRange(target0.rowIndex, 5).setValue(noteVal);
+      return { ok: true, id: noteId, note: noteVal };
+    }
     if (action === 'set_invited') {
       // Tích "Đã mời" trên trang quản lý -> cập nhật cột TrangThaiMoi (không đổi CapNhatCuoi để giữ thứ tự danh sách)
       var invIds = {};
@@ -685,7 +695,7 @@ function doGet(e) {
       var sh = getGuestSheet_();
       return jsonOut_({
         ok: true,
-        version: 7,
+        version: 8,
         sheetTitle: sh.getParent().getName(),
         rowCount: readAllRows_().length
       });
