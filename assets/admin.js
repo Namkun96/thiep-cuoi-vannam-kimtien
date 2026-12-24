@@ -387,14 +387,21 @@
     return `K-${sidePath || 'both'}-${slug}`;
   }
 
-  function buildGuestUrl(sidePath, guestName) {
+  // Khách trùng tên: mã khách thêm "~2", "~3"... và link thêm &so=2 (thiệp vẫn hiện đúng tên)
+  function dupNumberFromId(id) {
+    const m = String(id || '').match(/~(\d+)$/);
+    return m ? parseInt(m[1], 10) : 0;
+  }
+  function buildGuestUrl(sidePath, guestName, dupNo = 0) {
     const root = getSiteRootUrl();
     const path = sidePath === 'both' ? '' : `${sidePath}/`;
     const cleanName = formatGuestNameForUrl(guestName);
     if (!cleanName) return `${root}${path}`;
     // &ma= : mã kiểm tra, khách tự sửa tên trên link sẽ bị chặn
-    const ma = WS.signGuestId(buildDeterministicGuestId(sidePath, guestName));
-    return `${root}${path}?moi=${cleanName}&ma=${ma}`;
+    const n = parseInt(dupNo, 10) || 0;
+    const id = buildDeterministicGuestId(sidePath, guestName) + (n >= 2 ? `~${n}` : '');
+    const ma = WS.signGuestId(id);
+    return `${root}${path}?moi=${cleanName}${n >= 2 ? `&so=${n}` : ''}&ma=${ma}`;
   }
 
   function loadHistory() {
@@ -472,7 +479,7 @@
       return `
         <div class="history-item">
           <div class="history-meta">
-            <div class="history-name">${escHtml(item.guest)} <span style="color:var(--gold); font-weight:600; font-size:11.5px;">· ${sideLabel}</span></div>
+            <div class="history-name">${escHtml(item.guest)}${dupNumberFromId(item.id) ? ` <span class="grc-dup-badge">#${dupNumberFromId(item.id)}</span>` : ''} <span style="color:var(--gold); font-weight:600; font-size:11.5px;">· ${sideLabel}</span></div>
             ${item.createdAt ? `<div class="history-date">Ngày tạo: ${escHtml(fmtVnTime(item.createdAt))}</div>` : ''}
             ${item.note ? `<div class="history-note">📝 ${escHtml(item.note)}</div>` : ''}
             <div class="history-sub">${escHtml(item.url)}</div>
@@ -691,7 +698,7 @@
     const isNamed = item.type === 'Link riêng' && String(item.name || '').trim();
     const name = isNamed ? String(item.name).trim() : 'Bạn';
     // Link cũ có mã gid thì giữ nguyên để khách vẫn khớp đúng bản ghi
-    const url = isNamed && /[?&]gid=/.test(String(item.link || '')) ? String(item.link) : buildGuestUrl(mode, isNamed ? name : '');
+    const url = isNamed && /[?&]gid=/.test(String(item.link || '')) ? String(item.link) : buildGuestUrl(mode, isNamed ? name : '', isNamed ? dupNumberFromId(item.id) : 0);
     return { mode, name, url };
   }
   function showInviteMessage(side, guestName, url) {
@@ -702,7 +709,14 @@
     ta.style.height = `${Math.min(ta.scrollHeight + 2, 360)}px`;
   }
 
-  function generateGuestLink(side) {
+  let sheetVersionCache = 0;
+  async function getSheetVersion() {
+    if (sheetVersionCache) return sheetVersionCache;
+    try { const r = await WS.pingSheet(draft.sheetApiUrl); sheetVersionCache = Number(r && r.version) || 1; } catch (_) { sheetVersionCache = 0; }
+    return sheetVersionCache;
+  }
+
+  async function generateGuestLink(side) {
     if (!canCreateLinkSide(side)) {
       showToast('Tài khoản của bạn không có quyền tạo link phía nhà còn lại.');
       return;
@@ -717,9 +731,31 @@
     lastSideCreated = side;
 
     const existingHist = loadHistory();
-    const gid = buildDeterministicGuestId(side, name);
-    const url = buildGuestUrl(side, name);
     const sideLabel = side === 'nha-trai' ? 'Nhà Trai' : (side === 'nha-gai' ? 'Nhà Gái' : 'Bản chung');
+    const baseId = buildDeterministicGuestId(side, name);
+    const knownIds = new Set([
+      ...existingHist.map((x) => String(x.gid || '')),
+      ...((dbState.cache && dbState.cache.rows) || []).map((r) => String(r.id || ''))
+    ]);
+    let dupNo = 0;
+    if (knownIds.has(baseId)) {
+      const sameCount = [...knownIds].filter((id) => id === baseId || id.startsWith(`${baseId}~`)).length;
+      const makeNew = window.confirm(
+        `Đã có ${sameCount} khách tên "${name}" (${sideLabel}).\n\n` +
+        `• Bấm OK: tạo thêm 1 khách MỚI trùng tên (link riêng, thiệp vẫn ghi "${name}").\n` +
+        `• Bấm Huỷ: lấy lại link của khách "${name}" đã có.`
+      );
+      if (makeNew) {
+        if (String(draft.sheetApiUrl || '').trim() && (await getSheetVersion()) < 9) {
+          alert('Để tạo khách trùng tên, cần cập nhật Google Apps Script lên bản mới nhất (bản 9) trước.\nXem hướng dẫn cập nhật trong tab Hệ thống & Đồng bộ.');
+          return;
+        }
+        dupNo = 2;
+        while (knownIds.has(`${baseId}~${dupNo}`)) dupNo++;
+      }
+    }
+    const gid = dupNo ? `${baseId}~${dupNo}` : baseId;
+    const url = buildGuestUrl(side, name, dupNo);
 
     const tagEl = $('linkSideTag');
     tagEl.className = 'link-side-tag' + (side === 'nha-gai' ? ' bride' : (side === 'both' ? ' both' : ''));
@@ -737,7 +773,7 @@
     if (svg) svg.outerHTML = COPY_SVG.replace('<svg ', '<svg id="copyIconSvg" ');
     $('copyBtnLabel').textContent = 'Copy';
 
-    const hist = existingHist.filter((x) => x.url !== url && !(normVi(x.guest) === normVi(name) && x.side === side));
+    const hist = existingHist.filter((x) => x.url !== url && String(x.gid || '') !== gid);
     hist.unshift({ guest: name, side, gid, url, note, ts: Date.now() });
     saveHistory(hist);
     renderHistory();
@@ -768,7 +804,7 @@
     });
 
     if ($('guestNoteInput')) $('guestNoteInput').value = '';
-    showToast(`Đã tạo link & ghi nhận vào Google Sheet: ${name}!`);
+    showToast(`Đã tạo link & ghi nhận vào Google Sheet: ${name}${dupNo ? ` (khách trùng tên #${dupNo})` : ''}!`);
   }
 
   function initLinkGenerator() {
@@ -2764,7 +2800,7 @@
         <article class="guest-row-card${isSel ? ' is-selected' : ''}${isLinkLocked ? ' is-link-locked' : ''}" data-guest-id="${escHtml(item.id)}">
           <div class="grc-top">
             <div class="grc-title-wrap">
-              <div class="grc-name">${selHtml}<span class="grc-stt">#${stt}</span>${escHtml(item.name || 'Khách vãng lai')}${isLinkLocked ? '<span class="grc-lock-badge">Đã khóa link</span>' : ''}</div>
+              <div class="grc-name">${selHtml}<span class="grc-stt">#${stt}</span>${escHtml(item.name || 'Khách vãng lai')}${dupNumberFromId(item.id) ? `<span class="grc-dup-badge" title="Khách trùng tên — dùng ô Ghi chú để phân biệt">trùng tên #${dupNumberFromId(item.id)}</span>` : ''}${isLinkLocked ? '<span class="grc-lock-badge">Đã khóa link</span>' : ''}</div>
               <div class="grc-badges">
                 <span class="g-badge ${isNamed ? 'named' : (item.type === 'Link lạ' ? 'suspect' : 'walkin')}" ${item.type === 'Link lạ' ? 'title="Có người tự sửa tên trên link — thiệp đã bị chặn"' : ''}>${isNamed ? 'Link riêng' : (item.type === 'Link lạ' ? '⚠️ Link lạ (sửa tên)' : 'Vãng lai')}</span>
                 <span class="g-badge ${sideCls}">${escHtml(item.side || 'Bản chung')}</span>

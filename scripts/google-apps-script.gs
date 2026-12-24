@@ -264,11 +264,14 @@ function findMatchingRow_(rows, id, name, side, type) {
       if (rows[i].id === id) return rows[i];
     }
   }
+  // Khách trùng tên có mã riêng (VD: K-nha-trai-ban-hai~2): chỉ khớp đúng mã, không gộp theo tên
+  if (String(id || '').indexOf('~') !== -1) return null;
   var nName = normVi_(name);
   if (nName && type === 'Link riêng') {
     for (var j = 0; j < rows.length; j++) {
       if (
         rows[j].type === 'Link riêng' &&
+        String(rows[j].id).indexOf('~') === -1 &&
         normVi_(rows[j].name) === nName &&
         (!side || rows[j].side === side)
       ) {
@@ -695,7 +698,7 @@ function doGet(e) {
       var sh = getGuestSheet_();
       return jsonOut_({
         ok: true,
-        version: 8,
+        version: 9,
         sheetTitle: sh.getParent().getName(),
         rowCount: readAllRows_().length
       });

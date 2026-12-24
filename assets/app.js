@@ -74,8 +74,10 @@
     }
   }
 
+  // &so=2,3... : khách trùng tên (mã khách riêng, thiệp vẫn hiện đúng tên)
+  const dupNo = parseInt(params.get('so') || '0', 10);
   const guestRecordId = isNamedGuest
-    ? (gidParam || buildDeterministicGuestId(mode, customGuest))
+    ? (gidParam || (buildDeterministicGuestId(mode, customGuest) + (dupNo >= 2 ? `~${dupNo}` : '')))
     : getOrCreateVisitorId();
   // Link có tên nhưng mã kiểm tra không khớp (bị sửa tên) và không thuộc danh sách link cũ -> chặn
   const linkInvalid = !isPreviewMode && isNamedGuest && WS.isGuestLinkValid

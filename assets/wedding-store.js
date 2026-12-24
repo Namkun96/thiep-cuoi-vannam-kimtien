@@ -1125,8 +1125,8 @@
 
     let idx = -1;
     if (id) idx = list.findIndex((x) => x.id === id);
-    if (idx === -1 && nName && type === 'Link riêng') {
-      idx = list.findIndex((x) => x.type === 'Link riêng' && normVi(x.name) === nName && x.side === side);
+    if (idx === -1 && nName && type === 'Link riêng' && !id.includes('~')) {
+      idx = list.findIndex((x) => x.type === 'Link riêng' && !String(x.id).includes('~') && normVi(x.name) === nName && x.side === side);
     }
 
     if (idx !== -1) {
