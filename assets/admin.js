@@ -416,8 +416,13 @@
     return true;
   }
 
+  // Tạo link: thêm quyền tạo link chung (2 họ) cho cả tài khoản Nhà Trai & Nhà Gái
+  function canCreateLinkSide(side) {
+    return isLinkSideAllowed(side) || side === 'both';
+  }
+
   function renderHistory() {
-    const list = loadHistory().filter((item) => isLinkSideAllowed(item.side));
+    const list = loadHistory().filter((item) => canCreateLinkSide(item.side));
     const wrap = $('linkHistoryWrap');
     const container = $('linkHistoryList');
     if (!wrap || !container) return;
@@ -505,7 +510,9 @@
     return `${d1}/${m1}${y1 !== y2 ? '/' + y1 : ''} - ${d2}/${m2}/${y2}`;
   }
   function buildInviteMessage(side, guestName, url) {
-    const sideCfg = (side === 'nha-gai' ? draft.bride : draft.groom) || {};
+    // Link chung: tài khoản cô dâu gửi thì lấy giờ & xưng hô Nhà Gái, còn lại theo Nhà Trai
+    const brideVoice = side === 'nha-gai' || (side === 'both' && authState.role === 'bride');
+    const sideCfg = (brideVoice ? draft.bride : draft.groom) || {};
     const g = parseGuestForInvite(guestName);
     const days = fmtWeddingDays(sideCfg);
     const when = fmtInviteTime(sideCfg.partyDate, sideCfg.partyTime);
@@ -513,7 +520,7 @@
     const meal = `tới chung vui và dự bữa cơm thân mật cùng gia đình`;
     const at = when ? ` vào lúc ${when}` : '';
     // Người gửi: thiệp Nhà Trai = chú rể (anh), thiệp Nhà Gái = cô dâu (chị) khi khách là em
-    const elderSelf = side === 'nha-gai' ? 'chị' : 'anh';
+    const elderSelf = brideVoice ? 'chị' : 'anh';
     let self, lines;
     if (g.type === 'junior') {
       self = elderSelf;
@@ -633,7 +640,7 @@
   }
 
   function generateGuestLink(side) {
-    if (!isLinkSideAllowed(side)) {
+    if (!canCreateLinkSide(side)) {
       showToast('Tài khoản của bạn không có quyền tạo link phía nhà còn lại.');
       return;
     }
@@ -710,7 +717,7 @@
       if (e.key === 'Enter') {
         e.preventDefault();
         const fallbackSide = authState.role === 'bride' ? 'nha-gai' : 'nha-trai';
-        generateGuestLink(isLinkSideAllowed(lastSideCreated) ? lastSideCreated : fallbackSide);
+        generateGuestLink(canCreateLinkSide(lastSideCreated) ? lastSideCreated : fallbackSide);
       }
     });
 
@@ -3130,7 +3137,7 @@
 
     $('btnCreateGroomLink')?.classList.toggle('hidden', isBride);
     $('btnCreateBrideLink')?.classList.toggle('hidden', isGroom);
-    $('btnCreateBothLink')?.classList.add('hidden');
+    $('btnCreateBothLink')?.classList.remove('hidden');
     $('linkBtnRow')?.classList.toggle('single-col', isGroom || isBride);
     if (isGroom) lastSideCreated = 'nha-trai';
     else if (isBride) lastSideCreated = 'nha-gai';
