@@ -698,6 +698,13 @@
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddr)}`;
   }
 
+  // Link "Xem chỉ đường": ưu tiên link Google Maps ghim đúng vị trí (nếu đã nhập), nếu không thì tìm theo địa chỉ
+  function venueMapUrl(sideCfg, fullAddr) {
+    const link = String((sideCfg && sideCfg.mapLink) || '').trim();
+    if (/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)\//i.test(link)) return link;
+    return buildMapUrl(fullAddr);
+  }
+
   function buildMapEmbedUrl(fullAddr) {
     return `https://maps.google.com/maps?q=${encodeURIComponent(fullAddr)}&t=m&z=15&ie=UTF8&iwloc=&output=embed`;
   }
@@ -1533,6 +1540,7 @@
     formatFullAddress,
     formatShortAddressHtml,
     buildMapUrl,
+    venueMapUrl,
     buildMapEmbedUrl,
     resolveAsset,
     compressImageFile,

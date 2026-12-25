@@ -201,7 +201,7 @@
         title: side === 'groom' ? 'Tư gia Nhà Trai' : 'Tư gia Nhà Gái',
         addr,
         note: s.venueNote || '',
-        mapUrl: WS.buildMapUrl(addr)
+        mapUrl: WS.venueMapUrl(s, addr)
       };
     };
 

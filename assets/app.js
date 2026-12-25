@@ -149,14 +149,14 @@
         title: 'Tư Gia Nhà Trai',
         addr: gFullAddr,
         note: g.venueNote || '',
-        mapUrl: WS.buildMapUrl(gFullAddr),
+        mapUrl: WS.venueMapUrl(g, gFullAddr),
         embedUrl: WS.buildMapEmbedUrl(gFullAddr)
       },
       bride: {
         title: 'Tư Gia Nhà Gái',
         addr: bFullAddr,
         note: b.venueNote || '',
-        mapUrl: WS.buildMapUrl(bFullAddr),
+        mapUrl: WS.venueMapUrl(b, bFullAddr),
         embedUrl: WS.buildMapEmbedUrl(bFullAddr)
       }
     };

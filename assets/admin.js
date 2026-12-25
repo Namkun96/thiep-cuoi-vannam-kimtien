@@ -1030,6 +1030,7 @@
     populateWards(sideCfg.province, sideCfg.ward);
     if ($('cfgDetailAddress')) $('cfgDetailAddress').value = sideCfg.detailAddress || '';
     if ($('cfgVenueNote')) $('cfgVenueNote').value = sideCfg.venueNote || '';
+    if ($('cfgMapLink')) $('cfgMapLink').value = sideCfg.mapLink || '';
 
     if ($('cfgPartyDate')) $('cfgPartyDate').value = sideCfg.partyDate || '2027-01-02';
     const [pH = '16', pM = '30'] = String(sideCfg.partyTime || '16:30').split(':');
@@ -1117,6 +1118,12 @@
       draft[activeSide].detailAddress = e.target.value;
       dirty[activeSide] = true;
       updateAddressPreview();
+      markDraftChanged();
+    });
+
+    $('cfgMapLink')?.addEventListener('input', (e) => {
+      draft[activeSide].mapLink = e.target.value.trim();
+      dirty[activeSide] = true;
       markDraftChanged();
     });
 

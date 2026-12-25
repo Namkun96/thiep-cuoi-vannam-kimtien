@@ -326,6 +326,14 @@
               </label>
               <input id="cfgVenueNote" type="text" class="input" placeholder="VD: Bãi đỗ ô tô đầu đường cách tư gia khoảng 10 phút đi bộ nhẹ" />
             </div>
+            <div class="field-group">
+              <label for="cfgMapLink" class="field-label">
+                <span>Link Google Maps vị trí nhà</span>
+                <span class="field-hint">Tùy chọn</span>
+              </label>
+              <input id="cfgMapLink" type="url" class="input" inputmode="url" placeholder="Dán link chia sẻ từ Google Maps, VD: https://maps.app.goo.gl/..." />
+              <p class="guest-note-hint">Nút "Xem chỉ đường" trên thiệp sẽ mở đúng vị trí ghim này. Để trống thì tìm theo địa chỉ ở trên.</p>
+            </div>
             <div id="addrPreviewPill" class="live-preview-pill"></div>
           </div>
 
@@ -1002,8 +1010,8 @@
   <!-- TOAST -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="../assets/wedding-store.js?v=20261224f"></script>
+  <script src="../assets/wedding-store.js?v=20261225a"></script>
   <script src="../assets/supabase-auth.js?v=20261201b"></script>
-  <script src="../assets/admin.js?v=20261224f"></script>
+  <script src="../assets/admin.js?v=20261225a"></script>
 </body>
 </html>
