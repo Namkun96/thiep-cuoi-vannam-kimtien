@@ -436,9 +436,13 @@
   function collectHistoryItems() {
     const out = [];
     const seen = new Set();
+    const sheetIds = dbState.cache && dbState.cache.source !== 'local' && !dbState.cache.error && Array.isArray(dbState.cache.rows)
+      ? new Set(dbState.cache.rows.map((r) => String(r.id || '')))
+      : null;
     loadHistory().forEach((item) => {
       if (!canCreateLinkSide(item.side)) return;
       const id = item.gid || buildDeterministicGuestId(item.side, item.guest);
+      if (sheetIds && !sheetIds.has(String(id))) return; // khách đã bị xoá khỏi Google Sheet
       if (seen.has(id)) return;
       seen.add(id);
       out.push({ id, guest: item.guest, side: item.side, url: item.url, note: item.note || '', createdAt: item.ts ? vnNowStr(new Date(item.ts)) : '' });
@@ -733,10 +737,12 @@
     const existingHist = loadHistory();
     const sideLabel = side === 'nha-trai' ? 'Nhà Trai' : (side === 'nha-gai' ? 'Nhà Gái' : 'Bản chung');
     const baseId = buildDeterministicGuestId(side, name);
-    const knownIds = new Set([
-      ...existingHist.map((x) => String(x.gid || '')),
-      ...((dbState.cache && dbState.cache.rows) || []).map((r) => String(r.id || ''))
-    ]);
+    // Khi đã tải được danh sách từ Google Sheet thì chỉ dựa vào Sheet (khách đã xoá không còn tính là "đã có");
+    // chỉ dùng lịch sử trên máy khi chưa tải được Sheet
+    const sheetRows = dbState.cache && Array.isArray(dbState.cache.rows) && !dbState.cache.error ? dbState.cache.rows : null;
+    const knownIds = new Set(sheetRows
+      ? sheetRows.filter((r) => r.type === 'Link riêng').map((r) => String(r.id || ''))
+      : existingHist.map((x) => String(x.gid || '')));
     let dupNo = 0;
     if (knownIds.has(baseId)) {
       const sameCount = [...knownIds].filter((id) => id === baseId || id.startsWith(`${baseId}~`)).length;
@@ -2679,6 +2685,8 @@
     // Xoá ngay trên màn hình, gửi Google Sheet chạy nền; lỗi thì khôi phục
     const backup = dbState.cache ? dbState.cache.rows.slice() : null;
     if (dbState.cache) dbState.cache.rows = dbState.cache.rows.filter((r) => !idSet.has(String(r.id)));
+    const histBackup = loadHistory();
+    saveHistory(histBackup.filter((x) => !idSet.has(String(x.gid || buildDeterministicGuestId(x.side, x.guest)))));
     dbState.selected.clear();
     renderGuestDbFromCache();
     try {
@@ -2689,6 +2697,7 @@
       const res = await WS.deleteSheetGuests(apiUrl, { accessToken, ids: [...idSet] });
       showToast(res.localOnly ? 'Đã xoá trên máy này.' : `Đã xoá ${res.deleted || 0} khách mời khỏi Google Sheet.`);
     } catch (err) {
+      saveHistory(histBackup);
       if (backup && dbState.cache) { dbState.cache.rows = backup; renderGuestDbFromCache(); }
       throw err;
     }
