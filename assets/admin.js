@@ -894,6 +894,13 @@
   }
 
   function initLinkGenerator() {
+    // Trình duyệt (nhất là điện thoại) có thể tự khôi phục nhầm nội dung ô khác vào ô tên/ghi chú khi tải lại trang
+    const resetGuestInputs = () => {
+      ['guestNameInput', 'guestNoteInput'].forEach((k) => { const el = $(k); if (el && document.activeElement !== el) el.value = ''; });
+    };
+    resetGuestInputs();
+    setTimeout(resetGuestInputs, 0);
+    window.addEventListener('pageshow', (e) => { if (e.persisted) resetGuestInputs(); });
     $('btnCreateGroomLink')?.addEventListener('click', () => generateGuestLink('nha-trai'));
     $('btnCreateBrideLink')?.addEventListener('click', () => generateGuestLink('nha-gai'));
     $('btnCreateBothLink')?.addEventListener('click', () => generateGuestLink('both'));
@@ -1834,7 +1841,7 @@
         <div class="field-group">
           <label class="field-label" for="letterText_${f.key}"><span>${escHtml(f.label)}</span></label>
           ${f.rows > 1
-            ? `<textarea id="letterText_${f.key}" class="input" rows="${f.rows}" data-letter-text="${f.key}"></textarea>`
+            ? `<textarea id="letterText_${f.key}" class="input" rows="${f.rows}" data-letter-text="${f.key}" autocomplete="off"></textarea>`
             : `<input id="letterText_${f.key}" type="text" class="input" data-letter-text="${f.key}" />`}
         </div>`).join('') + `
         <div class="field-group">
@@ -2920,7 +2927,7 @@
           ${item.id && item.type !== 'Link lạ' ? attendControlHtml(item) : ''}
           ${item.id ? `<div class="grc-note-edit">
             <label class="grc-note-lbl" for="note-${escHtml(item.id)}">Ghi chú</label>
-            <textarea id="note-${escHtml(item.id)}" class="grc-note-input" rows="1" maxlength="500" data-db-note="${escHtml(item.id)}" placeholder="Thêm ghi chú về khách (chỉ lưu Google Sheet, không hiện trên thiệp)...">${escHtml(item.note || '')}</textarea>
+            <textarea id="note-${escHtml(item.id)}" autocomplete="off" class="grc-note-input" rows="1" maxlength="500" data-db-note="${escHtml(item.id)}" placeholder="Thêm ghi chú về khách (chỉ lưu Google Sheet, không hiện trên thiệp)...">${escHtml(item.note || '')}</textarea>
           </div>` : ''}
           ${wishHtml}
           ${inviteHtml}

@@ -653,7 +653,7 @@
               <span>Lời nhắn khi thiệp bị khóa</span>
               <span class="field-hint">Để trống = dùng lời nhắn mặc định · {khach} = tên khách</span>
             </label>
-            <textarea id="lockMessageInput" class="input" rows="2" maxlength="500" placeholder="Thiệp mời này hiện đang tạm khóa. Rất mong {khach} thông cảm, vui lòng liên hệ trực tiếp gia đình để biết thêm thông tin."></textarea>
+            <textarea autocomplete="off" id="lockMessageInput" class="input" rows="2" maxlength="500" placeholder="Thiệp mời này hiện đang tạm khóa. Rất mong {khach} thông cảm, vui lòng liên hệ trực tiếp gia đình để biết thêm thông tin."></textarea>
             <div style="margin-top:8px; display:flex; justify-content:flex-end;">
               <button id="btnSaveLockMessage" type="button" class="btn btn-soft btn-sm">Lưu lời nhắn</button>
             </div>
@@ -725,7 +725,7 @@
                 <span>Tin nhắn mời gửi kèm</span>
                 <span class="field-hint">Có thể sửa trước khi copy</span>
               </div>
-              <textarea id="inviteMsgText" class="input invite-msg-text" rows="6" aria-label="Tin nhắn mời tự động"></textarea>
+              <textarea autocomplete="off" id="inviteMsgText" class="input invite-msg-text" rows="6" aria-label="Tin nhắn mời tự động"></textarea>
               <button id="btnCopyInviteMsg" type="button" class="btn btn-burgundy btn-sm invite-msg-copy">Copy lời mời</button>
             </div>
           </div>
@@ -1012,6 +1012,6 @@
 
   <script src="../assets/wedding-store.js?v=20261229d"></script>
   <script src="../assets/supabase-auth.js?v=20261201b"></script>
-  <script src="../assets/admin.js?v=20261229d"></script>
+  <script src="../assets/admin.js?v=20261229e"></script>
 </body>
 </html>
