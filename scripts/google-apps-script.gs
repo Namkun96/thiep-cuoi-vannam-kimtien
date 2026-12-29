@@ -61,6 +61,7 @@ function combineRsvp_(guest, manual) {
 
 var SS_CACHE_ = null;
 var UPGRADED_ = {};
+var LOCK_HELD_ = false;
 function getSpreadsheet_() {
   if (!SS_CACHE_) SS_CACHE_ = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SHEET_ID);
   return SS_CACHE_;
@@ -77,6 +78,8 @@ function ensureHeaders_(sh) {
     if (h.indexOf('RSVPKhach') === -1) {
       upgradeNoteColumn_(sh);
       upgradeLayoutV11_(sh);
+    } else if (h[5] === 'TrangThaiMoi' && h[6] === 'TrangThaiRSVP') {
+      repairShiftedV11_(sh);
     }
     UPGRADED_[sh.getName()] = true;
   }
@@ -136,6 +139,74 @@ function upgradeLayoutV11_(sh) {
   var hr = sh.getRange(1, 1, 1, HEADERS.length);
   hr.setValues([HEADERS]);
   hr.setFontWeight('bold');
+}
+
+// v12: sửa lỗi lệch cột. Khi cập nhật bản 11, bản 10 cũ còn chạy song song vài phút đã chèn thêm 1 cột
+// ở vị trí 6 (tiêu đề "TrangThaiMoi") làm các cột phía sau lệch 1. Hàm này đưa dữ liệu về đúng cột.
+function repairShiftedV11_(sh) {
+  var lock = LOCK_HELD_ ? null : LockService.getScriptLock();
+  if (lock) lock.waitLock(20000);
+  try {
+    var width = sh.getLastColumn();
+    var head = sh.getRange(1, 1, 1, width).getValues()[0].map(function(v) { return String(v || ''); });
+    if (!(head[5] === 'TrangThaiMoi' && head[6] === 'TrangThaiRSVP')) return;
+    var last = sh.getLastRow();
+    var W = Math.max(width, 20);
+    var data = last >= 2 ? sh.getRange(2, 1, last - 1, W).getValues() : [];
+    var isInv = function(v) { v = String(v || ''); return v === 'Đã mời' || v === 'Chưa mời' || v === 'Gọi không nghe máy' || v.indexOf('Khác') === 0; };
+    var isRsvp = function(v) { v = String(v || ''); return v === 'Sẽ tham dự' || v === 'Rất tiếc bận' || v === 'Chưa phản hồi'; };
+    var isYesNo = function(v) { v = String(v || ''); return v === 'Sẽ tham dự' || v === 'Rất tiếc bận'; };
+    var isTravel = function(v) { v = String(v || ''); return v === 'Tự di chuyển' || v === 'Đi chung xe'; };
+    var isMode = function(v) { v = String(v || ''); return v === 'nha-trai' || v === 'nha-gai' || v === 'both'; };
+    var modeFromId = function(id) { id = String(id || ''); return id.indexOf('nha-trai') !== -1 ? 'nha-trai' : (id.indexOf('nha-gai') !== -1 ? 'nha-gai' : 'both'); };
+    var cleanCount = function(v) { v = String(v || '').trim(); return /người/.test(v) || /^\d+$/.test(v) ? v : ''; };
+    var out = data.map(function(r) {
+      var o = {};
+      if (!r[0] && !r[3]) return null;
+      if (isInv(r[9]) && !isInv(r[10])) {
+        // dòng mới ghi sau khi lệch (đã đúng bố cục v11)
+        HEADERS.forEach(function(hh, i) { o[hh] = r[i]; });
+        return HEADERS.map(function(hh) { return o[hh] === undefined ? '' : o[hh]; });
+      }
+      o.ID = r[0]; o.PhanLoai = r[1]; o.Nha = r[2]; o.TenKhach = r[3]; o.GhiChu = r[4];
+      o.TrangThaiMoi = isInv(r[5]) ? r[5] : (isInv(r[9]) ? r[9] : (r[10] || 'Chưa mời'));
+      o.DiChuyen = isTravel(r[7]) ? r[7] : (isTravel(r[6]) ? r[6] : '');
+      o.RSVPTuChon = isYesNo(r[8]) && String(r[11]) !== 'Đã xem' ? r[8] : (isYesNo(r[7]) ? r[7] : '');
+      var guest = isRsvp(r[9]) ? r[9] : (isRsvp(r[6]) ? r[6] : 'Chưa phản hồi');
+      o.NgayTao = r[19];
+      o.LinkThiep = r[11];
+      if (String(r[11]) === 'Đã xem') {
+        // dòng bị bản 11 ghi đè khi đang lệch (khách mở thiệp / xác nhận)
+        o.LinkThiep = '';
+        o.DaXem = 'Đã xem';
+        o.SoLanMo = Number(r[12]) || 1;
+        o.CapNhatCuoi = r[17];
+        o.NguonLink = modeFromId(r[0]);
+        if (isYesNo(r[8])) {
+          guest = r[8]; o.SoNguoi = r[14]; o.LoiChuc = r[15]; o.LanMoCuoi = r[17];
+          o.SoLanMo = Math.max(1, Number(r[13]) || 0);
+        } else {
+          o.LanMoCuoi = r[13]; o.SoNguoi = cleanCount(r[15]); o.LoiChuc = isMode(r[16]) ? '' : r[16];
+        }
+      } else {
+        o.DaXem = r[12]; o.SoLanMo = r[13]; o.LanMoCuoi = r[14];
+        o.SoNguoi = cleanCount(r[15]); o.LoiChuc = r[16];
+        o.NguonLink = isMode(r[17]) ? r[17] : modeFromId(r[0]);
+        o.CapNhatCuoi = r[18];
+      }
+      o.RSVPKhach = guest;
+      o.TrangThaiRSVP = combineRsvp_(guest, o.RSVPTuChon);
+      return HEADERS.map(function(hh) { return o[hh] === undefined ? '' : o[hh]; });
+    }).filter(function(x) { return x; });
+    if (out.length) sh.getRange(2, 1, out.length, HEADERS.length).setValues(out);
+    if (last - 1 > out.length) sh.getRange(2 + out.length, 1, last - 1 - out.length, W).clearContent();
+    var hr = sh.getRange(1, 1, 1, HEADERS.length);
+    hr.setValues([HEADERS]);
+    hr.setFontWeight('bold');
+    if (W > HEADERS.length) sh.getRange(1, HEADERS.length + 1, Math.max(last, 1), W - HEADERS.length).clearContent();
+  } finally {
+    if (lock) lock.releaseLock();
+  }
 }
 
 function getTab_(name, create) {
@@ -346,6 +417,7 @@ function findMatchingRow_(rows, id, name, side, type) {
 function handleWriteAction_(payload) {
   var lock = LockService.getScriptLock();
   lock.waitLock(12000);
+  LOCK_HELD_ = true;
   try {
     var rows = readAllRows_();
     var action = String(payload.action || '');
@@ -545,6 +617,7 @@ function handleWriteAction_(payload) {
 
     return { ok: false, error: 'Action không hợp lệ: ' + action };
   } finally {
+    LOCK_HELD_ = false;
     lock.releaseLock();
   }
 }
@@ -785,7 +858,7 @@ function doGet(e) {
       var sh = getGuestSheet_();
       return jsonOut_({
         ok: true,
-        version: 11,
+        version: 12,
         sheetTitle: sh.getParent().getName(),
         rowCount: readAllRows_().length
       });
