@@ -1907,3 +1907,12 @@ code {
 .grc-dup-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #eef1fa; color: #3f4f8f; font-size: 11px; font-weight: 700; vertical-align: middle; }
 /* Ô token hiển thị dạng chấm nhưng không phải ô mật khẩu (tránh trình duyệt tự điền tài khoản vào form cấu hình) */
 .input-masked { -webkit-text-security: disc; text-security: disc; font-family: inherit; }
+
+/* ===== Tham dự (tôi chọn) + Di chuyển ===== */
+.grc-attend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 8px; }
+.grc-attend-item { display: inline-flex; align-items: center; gap: 8px; }
+.grc-attend-item.is-yes .grc-invited-sel { border-color: rgba(47, 125, 79, .45); background-color: #eef7f1; color: #2f7d4f; }
+.grc-attend-item.is-no .grc-invited-sel { border-color: rgba(170, 60, 60, .4); background-color: #fbeeee; color: #a33a3a; }
+.grc-attend-item.is-set .grc-invited-sel { border-color: rgba(70, 90, 160, .4); background-color: #eef1fa; color: #3f4f8f; }
+.grc-attend-hint { flex: 1 1 100%; margin: 0; font-size: 12px; font-style: italic; color: #8a7f74; }
+.g-badge.travel { background: #eef1fa; color: #3f4f8f; }

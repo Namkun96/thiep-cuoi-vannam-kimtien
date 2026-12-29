@@ -1117,6 +1117,17 @@
   function upsertLocalGuest(payload) {
     const list = readLocalGuests();
     const action = String(payload.action || '');
+    if (action === 'set_fields') {
+      list.forEach((x) => {
+        if (String(x.id) !== String(payload.id)) return;
+        if (x.rsvpGuest === undefined) x.rsvpGuest = x.rsvpStatus || 'Chưa phản hồi';
+        if (payload.rsvpManual !== undefined) x.rsvpManual = String(payload.rsvpManual || '');
+        if (payload.travel !== undefined) x.travel = String(payload.travel || '');
+        x.rsvpStatus = x.rsvpGuest && x.rsvpGuest !== 'Chưa phản hồi' ? x.rsvpGuest : (x.rsvpManual || 'Chưa phản hồi');
+      });
+      writeLocalGuests(list);
+      return null;
+    }
     if (action === 'set_note') {
       list.forEach((x) => { if (String(x.id) === String(payload.id)) x.note = String(payload.note || ''); });
       writeLocalGuests(list);
@@ -1280,7 +1291,7 @@
       if (rsvpFilter === 'pending' && (item.rsvpStatus === 'Sẽ tham dự' || item.rsvpStatus === 'Rất tiếc bận')) return false;
       if (invitedFilter !== 'all' && invitedKey(item.invited) !== invitedFilter) return false;
       if (q) {
-        const hay = normVi(`${item.name} ${item.note || ''} ${item.invited || ''} ${item.wish} ${item.side} ${item.id}`);
+        const hay = normVi(`${item.name} ${item.note || ''} ${item.invited || ''} ${item.travel || ''} ${item.wish} ${item.side} ${item.id}`);
         if (!hay.includes(q)) return false;
       }
       return true;

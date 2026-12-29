@@ -38,11 +38,26 @@ var ALL_TABS = [TAB_GROOM, TAB_BRIDE, TAB_BOTH];
 var SUPABASE_URL = 'https://olifxshrpxadfuxesgow.supabase.co';
 var SUPABASE_ANON_KEY = 'sb_publishable_U92f2Yjuy8oBaKOAMBbNuw_K8N_0f2c';
 
+// v11: TrangThaiRSVP = trạng thái chung (ưu tiên khách tự xác nhận trên thiệp, nếu khách chưa phản hồi thì lấy trạng thái tự chọn)
+//      RSVPTuChon = trạng thái bạn tự chọn trên trang quản lý, RSVPKhach = trạng thái khách tự tích trên thiệp
 var HEADERS = [
+  'ID', 'PhanLoai', 'Nha', 'TenKhach', 'GhiChu', 'TrangThaiRSVP', 'DiChuyen',
+  'RSVPTuChon', 'RSVPKhach', 'TrangThaiMoi', 'LinkThiep',
+  'DaXem', 'SoLanMo', 'LanMoCuoi',
+  'SoNguoi', 'LoiChuc', 'NguonLink', 'CapNhatCuoi', 'NgayTao'
+];
+// Bố cục cột trước v11 (để chuyển dữ liệu sang bố cục mới)
+var HEADERS_V6 = [
   'ID', 'PhanLoai', 'Nha', 'TenKhach', 'GhiChu', 'TrangThaiMoi', 'LinkThiep',
   'DaXem', 'SoLanMo', 'LanMoCuoi', 'TrangThaiRSVP',
   'SoNguoi', 'LoiChuc', 'NguonLink', 'CapNhatCuoi', 'NgayTao'
 ];
+function col_(name) { return HEADERS.indexOf(name) + 1; }
+function combineRsvp_(guest, manual) {
+  var g = String(guest || '').trim();
+  if (g && g !== 'Chưa phản hồi') return g;
+  return String(manual || '').trim() || 'Chưa phản hồi';
+}
 
 var SS_CACHE_ = null;
 var UPGRADED_ = {};
@@ -57,7 +72,12 @@ function ensureHeaders_(sh) {
     sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
     sh.setFrozenRows(1);
   } else if (!UPGRADED_[sh.getName()]) {
-    upgradeNoteColumn_(sh);
+    var w = Math.max(sh.getLastColumn ? sh.getLastColumn() : HEADERS.length, 1);
+    var h = sh.getRange(1, 1, 1, w).getValues()[0].map(function(v) { return String(v || ''); });
+    if (h.indexOf('RSVPKhach') === -1) {
+      upgradeNoteColumn_(sh);
+      upgradeLayoutV11_(sh);
+    }
     UPGRADED_[sh.getName()] = true;
   }
   return sh;
@@ -95,6 +115,29 @@ function upgradeNoteColumn_(sh) {
   }
 }
 
+// v11: sắp xếp lại cột (TenKhach, GhiChu, TrangThaiRSVP, DiChuyen cạnh nhau) và thêm cột mới, giữ nguyên dữ liệu
+function upgradeLayoutV11_(sh) {
+  var last = sh.getLastRow();
+  var oldW = HEADERS_V6.length;
+  var head = sh.getRange(1, 1, 1, oldW).getValues()[0].map(function(v) { return String(v || ''); });
+  if (head.join('|') !== HEADERS_V6.join('|')) return;
+  var data = last >= 2 ? sh.getRange(2, 1, last - 1, oldW).getValues() : [];
+  var out = data.map(function(r) {
+    var o = {};
+    HEADERS_V6.forEach(function(h, i) { o[h] = r[i]; });
+    o.RSVPKhach = o.TrangThaiRSVP || 'Chưa phản hồi';
+    o.RSVPTuChon = '';
+    o.DiChuyen = '';
+    o.TrangThaiRSVP = combineRsvp_(o.RSVPKhach, '');
+    return HEADERS.map(function(h) { return o[h] === undefined ? '' : o[h]; });
+  });
+  // Bố cục mới rộng hơn bố cục cũ và cùng số dòng -> ghi đè thẳng, không cần xoá trước (an toàn dữ liệu)
+  if (out.length) sh.getRange(2, 1, out.length, HEADERS.length).setValues(out);
+  var hr = sh.getRange(1, 1, 1, HEADERS.length);
+  hr.setValues([HEADERS]);
+  hr.setFontWeight('bold');
+}
+
 function getTab_(name, create) {
   var ss = getSpreadsheet_();
   var sh = ss.getSheetByName(name);
@@ -121,7 +164,13 @@ function migrateLegacy_() {
   upgradeNoteColumn_(old);
   var last = old.getLastRow();
   if (last >= 2) {
-    var values = old.getRange(2, 1, last - 1, HEADERS.length).getValues();
+    var values = old.getRange(2, 1, last - 1, HEADERS_V6.length).getValues().map(function(r) {
+      var o = {};
+      HEADERS_V6.forEach(function(h, i) { o[h] = r[i]; });
+      o.RSVPKhach = o.TrangThaiRSVP || 'Chưa phản hồi';
+      o.TrangThaiRSVP = combineRsvp_(o.RSVPKhach, '');
+      return HEADERS.map(function(h) { return o[h] === undefined ? '' : o[h]; });
+    });
     var buckets = {};
     for (var i = 0; i < values.length; i++) {
       var r = values[i];
@@ -194,26 +243,32 @@ function readTabRows_(tabName) {
   for (var i = 0; i < values.length; i++) {
     var r = values[i];
     if (!r[0] && !r[3]) continue;
+    var c = function(name) { return r[HEADERS.indexOf(name)]; };
+    var rsvpGuest = String(c('RSVPKhach') || '').trim() || 'Chưa phản hồi';
+    var rsvpManual = String(c('RSVPTuChon') || '').trim();
     out.push({
       tab: tabName,
       rowIndex: i + 2,
       seq: i,
-      id: String(r[0] || ''),
-      type: String(r[1] || 'Vãng lai'),
-      side: String(r[2] || 'Bản chung'),
-      name: String(r[3] || ''),
-      note: String(r[4] || ''),
-      invited: String(r[5] || '').trim() || 'Chưa mời',
-      link: String(r[6] || ''),
-      viewed: String(r[7] || 'Chưa xem'),
-      openCount: Number(r[8]) || 0,
-      lastOpen: fmtTime_(r[9]),
-      rsvpStatus: String(r[10] || 'Chưa phản hồi'),
-      guestCount: String(r[11] || ''),
-      wish: String(r[12] || ''),
-      sourceMode: String(r[13] || ''),
-      updatedAt: fmtTime_(r[14]),
-      createdAt: fmtTime_(r[15])
+      id: String(c('ID') || ''),
+      type: String(c('PhanLoai') || 'Vãng lai'),
+      side: String(c('Nha') || 'Bản chung'),
+      name: String(c('TenKhach') || ''),
+      note: String(c('GhiChu') || ''),
+      invited: String(c('TrangThaiMoi') || '').trim() || 'Chưa mời',
+      link: String(c('LinkThiep') || ''),
+      viewed: String(c('DaXem') || 'Chưa xem'),
+      openCount: Number(c('SoLanMo')) || 0,
+      lastOpen: fmtTime_(c('LanMoCuoi')),
+      rsvpGuest: rsvpGuest,
+      rsvpManual: rsvpManual,
+      rsvpStatus: combineRsvp_(rsvpGuest, rsvpManual),
+      travel: String(c('DiChuyen') || '').trim(),
+      guestCount: String(c('SoNguoi') || ''),
+      wish: String(c('LoiChuc') || ''),
+      sourceMode: String(c('NguonLink') || ''),
+      updatedAt: fmtTime_(c('CapNhatCuoi')),
+      createdAt: fmtTime_(c('NgayTao'))
     });
   }
   return out;
@@ -251,11 +306,17 @@ function writeRow_(o) {
 }
 
 function rowObjToArray_(o) {
-  return [
-    o.id, o.type, o.side, o.name, o.note || '', o.invited || 'Chưa mời', o.link,
-    o.viewed, o.openCount, o.lastOpen, o.rsvpStatus,
-    o.guestCount, o.wish, o.sourceMode, o.updatedAt, o.createdAt || o.updatedAt || ''
-  ];
+  var guest = o.rsvpGuest !== undefined ? o.rsvpGuest : (o.rsvpStatus || 'Chưa phản hồi');
+  var v = {
+    ID: o.id, PhanLoai: o.type, Nha: o.side, TenKhach: o.name, GhiChu: o.note || '',
+    TrangThaiRSVP: combineRsvp_(guest, o.rsvpManual), DiChuyen: o.travel || '',
+    RSVPTuChon: o.rsvpManual || '', RSVPKhach: guest || 'Chưa phản hồi',
+    TrangThaiMoi: o.invited || 'Chưa mời', LinkThiep: o.link,
+    DaXem: o.viewed, SoLanMo: o.openCount, LanMoCuoi: o.lastOpen,
+    SoNguoi: o.guestCount, LoiChuc: o.wish, NguonLink: o.sourceMode,
+    CapNhatCuoi: o.updatedAt, NgayTao: o.createdAt || o.updatedAt || ''
+  };
+  return HEADERS.map(function(h) { return v[h] === undefined ? '' : v[h]; });
 }
 
 function findMatchingRow_(rows, id, name, side, type) {
@@ -296,8 +357,30 @@ function handleWriteAction_(payload) {
       var target0 = null;
       rows.forEach(function(r) { if (r.id === noteId) target0 = r; });
       if (!target0) return { ok: false, error: 'Không tìm thấy khách trên Google Sheet' };
-      getTab_(target0.tab).getRange(target0.rowIndex, 5).setValue(noteVal);
+      getTab_(target0.tab).getRange(target0.rowIndex, col_('GhiChu')).setValue(noteVal);
       return { ok: true, id: noteId, note: noteVal };
+    }
+    if (action === 'set_fields') {
+      // Trang quản lý: trạng thái tham dự tự chọn (RSVPTuChon) và cách di chuyển (DiChuyen)
+      var fId = String(payload.id || '');
+      var fRow = null;
+      rows.forEach(function(r) { if (r.id === fId) fRow = r; });
+      if (!fRow) return { ok: false, error: 'Không tìm thấy khách trên Google Sheet' };
+      var fSh = getTab_(fRow.tab);
+      if (payload.rsvpManual !== undefined) {
+        var m = String(payload.rsvpManual || '').trim();
+        if (m !== 'Sẽ tham dự' && m !== 'Rất tiếc bận') m = '';
+        fRow.rsvpManual = m;
+        fSh.getRange(fRow.rowIndex, col_('RSVPTuChon')).setValue(m);
+        fSh.getRange(fRow.rowIndex, col_('TrangThaiRSVP')).setValue(combineRsvp_(fRow.rsvpGuest, m));
+      }
+      if (payload.travel !== undefined) {
+        var t = String(payload.travel || '').trim();
+        if (t !== 'Tự di chuyển' && t !== 'Đi chung xe') t = '';
+        fRow.travel = t;
+        fSh.getRange(fRow.rowIndex, col_('DiChuyen')).setValue(t);
+      }
+      return { ok: true, id: fId, rsvpManual: fRow.rsvpManual, travel: fRow.travel, rsvpStatus: combineRsvp_(fRow.rsvpGuest, fRow.rsvpManual) };
     }
     if (action === 'set_invited') {
       // Tích "Đã mời" trên trang quản lý -> cập nhật cột TrangThaiMoi (không đổi CapNhatCuoi để giữ thứ tự danh sách)
@@ -308,7 +391,7 @@ function handleWriteAction_(payload) {
       rows.forEach(function(r) {
         if (!invIds[r.id]) return;
         r.invited = invVal;
-        getTab_(r.tab).getRange(r.rowIndex, 6).setValue(invVal);
+        getTab_(r.tab).getRange(r.rowIndex, col_('TrangThaiMoi')).setValue(invVal);
         changed++;
       });
       return { ok: changed > 0, updated: changed, invited: invVal, error: changed ? '' : 'Không tìm thấy khách trên Google Sheet' };
@@ -430,7 +513,7 @@ function handleWriteAction_(payload) {
         target.viewed = 'Đã xem';
         target.openCount = Math.max(1, Number(target.openCount) || 0);
         if (!target.lastOpen) target.lastOpen = ts;
-        target.rsvpStatus = rStatus;
+        target.rsvpGuest = rStatus;
         target.guestCount = rCount;
         target.wish = rWish;
         target.sourceMode = rMode || target.sourceMode;
@@ -702,7 +785,7 @@ function doGet(e) {
       var sh = getGuestSheet_();
       return jsonOut_({
         ok: true,
-        version: 10,
+        version: 11,
         sheetTitle: sh.getParent().getName(),
         rowCount: readAllRows_().length
       });

@@ -641,6 +641,65 @@
         <input type="text" class="grc-invited-other${key === 'other' ? '' : ' hidden'}" data-db-invited-other="${id}" maxlength="200" placeholder="Nhập chi tiết (VD: hẹn gọi lại tối nay)..." value="${escHtml(detail)}" />
       </div>`;
   }
+  // Trạng thái tham dự tự chọn + cách di chuyển (lưu cột RSVPTuChon / DiChuyen)
+  const RSVP_MANUAL_OPTS = ['Chưa phản hồi', 'Sẽ tham dự', 'Rất tiếc bận'];
+  const TRAVEL_OPTS = [['', 'Chưa chọn'], ['Tự di chuyển', 'Tự di chuyển'], ['Đi chung xe', 'Đi chung xe']];
+  // Trạng thái khách tự tích trên thiệp ('' nếu khách chưa phản hồi)
+  function guestRsvpOf(item) {
+    const g = String(item.rsvpGuest !== undefined ? item.rsvpGuest : (item.rsvpStatus || '')).trim();
+    return g && g !== 'Chưa phản hồi' ? g : '';
+  }
+  function combineRsvp(guest, manual) {
+    return guest && guest !== 'Chưa phản hồi' ? guest : (manual || 'Chưa phản hồi');
+  }
+  function attendControlHtml(item) {
+    const id = escHtml(item.id);
+    const manual = item.rsvpManual || 'Chưa phản hồi';
+    const guest = guestRsvpOf(item);
+    const mCls = manual === 'Sẽ tham dự' ? 'is-yes' : (manual === 'Rất tiếc bận' ? 'is-no' : '');
+    const tCls = item.travel ? 'is-set' : '';
+    return `
+      <div class="grc-attend">
+        <label class="grc-attend-item ${mCls}">
+          <span class="grc-invited-lbl">Tham dự (tôi chọn)</span>
+          <select class="grc-invited-sel" data-db-rsvp-manual="${id}" aria-label="Trạng thái tham dự tự chọn">
+            ${RSVP_MANUAL_OPTS.map((o) => `<option value="${o}" ${o === manual ? 'selected' : ''}>${o}</option>`).join('')}
+          </select>
+        </label>
+        <label class="grc-attend-item ${tCls}">
+          <span class="grc-invited-lbl">Di chuyển</span>
+          <select class="grc-invited-sel" data-db-travel="${id}" aria-label="Cách di chuyển">
+            ${TRAVEL_OPTS.map(([v, l]) => `<option value="${v}" ${v === (item.travel || '') ? 'selected' : ''}>${l}</option>`).join('')}
+          </select>
+        </label>
+        ${guest ? `<p class="grc-attend-hint">Khách đã tự xác nhận trên thiệp: <strong>${escHtml(guest)}</strong> — trạng thái chung ưu tiên theo khách.</p>` : ''}
+      </div>`;
+  }
+  async function saveGuestFields(id, fields) {
+    const row = dbState.cache ? dbState.cache.rows.find((x) => String(x.id) === String(id)) : null;
+    const prev = row ? { rsvpManual: row.rsvpManual, travel: row.travel, rsvpStatus: row.rsvpStatus, rsvpGuest: row.rsvpGuest } : null;
+    if (row) {
+      if (row.rsvpGuest === undefined) row.rsvpGuest = row.rsvpStatus || 'Chưa phản hồi';
+      if (fields.rsvpManual !== undefined) row.rsvpManual = fields.rsvpManual === 'Chưa phản hồi' ? '' : fields.rsvpManual;
+      if (fields.travel !== undefined) row.travel = fields.travel;
+      row.rsvpStatus = combineRsvp(row.rsvpGuest, row.rsvpManual);
+      renderGuestDbFromCache();
+    }
+    const payload = { action: 'set_fields', id };
+    if (fields.rsvpManual !== undefined) payload.rsvpManual = fields.rsvpManual === 'Chưa phản hồi' ? '' : fields.rsvpManual;
+    if (fields.travel !== undefined) payload.travel = fields.travel;
+    try {
+      const res = await WS.sheetPost(draft.sheetApiUrl, payload);
+      if (res && res.ok === false) {
+        const oldScript = /không hợp lệ|không được hỗ trợ/i.test(String(res.error || ''));
+        throw new Error(oldScript ? 'Apps Script chưa được cập nhật bản mới (bản 11)' : (res.error || 'Lỗi không xác định'));
+      }
+      showToast(fields.travel !== undefined ? 'Đã lưu cách di chuyển' : 'Đã lưu trạng thái tham dự');
+    } catch (err) {
+      if (row && prev) { Object.assign(row, prev); renderGuestDbFromCache(); }
+      showToast(`Chưa lưu được: ${err.message}`);
+    }
+  }
   function invitedValueFor(key, detail) {
     if (key === 'yes') return 'Đã mời';
     if (key === 'missed') return 'Gọi không nghe máy';
@@ -2806,6 +2865,8 @@
         rsvpCls = 'declined';
         rsvpLabel = 'Rất tiếc bận';
       }
+      if (rsvpCls !== 'pending' && !guestRsvpOf(item) && item.rsvpManual) rsvpLabel += ' (tôi chọn)';
+      const travelBadge = item.travel ? `<span class="g-badge travel">${item.travel === 'Đi chung xe' ? '🚌' : '🚗'} ${escHtml(item.travel)}</span>` : '';
 
       const canDel = canDeleteGuest(item);
       const delBtn = canDel && item.id
@@ -2849,12 +2910,14 @@
                 <span class="g-badge ${sideCls}">${escHtml(item.side || 'Bản chung')}</span>
                 <span class="g-badge ${isViewed ? 'viewed' : 'unviewed'}">${escHtml(viewLabel)}</span>
                 <span class="g-badge ${rsvpCls}">${escHtml(rsvpLabel)}</span>
+                ${travelBadge}
               </div>
             </div>
             ${actionsHtml}
           </div>
           <div class="grc-meta">${metaParts.join('')}</div>
           ${item.id ? invitedControlHtml(item) : ''}
+          ${item.id && item.type !== 'Link lạ' ? attendControlHtml(item) : ''}
           ${item.id ? `<div class="grc-note-edit">
             <label class="grc-note-lbl" for="note-${escHtml(item.id)}">Ghi chú</label>
             <textarea id="note-${escHtml(item.id)}" class="grc-note-input" rows="1" maxlength="500" data-db-note="${escHtml(item.id)}" placeholder="Thêm ghi chú về khách (chỉ lưu Google Sheet, không hiện trên thiệp)...">${escHtml(item.note || '')}</textarea>
@@ -2959,6 +3022,10 @@
     $('dbFilterViewed')?.addEventListener('change', (e) => { dbState.viewed = e.target.value; loadGuestDb(1); });
     $('dbFilterRsvp')?.addEventListener('change', (e) => { dbState.rsvp = e.target.value; loadGuestDb(1); });
     $('guestDbList')?.addEventListener('change', (e) => {
+      const rsvpSel = e.target.closest('select[data-db-rsvp-manual]');
+      if (rsvpSel) { saveGuestFields(rsvpSel.getAttribute('data-db-rsvp-manual'), { rsvpManual: rsvpSel.value }); return; }
+      const travelSel = e.target.closest('select[data-db-travel]');
+      if (travelSel) { saveGuestFields(travelSel.getAttribute('data-db-travel'), { travel: travelSel.value }); return; }
       const sel = e.target.closest('select[data-db-invited]');
       if (sel) {
         const id = sel.getAttribute('data-db-invited');
