@@ -325,6 +325,10 @@ function handleWriteAction_(payload) {
 
       var note = String(payload.note || '').trim().slice(0, 500);
       var existing = findMatchingRow_(rows, id, name, side, 'Link riêng');
+      if (existing && existing.type === 'Link riêng' && String(existing.name).normalize('NFC').toLowerCase().trim() !== name.normalize('NFC').toLowerCase().trim()) {
+        // Cùng mã nhưng khác tên (VD "Bạn Dung" và "Bạn Dũng"): không ghi đè khách cũ
+        return { ok: false, error: 'Mã khách ' + id + ' đang thuộc về "' + existing.name + '". Hãy tải lại trang quản lý rồi tạo lại.' };
+      }
       if (existing) {
         if (note) existing.note = note;
         existing.link = link || existing.link;
@@ -698,7 +702,7 @@ function doGet(e) {
       var sh = getGuestSheet_();
       return jsonOut_({
         ok: true,
-        version: 9,
+        version: 10,
         sheetTitle: sh.getParent().getName(),
         rowCount: readAllRows_().length
       });

@@ -388,6 +388,18 @@
   }
 
   // Khách trùng tên: mã khách thêm "~2", "~3"... và link thêm &so=2 (thiệp vẫn hiện đúng tên)
+  function exactName(n) {
+    return String(n || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+  // Nhãn "trùng tên #n" chỉ hiện khi thật sự có khách khác cùng tên (giống cả dấu)
+  function dupBadgeNo(item) {
+    const n = dupNumberFromId(item.id);
+    if (!n) return 0;
+    const base = String(item.id).replace(/~\d+$/, '');
+    const rows = (dbState.cache && dbState.cache.rows) || [];
+    const twin = rows.some((r) => r.id !== item.id && (r.id === base || String(r.id).startsWith(`${base}~`)) && exactName(r.name) === exactName(item.name || item.guest));
+    return twin ? n : 0;
+  }
   function dupNumberFromId(id) {
     const m = String(id || '').match(/~(\d+)$/);
     return m ? parseInt(m[1], 10) : 0;
@@ -483,7 +495,7 @@
       return `
         <div class="history-item">
           <div class="history-meta">
-            <div class="history-name">${escHtml(item.guest)}${dupNumberFromId(item.id) ? ` <span class="grc-dup-badge">#${dupNumberFromId(item.id)}</span>` : ''} <span style="color:var(--gold); font-weight:600; font-size:11.5px;">· ${sideLabel}</span></div>
+            <div class="history-name">${escHtml(item.guest)}${dupBadgeNo(item) ? ` <span class="grc-dup-badge">#${dupBadgeNo(item)}</span>` : ''} <span style="color:var(--gold); font-weight:600; font-size:11.5px;">· ${sideLabel}</span></div>
             ${item.createdAt ? `<div class="history-date">Ngày tạo: ${escHtml(fmtVnTime(item.createdAt))}</div>` : ''}
             ${item.note ? `<div class="history-note">📝 ${escHtml(item.note)}</div>` : ''}
             <div class="history-sub">${escHtml(item.url)}</div>
@@ -740,14 +752,18 @@
     // Khi đã tải được danh sách từ Google Sheet thì chỉ dựa vào Sheet (khách đã xoá không còn tính là "đã có");
     // chỉ dùng lịch sử trên máy khi chưa tải được Sheet
     const sheetRows = dbState.cache && Array.isArray(dbState.cache.rows) && !dbState.cache.error ? dbState.cache.rows : null;
-    const knownIds = new Set(sheetRows
-      ? sheetRows.filter((r) => r.type === 'Link riêng').map((r) => String(r.id || ''))
-      : existingHist.map((x) => String(x.gid || '')));
+    // Danh sách khách đang dùng mã này hoặc mã ~2, ~3... (Sheet nếu tải được, không thì lịch sử trên máy)
+    const known = sheetRows
+      ? sheetRows.filter((r) => r.type === 'Link riêng').map((r) => ({ id: String(r.id || ''), name: r.name }))
+      : existingHist.map((x) => ({ id: String(x.gid || ''), name: x.guest }));
+    const family = known.filter((k) => k.id === baseId || k.id.startsWith(`${baseId}~`));
+    const takenIds = new Set(family.map((k) => k.id));
+    // Trùng tên thật = giống hệt cả dấu (VD "Bạn Dung" khác "Bạn Dũng" dù bỏ dấu thì giống nhau)
+    const sameName = family.filter((k) => exactName(k.name) === exactName(name));
     let dupNo = 0;
-    if (knownIds.has(baseId)) {
-      const sameCount = [...knownIds].filter((id) => id === baseId || id.startsWith(`${baseId}~`)).length;
+    if (sameName.length) {
       const makeNew = window.confirm(
-        `Đã có ${sameCount} khách tên "${name}" (${sideLabel}).\n\n` +
+        `Đã có ${sameName.length} khách tên "${name}" (${sideLabel}).\n\n` +
         `• Bấm OK: tạo thêm 1 khách MỚI trùng tên, có link riêng (link của khách cũ giữ nguyên, thiệp vẫn ghi "${name}").\n` +
         `• Bấm Huỷ: không tạo gì cả. Link của khách cũ có sẵn trong danh sách khách mời bên dưới.`
       );
@@ -756,14 +772,14 @@
         showToast('Đã huỷ, không tạo link mới.');
         return;
       }
-      {
-        if (String(draft.sheetApiUrl || '').trim() && (await getSheetVersion()) < 9) {
-          alert('Để tạo khách trùng tên, cần cập nhật Google Apps Script lên bản mới nhất (bản 9) trước.\nXem hướng dẫn cập nhật trong tab Hệ thống & Đồng bộ.');
-          return;
-        }
-        dupNo = 2;
-        while (knownIds.has(`${baseId}~${dupNo}`)) dupNo++;
+    }
+    if (takenIds.has(baseId)) {
+      if (String(draft.sheetApiUrl || '').trim() && (await getSheetVersion()) < 9) {
+        alert('Cần cập nhật Google Apps Script lên bản mới nhất trước khi tạo khách này.\nXem hướng dẫn cập nhật trong tab Hệ thống & Đồng bộ.');
+        return;
       }
+      dupNo = 2;
+      while (takenIds.has(`${baseId}~${dupNo}`)) dupNo++;
     }
     const gid = dupNo ? `${baseId}~${dupNo}` : baseId;
     const url = buildGuestUrl(side, name, dupNo);
@@ -815,7 +831,7 @@
     });
 
     if ($('guestNoteInput')) $('guestNoteInput').value = '';
-    showToast(`Đã tạo link & ghi nhận vào Google Sheet: ${name}${dupNo ? ` (khách trùng tên #${dupNo})` : ''}!`);
+    showToast(`Đã tạo link & ghi nhận vào Google Sheet: ${name}${dupNo ? ` (link riêng #${dupNo})` : ''}!`);
   }
 
   function initLinkGenerator() {
@@ -2827,7 +2843,7 @@
         <article class="guest-row-card${isSel ? ' is-selected' : ''}${isLinkLocked ? ' is-link-locked' : ''}" data-guest-id="${escHtml(item.id)}">
           <div class="grc-top">
             <div class="grc-title-wrap">
-              <div class="grc-name">${selHtml}<span class="grc-stt">#${stt}</span>${escHtml(item.name || 'Khách vãng lai')}${dupNumberFromId(item.id) ? `<span class="grc-dup-badge" title="Khách trùng tên — dùng ô Ghi chú để phân biệt">trùng tên #${dupNumberFromId(item.id)}</span>` : ''}${isLinkLocked ? '<span class="grc-lock-badge">Đã khóa link</span>' : ''}</div>
+              <div class="grc-name">${selHtml}<span class="grc-stt">#${stt}</span>${escHtml(item.name || 'Khách vãng lai')}${dupBadgeNo(item) ? `<span class="grc-dup-badge" title="Khách trùng tên — dùng ô Ghi chú để phân biệt">trùng tên #${dupBadgeNo(item)}</span>` : ''}${isLinkLocked ? '<span class="grc-lock-badge">Đã khóa link</span>' : ''}</div>
               <div class="grc-badges">
                 <span class="g-badge ${isNamed ? 'named' : (item.type === 'Link lạ' ? 'suspect' : 'walkin')}" ${item.type === 'Link lạ' ? 'title="Có người tự sửa tên trên link — thiệp đã bị chặn"' : ''}>${isNamed ? 'Link riêng' : (item.type === 'Link lạ' ? '⚠️ Link lạ (sửa tên)' : 'Vãng lai')}</span>
                 <span class="g-badge ${sideCls}">${escHtml(item.side || 'Bản chung')}</span>
