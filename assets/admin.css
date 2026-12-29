@@ -1905,3 +1905,5 @@ code {
 .grc-note-input.is-saving { opacity: .65; }
 .grc-note-input.is-saved { border-style: solid; border-color: rgba(47, 125, 79, .5); background: #eef7f1; }
 .grc-dup-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #eef1fa; color: #3f4f8f; font-size: 11px; font-weight: 700; vertical-align: middle; }
+/* Ô token hiển thị dạng chấm nhưng không phải ô mật khẩu (tránh trình duyệt tự điền tài khoản vào form cấu hình) */
+.input-masked { -webkit-text-security: disc; text-security: disc; font-family: inherit; }

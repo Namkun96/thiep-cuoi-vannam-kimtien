@@ -857,6 +857,13 @@
   }
 
   async function publishConfigToGitHub(config, opts = {}) {
+    // Chặn lưu khi ô địa chỉ bị trình duyệt tự điền nhầm email
+    for (const [k, label] of [['groom', 'Nhà Trai'], ['bride', 'Nhà Gái']]) {
+      const addr = String((config && config[k] && config[k].detailAddress) || '').trim();
+      if (/^\S+@\S+\.\S+$/.test(addr)) {
+        throw new Error(`Địa chỉ chi tiết ${label} đang là email (${addr}) — có thể do trình duyệt tự điền nhầm. Hãy sửa lại địa chỉ rồi lưu.`);
+      }
+    }
     const token = String(opts.token || '').trim();
     const owner = opts.owner || 'Namkun96';
     const repo = opts.repo || 'thiep-cuoi-vannam-kimtien';

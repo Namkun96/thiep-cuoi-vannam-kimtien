@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="../assets/admin.css?v=20261224f" />
+  <link rel="stylesheet" href="../assets/admin.css?v=20261229b" />
 </head>
 <body>
 
@@ -259,11 +259,11 @@
           <div class="grid-2">
             <div class="field-group" style="margin-bottom:0;">
               <label for="cfgGroomName" class="field-label"><span>Họ tên Chú Rể</span></label>
-              <input id="cfgGroomName" type="text" class="input" placeholder="Nguyễn Văn Nam" />
+              <input id="cfgGroomName" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore class="input" placeholder="Nguyễn Văn Nam" />
             </div>
             <div class="field-group" style="margin-bottom:0;">
               <label for="cfgBrideName" class="field-label"><span>Họ tên Cô Dâu</span></label>
-              <input id="cfgBrideName" type="text" class="input" placeholder="Nguyễn Thị Kim Tiến" />
+              <input id="cfgBrideName" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore class="input" placeholder="Nguyễn Thị Kim Tiến" />
             </div>
           </div>
         </div>
@@ -292,7 +292,7 @@
                 <span>Họ tên phụ huynh (Bố / Mẹ)</span>
                 <span class="field-hint">Hiển thị tại mục Gia đình</span>
               </label>
-              <input id="cfgParentName" type="text" class="input" placeholder="VD: Bà: Nguyễn Thị Xuyến" />
+              <input id="cfgParentName" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore class="input" placeholder="VD: Bà: Nguyễn Thị Xuyến" />
             </div>
           </div>
 
@@ -317,21 +317,21 @@
             </div>
             <div class="field-group">
               <label for="cfgDetailAddress" class="field-label"><span>Địa chỉ chi tiết (Số nhà, thôn/xóm, đường...)</span></label>
-              <input id="cfgDetailAddress" type="text" class="input" placeholder="VD: Đội 2, Cát Động, Kim Bài" />
+              <input id="cfgDetailAddress" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore class="input" placeholder="VD: Đội 2, Cát Động, Kim Bài" />
             </div>
             <div class="field-group">
               <label for="cfgVenueNote" class="field-label">
                 <span>Ghi chú bãi đỗ xe / đường đi</span>
                 <span class="field-hint">Tùy chọn</span>
               </label>
-              <input id="cfgVenueNote" type="text" class="input" placeholder="VD: Bãi đỗ ô tô đầu đường cách tư gia khoảng 10 phút đi bộ nhẹ" />
+              <input id="cfgVenueNote" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore class="input" placeholder="VD: Bãi đỗ ô tô đầu đường cách tư gia khoảng 10 phút đi bộ nhẹ" />
             </div>
             <div class="field-group">
               <label for="cfgMapLink" class="field-label">
                 <span>Link Google Maps vị trí nhà</span>
                 <span class="field-hint">Tùy chọn</span>
               </label>
-              <input id="cfgMapLink" type="url" class="input" inputmode="url" placeholder="Dán link chia sẻ từ Google Maps, VD: https://maps.app.goo.gl/..." />
+              <input id="cfgMapLink" type="url" autocomplete="off" data-lpignore="true" data-1p-ignore class="input" inputmode="url" placeholder="Dán link chia sẻ từ Google Maps, VD: https://maps.app.goo.gl/..." />
               <p class="guest-note-hint">Nút "Xem chỉ đường" trên thiệp sẽ mở đúng vị trí ghim này. Để trống thì tìm theo địa chỉ ở trên.</p>
             </div>
             <div id="addrPreviewPill" class="live-preview-pill"></div>
@@ -397,16 +397,16 @@
             <div class="grid-2">
               <div class="field-group">
                 <label for="cfgBankName" class="field-label"><span>Tên ngân hàng</span></label>
-                <input id="cfgBankName" type="text" class="input" placeholder="VD: Tiên Phong - TPBank" />
+                <input id="cfgBankName" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore class="input" placeholder="VD: Tiên Phong - TPBank" />
               </div>
               <div class="field-group">
                 <label for="cfgBankAcc" class="field-label"><span>Số tài khoản (STK)</span></label>
-                <input id="cfgBankAcc" type="text" class="input" placeholder="VD: 01867965501" />
+                <input id="cfgBankAcc" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore class="input" placeholder="VD: 01867965501" />
               </div>
             </div>
             <div class="field-group">
               <label for="cfgBankOwner" class="field-label"><span>Chủ tài khoản</span></label>
-              <input id="cfgBankOwner" type="text" class="input" placeholder="VD: NGUYEN VAN NAM" />
+              <input id="cfgBankOwner" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore class="input" placeholder="VD: NGUYEN VAN NAM" />
             </div>
             <div class="field-group" style="margin-bottom:0;">
               <span class="field-label">
@@ -895,7 +895,7 @@
               <li>Bấm <a href="https://github.com/settings/tokens/new?scopes=repo&amp;description=thiep-cuoi-vannam-kimtien-admin" target="_blank" rel="noopener" class="inline-link">Tạo nhanh Token (đã tích sẵn quyền repo) ↗</a> → bấm <strong>Generate token</strong> → copy mã <code>ghp_...</code> dán vào ô dưới.</li>
             </ol>
             <div class="sync-token-row">
-              <input id="ghTokenInput" type="password" class="input" placeholder="Dán GitHub Token (ghp_... hoặc github_pat_...)" autocomplete="off" />
+              <input id="ghTokenInput" type="text" class="input input-masked" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Dán GitHub Token (ghp_... hoặc github_pat_...)" autocomplete="off" />
               <button id="btnSaveToken" type="button" class="btn btn-burgundy">Kết nối</button>
             </div>
 
@@ -1010,8 +1010,8 @@
   <!-- TOAST -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="../assets/wedding-store.js?v=20261225a"></script>
+  <script src="../assets/wedding-store.js?v=20261229b"></script>
   <script src="../assets/supabase-auth.js?v=20261201b"></script>
-  <script src="../assets/admin.js?v=20261229a"></script>
+  <script src="../assets/admin.js?v=20261229b"></script>
 </body>
 </html>

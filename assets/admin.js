@@ -1126,6 +1126,12 @@
     });
 
     $('cfgDetailAddress')?.addEventListener('input', (e) => {
+      // Chặn trình duyệt tự điền email/tài khoản vào ô địa chỉ
+      if (/^\S+@\S+\.\S+$/.test(e.target.value.trim())) {
+        e.target.value = draft[activeSide].detailAddress || '';
+        showToast('Ô địa chỉ không nhận email — có thể trình duyệt đã tự điền nhầm, đã khôi phục địa chỉ cũ.');
+        return;
+      }
       draft[activeSide].detailAddress = e.target.value;
       dirty[activeSide] = true;
       updateAddressPreview();
