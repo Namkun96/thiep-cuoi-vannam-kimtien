@@ -748,10 +748,15 @@
       const sameCount = [...knownIds].filter((id) => id === baseId || id.startsWith(`${baseId}~`)).length;
       const makeNew = window.confirm(
         `Đã có ${sameCount} khách tên "${name}" (${sideLabel}).\n\n` +
-        `• Bấm OK: tạo thêm 1 khách MỚI trùng tên (link riêng, thiệp vẫn ghi "${name}").\n` +
-        `• Bấm Huỷ: lấy lại link của khách "${name}" đã có.`
+        `• Bấm OK: tạo thêm 1 khách MỚI trùng tên, có link riêng (link của khách cũ giữ nguyên, thiệp vẫn ghi "${name}").\n` +
+        `• Bấm Huỷ: không tạo gì cả. Link của khách cũ có sẵn trong danh sách khách mời bên dưới.`
       );
-      if (makeNew) {
+      if (!makeNew) {
+        $('linkResultBox')?.classList.add('hidden');
+        showToast('Đã huỷ, không tạo link mới.');
+        return;
+      }
+      {
         if (String(draft.sheetApiUrl || '').trim() && (await getSheetVersion()) < 9) {
           alert('Để tạo khách trùng tên, cần cập nhật Google Apps Script lên bản mới nhất (bản 9) trước.\nXem hướng dẫn cập nhật trong tab Hệ thống & Đồng bộ.');
           return;
